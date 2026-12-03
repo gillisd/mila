@@ -1,4 +1,5 @@
 require_relative '../../test_helper'
+require "rubygems/package"
 
 class EnhancedRubygemsHookTest < Minitest::Test
   include Support::Fixtures
@@ -93,7 +94,7 @@ class EnhancedRubygemsHookTest < Minitest::Test
     end
 
     def find_unpackaged_docs
-      grab_script_path = Mila.root.join('../', 'bin', 'grab')
+      grab_script_path = Mila.root / "bin/grab"
       raise NameError, "grab script not found at #{grab_script_path.to_path}" unless grab_script_path.exist?
       dir = download_dir
 
@@ -176,7 +177,6 @@ class EnhancedRubygemsHookTest < Minitest::Test
         end
         command.write "export GEM_HOME=#{dir.to_path}; "
         command.write "export GEM_PATH=#{dir.to_path}; "
-        command.write "env; "
         command.write "gem install rdoc --no-document; "
         command.write "gem rdoc --ri --rdoc rake"
         FileUtils.chdir(dir) do
@@ -296,4 +296,3 @@ class EnhancedRubygemsHookTest < Minitest::Test
     end
   end
 end
-

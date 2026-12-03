@@ -1,3 +1,4 @@
+require 'mini_racer'
 module Mila
   module Racer
     class V8Session
@@ -15,13 +16,6 @@ module Mila
       def eval_inline(&block)
         @body = JS::Body::Inline.new
         @body.open(&block)
-        add_source(@body)
-      end
-
-      def load_bundleable_lib(lib)
-        raise ArgumentError if lib.nil?
-
-        @body = JS::Body::Library.new(lib)
         add_source(@body)
       end
 

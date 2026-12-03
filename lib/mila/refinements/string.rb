@@ -23,7 +23,7 @@ module Mila
         end
 
         def to_h
-          Mila::JSON.parse(self)
+          ::JSON.parse(self, symbolize_names: true)
         end
 
         def increment_version

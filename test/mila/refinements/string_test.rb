@@ -4,7 +4,7 @@ require_relative '../../test_helper'
 
 module Mila
   module Refinements
-    class StringTest < Minitest::Test
+    class StringTest < ::Minitest::Test
       using Refinements::String
 
       def setup

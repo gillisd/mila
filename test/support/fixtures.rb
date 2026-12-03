@@ -20,18 +20,18 @@ module Support
     end
 
     def load_fixture(name, format: :auto)
-      with_fixture(name) do |file|
-        output_format = format == :auto ? file.extname : format
+      with_fixture(name) do |io|
+        output_format = format == :auto ? io.extname : format
 
-        case [file.basename, output_format]
+        case [io.basename, output_format]
         in _, :string
-          file.read
+          io.read
         in _, /\.gz$/
-          handle_gzip(file)
+          handle_gzip(io)
         in _, '.json'
-          handle_json(file)
+          handle_json(io)
         in _, :auto
-          file.read
+          io.read
         else
           raise ArgumentError, "Unsupported output format: #{output_format}"
         end
@@ -39,19 +39,19 @@ module Support
     end
 
     def with_fixture(name)
-      DEFAULT_FIXTURE_PATHNAME.join(name).open do |file|
-        yield FileProxy.new(file)
+      DEFAULT_FIXTURE_PATHNAME.join(name).open do |io|
+        yield FileProxy.new(io)
       end
     end
 
     private
 
-    def handle_json(file)
-      ::JSON.load(file, symbolize_names: true)
+    def handle_json(io)
+      ::JSON.parse(io.read, symbolize_names: true)
     end
 
-    def handle_gzip(file)
-      Zlib::GzipReader.wrap(file) { |gz| gz.read }
+    def handle_gzip(io)
+      Zlib::GzipReader.wrap(io) { |gz| gz.read }
     end
   end
 end

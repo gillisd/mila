@@ -12,6 +12,7 @@ autoload :Digest, 'digest'
 autoload :SecureRandom, 'securerandom'
 autoload :FileUtils, 'fileutils'
 autoload :Rake, 'rake'
+autoload :Benchmark, 'benchmark/ips'
 
 require "minitest/autorun"
 
@@ -19,8 +20,10 @@ unless ENV["RM_INFO"]
   require "minitest/reporters"
   Minitest::Reporters.use! [Minitest::Reporters::DefaultReporter.new(color: true)]
 end
+
 module Support
 end
+
 
 test_dir = Pathname(__dir__.to_s)
 support_dir = test_dir / "support"

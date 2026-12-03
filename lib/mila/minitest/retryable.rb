@@ -35,14 +35,15 @@ module Mila
       end
 
       def self.included(base)
-        base.singleton_class.alias_method :__inherited_retryable, :inherited
-        base.define_singleton_method :inherited do |subclass|
-          __inherited_retryable(subclass)
-          return if subclass == ::Minitest::Spec
-          subclass.instance_variable_set :@retry_specifications, []
-          subclass.instance_variable_set :@pending_retry_specification, nil
-          base.extend(ClassMethods)
-        end
+        # base.singleton_class.alias_method :__inherited_retryable, :inherited
+        # base.extend(ClassMethods)
+        # base.define_singleton_method :inherited do |subclass|
+        #   __inherited_retryable(subclass)
+        #   return if subclass == ::Minitest::Spec
+        #   subclass.instance_variable_set :@retry_specifications, []
+        #   subclass.instance_variable_set :@pending_retry_specification, nil
+        #   base.extend(ClassMethods)
+        # end
       end
 
       def try_to_retry
