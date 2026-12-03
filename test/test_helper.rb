@@ -1,12 +1,13 @@
-# frozen_string_literal: true
+require "zeitwerk"
 
-# ENV['MT_NO_PLUGINS'] = '1'
-$LOAD_PATH.unshift File.expand_path('../lib', __dir__.to_s)
+ENV["MT_NO_PLUGINS"] = "1" unless ENV["RM_INFO"]
 
-# require 'bundler/setup'
-require 'pathname'
-require 'zeitwerk'
-require 'minitest/autorun'
+require "minitest/autorun"
+
+unless ENV["RM_INFO"]
+  require "minitest/reporters"
+  Minitest::Reporters.use! [Minitest::Reporters::DefaultReporter.new(color: true)]
+end
 
 autoload :Forwardable, 'forwardable'
 autoload :SimpleDelegator, 'delegate'
@@ -17,14 +18,17 @@ autoload :SecureRandom, 'securerandom'
 autoload :FileUtils, 'fileutils'
 autoload :Rake, 'rake'
 
-loader = Zeitwerk::Loader.new
-loader.push_dir('test')
-loader.ignore('**/*_test.rb')
-loader.collapse('lib/mila/concerns/**/*')
-loader.setup
-
 test_dir = Pathname(__dir__.to_s)
-lib_dir = test_dir.join('..', 'lib')
-$LOAD_PATH.unshift(test_dir.realpath.to_s)
-$LOAD_PATH.unshift(lib_dir.realpath.to_s)
-require 'mila'
+support_dir = test_dir / "support"
+root_dir = test_dir.parent
+lib_dir = root_dir / "lib"
+entrypoint = lib_dir.join("mila").to_s
+
+Zeitwerk::Loader.new.tap do
+  it.push_dir support_dir
+  it.ignore('**/*_test.rb')
+  it.collapse('lib/mila/concerns/**/*')
+  it.setup
+end
+
+require_relative entrypoint
