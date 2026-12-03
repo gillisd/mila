@@ -1,13 +1,8 @@
-require "zeitwerk"
 
 ENV["MT_NO_PLUGINS"] = "1" unless ENV["RM_INFO"]
 
-require "minitest/autorun"
-
-unless ENV["RM_INFO"]
-  require "minitest/reporters"
-  Minitest::Reporters.use! [Minitest::Reporters::DefaultReporter.new(color: true)]
-end
+require "bundler/setup"
+require "zeitwerk"
 
 autoload :Forwardable, 'forwardable'
 autoload :SimpleDelegator, 'delegate'
@@ -18,11 +13,19 @@ autoload :SecureRandom, 'securerandom'
 autoload :FileUtils, 'fileutils'
 autoload :Rake, 'rake'
 
+require "minitest/autorun"
+
+unless ENV["RM_INFO"]
+  require "minitest/reporters"
+  Minitest::Reporters.use! [Minitest::Reporters::DefaultReporter.new(color: true)]
+end
+
 test_dir = Pathname(__dir__.to_s)
 support_dir = test_dir / "support"
 root_dir = test_dir.parent
 lib_dir = root_dir / "lib"
 entrypoint = lib_dir.join("mila").to_s
+require_relative entrypoint
 
 Zeitwerk::Loader.new.tap do
   it.push_dir support_dir
@@ -31,4 +34,3 @@ Zeitwerk::Loader.new.tap do
   it.setup
 end
 
-require_relative entrypoint
