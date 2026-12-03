@@ -205,5 +205,8 @@ module Mila
           tokens_left: int,
         ) -> void
     end
+
+    def product: -> Response::_Product
+    def asin: -> string
   end
 end
