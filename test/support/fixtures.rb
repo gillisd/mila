@@ -2,8 +2,6 @@ module Support
   module Fixtures
     using Mila::Refinements::String
 
-    DEFAULT_FIXTURE_PATHNAME = __dir__.to_pathname.join("fixtures").expand_path
-
     class FileProxy < SimpleDelegator
       using Mila::Refinements::String
 
@@ -22,15 +20,20 @@ module Support
 
     def load_fixture(name, format: :auto)
       with_fixture(name) do
-        output_format = format == :auto ? it.extname : format
+        output_format = format
 
-        case [it.basename, output_format]
-        in _, :string
+        case [it.basename, output_format, it.extname]
+        in _, :string, _
           it.read
-        in _, /\.gz$/
-          handle_gzip(it)
-        in _, ".json"
+        in _, :hash, _
           handle_json(it)
+        in _, _, ".json"
+          handle_json(it)
+        in _, _, ".jsonl"
+          handle_jsonl(it)
+        in _, fmt, /\.gz$/
+          handle_gzip(it)
+            .then { public_send("handle_#{fmt}".to_sym, it) rescue it }
         in _, :auto
           it.read
         else
@@ -39,13 +42,21 @@ module Support
       end
     end
 
-    def with_fixture(name)
-      DEFAULT_FIXTURE_PATHNAME.join(name).open do
+    def with_fixture(name, workdir: Support.fixture_dir)
+      workdir.join(name).open do
         yield FileProxy.new(it)
       end
     end
 
     private
+
+    def handle_jsonl(io)
+      io
+        .each_line
+        .map(&:chomp)
+        .map { StringIO.new it }
+        .map { handle_json it }
+    end
 
     def handle_json(io)
       ::JSON.parse(io.read, symbolize_names: true)

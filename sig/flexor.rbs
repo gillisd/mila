@@ -1,0 +1,5 @@
+module Flexor
+  type parseable = String | Hash[Symbol | string, untyped]
+
+  def self.[]: (parseable) -> instance
+end

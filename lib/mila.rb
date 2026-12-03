@@ -13,6 +13,7 @@ autoload :Pathname, "pathname"
 autoload :StringScanner, "strscan"
 autoload :Shellwords, "shellwords"
 autoload :URI, "uri"
+autoload :Flexor, "flexor"
 
 ##
 # Top-level namespace for the mila gem.
