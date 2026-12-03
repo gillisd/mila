@@ -8,10 +8,10 @@ gemspec
 group :development, :test do
   gem "irb"
   gem 'rake'
-  # gem "rake", "~> 13.0"
 end
 
 group :test do
-  gem "minitest", "~> 5.16"
+  gem "minitest", "~> 6.1"
 end
-gem "json", "~> 2.10"
+
+gem "json", "~> 2.2"
