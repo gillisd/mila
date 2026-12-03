@@ -19,6 +19,8 @@ unless ENV["RM_INFO"]
   require "minitest/reporters"
   Minitest::Reporters.use! [Minitest::Reporters::DefaultReporter.new(color: true)]
 end
+module Support
+end
 
 test_dir = Pathname(__dir__.to_s)
 support_dir = test_dir / "support"
@@ -28,7 +30,7 @@ entrypoint = lib_dir.join("mila").to_s
 require_relative entrypoint
 
 Zeitwerk::Loader.new.tap do
-  it.push_dir support_dir
+  it.push_dir support_dir, namespace: Support
   it.ignore('**/*_test.rb')
   it.collapse('lib/mila/concerns/**/*')
   it.setup

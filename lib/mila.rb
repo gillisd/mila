@@ -10,6 +10,7 @@ autoload :JSON, 'json'
 autoload :OpenSSL, 'openssl'
 autoload :Open3, 'open3'
 autoload :Pathname, 'pathname'
+autoload :StringScanner, 'strscan'
 
 ##
 # Top-level namespace for the mila gem.

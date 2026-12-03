@@ -1,11 +1,4 @@
-# require 'minitest/autorun'
-# require 'rubygems/package'
-# require 'zlib'
-# require_relative '../archive_task'
-# require_relative 'support/assertions'
-# require_relative 'support/env'
-
-require 'test_helper'
+require_relative '../../test_helper'
 
 module Rake
   # class ArchiveTaskTest < Minitest::Test
@@ -118,7 +111,7 @@ module Rake
       assert_path_exists path
 
       assert_compressed_archive_contains(path, './src/file1.txt')
-      assert_compressed_archive_contains(path,'./src/file2.rb')
+      assert_compressed_archive_contains(path, './src/file2.rb')
       assert_compressed_archive_contains(path, './src/conf')
     end
 
