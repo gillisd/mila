@@ -228,6 +228,41 @@
       </library>
     </orderEntry>
     <orderEntry type="module-library">
+      <library name="csv (v3.3.7) [path][gem]" type="rubylib">
+        <properties>
+          <option name="additionalInfo">
+            <AdditionalInfo>
+              <option name="authors" value="N/A" />
+              <option name="email" value="N/A" />
+              <option name="homepage" value="N/A" />
+              <option name="summary" value="N/A" />
+            </AdditionalInfo>
+          </option>
+          <option name="fromPath" value="true" />
+          <option name="name" value="csv" />
+          <option name="requirePaths">
+            <list>
+              <option value="lib" />
+            </list>
+          </option>
+          <option name="url" value="file://$MODULE_DIR$/vendor/ruby/4.0.0/gems/csv-3.3.7" />
+          <option name="version" value="3.3.7" />
+        </properties>
+        <CLASSES>
+          <root url="file://$MODULE_DIR$/vendor/ruby/4.0.0/gems/csv-3.3.7/doc" />
+          <root url="file://$MODULE_DIR$/vendor/ruby/4.0.0/gems/csv-3.3.7/lib" />
+        </CLASSES>
+        <JAVADOC />
+        <SOURCES>
+          <root url="file://$MODULE_DIR$/vendor/ruby/4.0.0/gems/csv-3.3.7/doc" />
+          <root url="file://$MODULE_DIR$/vendor/ruby/4.0.0/gems/csv-3.3.7/lib" />
+        </SOURCES>
+        <excluded>
+          <root url="file://$MODULE_DIR$/vendor/ruby/4.0.0/gems/csv-3.3.7/doc" />
+        </excluded>
+      </library>
+    </orderEntry>
+    <orderEntry type="module-library">
       <library name="drb (v2.2.3) [path][gem]" type="rubylib">
         <properties>
           <option name="additionalInfo">
@@ -298,6 +333,47 @@
           <root url="file://$MODULE_DIR$/vendor/ruby/4.0.0/gems/erb-6.0.7/ext" />
           <root url="file://$MODULE_DIR$/vendor/ruby/4.0.0/gems/erb-6.0.7/_doc" />
           <root url="file://$MODULE_DIR$/vendor/ruby/4.0.0/gems/erb-6.0.7/libexec" />
+        </excluded>
+      </library>
+    </orderEntry>
+    <orderEntry type="module-library">
+      <library name="flexor (v0.1.4) [path][gem]" type="rubylib">
+        <properties>
+          <option name="additionalInfo">
+            <AdditionalInfo>
+              <option name="authors" value="N/A" />
+              <option name="email" value="N/A" />
+              <option name="homepage" value="N/A" />
+              <option name="summary" value="N/A" />
+            </AdditionalInfo>
+          </option>
+          <option name="fromPath" value="true" />
+          <option name="name" value="flexor" />
+          <option name="requirePaths">
+            <list>
+              <option value="lib" />
+            </list>
+          </option>
+          <option name="url" value="file://$MODULE_DIR$/vendor/ruby/4.0.0/gems/flexor-0.1.4" />
+          <option name="version" value="0.1.4" />
+        </properties>
+        <CLASSES>
+          <root url="file://$MODULE_DIR$/vendor/ruby/4.0.0/gems/flexor-0.1.4/lib" />
+          <root url="file://$MODULE_DIR$/vendor/ruby/4.0.0/gems/flexor-0.1.4/docs" />
+          <root url="file://$MODULE_DIR$/vendor/ruby/4.0.0/gems/flexor-0.1.4/rakelib" />
+          <root url="file://$MODULE_DIR$/vendor/ruby/4.0.0/gems/flexor-0.1.4/benchmark" />
+        </CLASSES>
+        <JAVADOC />
+        <SOURCES>
+          <root url="file://$MODULE_DIR$/vendor/ruby/4.0.0/gems/flexor-0.1.4/lib" />
+          <root url="file://$MODULE_DIR$/vendor/ruby/4.0.0/gems/flexor-0.1.4/docs" />
+          <root url="file://$MODULE_DIR$/vendor/ruby/4.0.0/gems/flexor-0.1.4/rakelib" />
+          <root url="file://$MODULE_DIR$/vendor/ruby/4.0.0/gems/flexor-0.1.4/benchmark" />
+        </SOURCES>
+        <excluded>
+          <root url="file://$MODULE_DIR$/vendor/ruby/4.0.0/gems/flexor-0.1.4/docs" />
+          <root url="file://$MODULE_DIR$/vendor/ruby/4.0.0/gems/flexor-0.1.4/rakelib" />
+          <root url="file://$MODULE_DIR$/vendor/ruby/4.0.0/gems/flexor-0.1.4/benchmark" />
         </excluded>
       </library>
     </orderEntry>
