@@ -1,16 +1,8 @@
-# require 'rake'
-
 module ::Rake
   def application
     Thread.current[:__rake_app] ||= Rake::Application.new
   end
 end
-
-require 'rake'
-require 'rake/application'
-require 'securerandom'
-require 'pathname'
-require 'forwardable'
 
 module Support
   module Rake

@@ -1,7 +1,10 @@
-require 'test_helper'
+require_relative '../../test_helper'
+
 class FileListExcludeTest < Minitest::Test
   include FileUtils
+
   attr_accessor :env
+
   FileList = ::Mila::Rake::SafeFileList
 
   def setup
