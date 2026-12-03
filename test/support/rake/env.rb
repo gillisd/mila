@@ -35,8 +35,8 @@ module Support
       def touch_file(filename, content = "# Created by Support::Env at #{Time.now}\n")
         path = path_for filename
         mkdir_p path.parent
-        open_file(filename, 'w') do |file|
-          file.write content
+        open_file(filename, "w") do
+          it.write content
         end
       rescue Errno::ENOENT
         raise "File not found: #{pathname}"
@@ -64,10 +64,10 @@ module Support
         resolved.expand_path
       end
 
-      def open_file(filename, mode = 'r')
+      def open_file(filename, mode = "r")
         pathname = path_for filename
-        pathname.open(mode) do |file|
-          yield file
+        pathname.open(mode) do
+          yield it
         end
       rescue Errno::ENOENT
         raise "File not found: #{pathname.to_path}"
@@ -75,8 +75,8 @@ module Support
         @files.add pathname
       end
 
-      def define_task(name, &block)
-        ::Rake::Task.define_task(name, &block)
+      def define_task(name, &)
+        ::Rake::Task.define_task(name, &)
       end
 
       def invoke_task(name)
@@ -88,19 +88,16 @@ module Support
       end
 
       def stop
-        # return unless app
-        ::Rake.application = nil
-        # @app = nil
-        @files.each { |file| safe_unlink file }
-        @directories.each { |dir| rm_rf dir }
+        @files.each { safe_unlink it }
+        @directories.each { rm_rf it }
         # self.class.release
       end
 
       private
 
       def save_rakefile
-        touch_file 'Rakefile', 'require "pathname"'
-        @files.add path_for('Rakefile')
+        touch_file "Rakefile", 'require "pathname"'
+        @files.add path_for("Rakefile")
       end
     end
   end

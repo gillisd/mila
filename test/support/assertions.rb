@@ -8,7 +8,7 @@ module Support
       refute ::Rake::Task.task_defined?(task_name), "Expected task #{task_name} to not be defined"
     end
 
-     def assert_file_contains(filename, content)
+    def assert_file_contains(filename, content)
       file_content = File.read(filename)
       assert_includes file_content, content, "Expected #{filename} to contain #{content}"
     end

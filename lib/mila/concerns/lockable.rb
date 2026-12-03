@@ -1,9 +1,9 @@
 module Mila
   module Lockable
+    DEFAULT_ERROR_MESSAGE = "This writer is no longer available as it has been explicitly locked".freeze
 
-    DEFAULT_ERROR_MESSAGE = 'This writer is no longer available as it has been explicitly locked'
-
-    LockedWriterError = Class.new StandardError
+    class LockedWriterError < StandardError
+    end
 
     def self.included(base)
       base.extend ClassMethods
@@ -17,15 +17,15 @@ module Mila
       def lock_writers(*attributes, on: :lock_writers!, message: DEFAULT_ERROR_MESSAGE)
         locking_module = Module.new do |m|
           attributes.each do |attribute|
-            m.define_method "#{attribute.to_s}=".to_sym do |*_|
-              raise Lockable::LockedWriterError.new("#{message}: #{attribute.to_s}")
+            m.define_method :"#{attribute}=" do |*_|
+              raise Lockable::LockedWriterError, "#{message}: #{attribute}"
             end
           end
         end
 
         method_exists = method_defined?(on) || private_method_defined?(on)
-        helper_module = Module.new do |m|
-          m.define_method on do |*_|
+        helper_module = Module.new do
+          it.define_method on do |*_|
             super if method_exists
             singleton_class.prepend locking_module
           end

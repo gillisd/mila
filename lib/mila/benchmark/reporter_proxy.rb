@@ -7,13 +7,13 @@ module Mila
         @yielder = yielder
       end
 
-      def report(name = "trial #{@count}", &block)
+      def report(name = "trial #{@count}", &)
         __getobj__.report(name) do
           begin
-            result = block.call
+            result = yield
             @yielder << result if @yielder
-          rescue => e
-            real_backtrace = e.backtrace.reject { |line| line =~ /lib\/mila/ }
+          rescue StandardError => e
+            real_backtrace = e.backtrace.grep_v(%r{lib/mila})
             e.set_backtrace(real_backtrace)
             raise e
           end

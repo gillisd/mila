@@ -1,5 +1,5 @@
 #!/usr/bin/env ruby
 
-require 'mila'
+require "mila"
 
 puts Mila::JSON.extract(ARGF.read)

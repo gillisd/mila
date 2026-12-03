@@ -1,27 +1,27 @@
 require_relative "lib/mila/version"
 
-Gem::Specification.new do |spec|
-  spec.name = "mila"
-  spec.version = Mila::VERSION
-  spec.authors = ["David Gillis"]
-  spec.email = ["david@flipmine.com"]
-  spec.summary = "libgrabbag"
-  spec.license = "MIT"
-  spec.required_ruby_version = ">= 4.0.10"
+Gem::Specification.new do
+  it.name = "mila"
+  it.version = Mila::VERSION
+  it.authors = ["David Gillis"]
+  it.email = ["david@flipmine.com"]
+  it.summary = "libgrabbag"
+  it.license = "MIT"
+  it.required_ruby_version = ">= 4.0.10"
 
   gemspec_file = File.basename(__FILE__)
-  files = IO.popen(["git", "ls-files", "-z"], chdir: __dir__, err: IO::NULL) { |ls|
-    ls.readlines("\x0", chomp: true).reject do |f|
-      (f == gemspec_file) ||
-        f.start_with?("bin/", "test/", "spec/", "features/", ".git", "Gemfile")
+  files = IO.popen(["git", "ls-files", "-z"], chdir: __dir__, err: IO::NULL) {
+    it.readlines("\x0", chomp: true).reject do
+      (it == gemspec_file) ||
+      it.start_with?("bin/", "test/", "spec/", "features/", ".git", "Gemfile")
     end
   }
   files = Dir.glob("{lib,exe}/**/*").push("README.md", "LICENSE.txt", "Rakefile") if files.empty?
-  spec.files = files
-  spec.bindir = "exe"
-  spec.executables = spec.files.grep(%r{\Aexe/}) { |f| File.basename(f) }
-  spec.require_paths = ["lib"]
+  it.files = files
+  it.bindir = "exe"
+  it.executables = it.files.grep(%r{\Aexe/}) { File.basename(it) }
+  it.require_paths = ["lib"]
 
-  spec.add_dependency "zeitwerk"
-  spec.metadata["rubygems_mfa_required"] = "true"
+  it.add_dependency "zeitwerk"
+  it.metadata["rubygems_mfa_required"] = "true"
 end

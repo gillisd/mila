@@ -1,5 +1,5 @@
-require 'rubygems/package'
-require 'rake/file_list'
+require "rubygems/package"
+require "rake/file_list"
 
 module Support
   module TarArchive
@@ -9,8 +9,8 @@ module Support
       io = (
         case readable
         in Zlib::GzipReader then readable
-        in Pathname then readable.open('rb')
-        in String then File.open(readable, 'rb')
+        in Pathname then readable.open("rb")
+        in String then File.open(readable, "rb")
         in IO then readable
         else raise ArgumentError, "Expected Pathname, String, or IO, got #{readable.class}"
         end
@@ -21,13 +21,13 @@ module Support
 
       begin
         tar = Gem::Package::TarReader.new(io)
-        files = tar.to_a.map(&:full_name).reject { |name| name.end_with?('/') }
+        files = tar.to_a.map(&:full_name).reject { it.end_with?("/") }
         tar_files.import files
       rescue Gem::Package::TarInvalidError => e
         warn "Failed to read tar archive: #{e.message}"
       end
 
-      tar_files.reject { File.directory? _1 }
+      tar_files.reject { File.directory? it }
     end
 
     def extract_files(path)
@@ -36,11 +36,13 @@ module Support
     end
 
     def assert_archive_contains(path, file_path)
-      assert archive_contains?(path, file_path), "Expected archive #{path} to contain #{file_path}, but contained:\n#{list_files(path).join("\n")}"
+      assert archive_contains?(path, file_path),
+             "Expected archive #{path} to contain #{file_path}, but contained:\n#{list_files(path).join("\n")}"
     end
 
     def assert_compressed_archive_contains(path, file_path)
-      assert compressed_archive_contains?(path, file_path), "Expected compressed archive #{path} to contain #{file_path}\n#{list_files(path).join("\n")}"
+      assert compressed_archive_contains?(path, file_path),
+             "Expected compressed archive #{path} to contain #{file_path}\n#{list_files(path).join("\n")}"
     end
 
     def refute_archive_contains(path, file_path)
@@ -48,13 +50,14 @@ module Support
     end
 
     def refute_compressed_archive_contains(path, file_path)
-      refute compressed_archive_contains?(path, file_path), "Expected compressed archive #{path} not to contain #{file_path}, but it did."
+      refute compressed_archive_contains?(path, file_path),
+             "Expected compressed archive #{path} not to contain #{file_path}, but it did."
     end
 
     def compressed_archive_contains?(path, file_path)
       path = Pathname.new(path)
-      path.open('rb') do |io|
-        reader = Zlib::GzipReader.wrap io
+      path.open("rb") do
+        reader = Zlib::GzipReader.wrap it
         begin
           list_files(reader).include?(file_path)
         ensure
@@ -71,7 +74,7 @@ module Support
       files = list_files(path)
       case pattern
       when Regexp
-        files.any? { |file| file.match?(pattern) }
+        files.any? { it.match?(pattern) }
       when String
         files.include?(pattern)
       else

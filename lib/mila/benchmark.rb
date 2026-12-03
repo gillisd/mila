@@ -2,24 +2,22 @@ module Mila
   module Benchmark
     extend self
 
-    def benchmark(label = 'benchmark', &block)
+    def benchmark(label = "benchmark", &block)
       param_count = block.arity
 
-      if param_count == 0
-        return simple_benchmark(label, &block)
-      end
+      return simple_benchmark(label, &block) if param_count.zero?
 
       reporter_benchmark(&block)
     end
 
-    def ips(time = 5, warmup = 2, quiet = false, name: '', &block)
+    def ips(time = 5, warmup = 2, quiet = false, name: "", &block)
       puts build_header(block)
       puts "Benchmarking #{name}" unless name.empty?
-      require 'benchmark/ips'
-      ::Benchmark.ips(time: time, warmup: warmup, quiet: quiet) do |job|
-        proxy = ReporterProxy.new(job)
-        block.call(proxy)
-        job.compare!
+      require "benchmark/ips"
+      ::Benchmark.ips(time: time, warmup: warmup, quiet: quiet) do
+        proxy = ReporterProxy.new(it)
+        yield(proxy)
+        it.compare!
       end
     end
 
@@ -28,9 +26,9 @@ module Mila
     def reporter_benchmark(&block)
       benchmark_results = nil
       enum = Enumerator.new do |y|
-        benchmark_results = ::Benchmark.bm do |reporter|
-          proxy = ReporterProxy.new(reporter, yielder: y)
-          block.call(proxy)
+        benchmark_results = ::Benchmark.bm do
+          proxy = ReporterProxy.new(it, yielder: y)
+          yield(proxy)
         end
       end
 
@@ -41,10 +39,10 @@ module Mila
       enum
     end
 
-    def simple_benchmark(label, &block)
+    def simple_benchmark(label, &)
       result = nil
       time = ::Benchmark.measure(label) do
-        result = block.call
+        result = yield
       end
       puts time
       result

@@ -14,20 +14,19 @@ module Mila
 
         def try_retrying
           return false unless retryable?
+
           prep_retries
           begin
-            max_attempts.times do |n|
-              puts "#{test.location} failed. Retrying. Attempt #{n + 1} of #{max_attempts}"
+            max_attempts.times do
+              puts "#{test.location} failed. Retrying. Attempt #{it + 1} of #{max_attempts}"
 
               test.failures.clear
               test.assertions = 0
               @retrying = true
               test.run
-              if test.failures.any?
-                next
-              else
-                break
-              end
+              next if test.failures.any?
+
+              break
             end
           ensure
             finish
@@ -41,6 +40,7 @@ module Mila
 
         def retryable?
           return false unless retry_specification
+
           !(@retrying || test.passed?)
         end
 

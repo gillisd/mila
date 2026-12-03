@@ -1,5 +1,4 @@
-require 'tmpdir'
-require 'pathname'
+require "tmpdir"
 
 module Support
   module AppleArchive
@@ -8,14 +7,14 @@ module Support
     def extract_files(path)
       path = Pathname.new(path)
 
-      Dir.mktmpdir do |dir|
-        dirpath = Pathname.new(dir).expand_path
+      Dir.mktmpdir do
+        dirpath = Pathname.new(it).expand_path
 
         command = [
-          'aa', 'extract',
-          '-v', # verbose
-          '-d', dirpath.to_s, # destination directory
-          '-i', path.expand_path.to_s # input file
+          "aa", "extract",
+          "-v", # verbose
+          "-d", dirpath.to_s, # destination directory
+          "-i", path.expand_path.to_s # input file
         ]
 
         success = system(*command)
@@ -24,12 +23,13 @@ module Support
         dirpath
           .find
           .select(&:file?)
-          .map { |child| child.relative_path_from(dirpath).to_s }
+          .map { it.relative_path_from(dirpath).to_s }
       end
     end
 
     def assert_archive_contains(path, file_path)
-      assert archive_contains?(path, file_path), "Expected archive #{path} to contain #{file_path}, but contained:\n#{extract_files(path).join("\n")}"
+      assert archive_contains?(path, file_path),
+             "Expected archive #{path} to contain #{file_path}, but contained:\n#{extract_files(path).join("\n")}"
     end
 
     def archive_contains?(path, file_path)

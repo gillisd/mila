@@ -1,4 +1,4 @@
-require 'mini_racer'
+require "mini_racer"
 module Mila
   module Racer
     class V8Session
@@ -13,9 +13,9 @@ module Mila
         @context ||= @queue.pop
       end
 
-      def eval_inline(&block)
+      def eval_inline(&)
         @body = JS::Body::Inline.new
-        @body.open(&block)
+        @body.open(&)
         add_source(@body)
       end
 
@@ -26,7 +26,7 @@ module Mila
         in [args_array]
           function_name = @body.entrypoint_name
         else
-          raise ArgumentError, 'Invalid arguments'
+          raise ArgumentError, "Invalid arguments"
         end
         context.call(function_name, args_array)
       end
@@ -34,7 +34,7 @@ module Mila
       private
 
       def add_source(body)
-        raise ArgumentError, 'Cannot add source to a session with a body' if @has_source
+        raise ArgumentError, "Cannot add source to a session with a body" if @has_source
 
         context.eval(body.load)
       end

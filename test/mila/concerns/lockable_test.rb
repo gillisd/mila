@@ -7,13 +7,11 @@ module Mila
     class TestLockWriterClass
       include Mila::Lockable
 
-      attr_accessor :color
-      attr_accessor :size, :age, :brightness
-      attr_accessor :name, :description
+      attr_accessor :color, :size, :age, :brightness, :name, :description
 
       lock_writer :color, on: :lock_color!
       lock_writers :size, :age, :brightness, on: :lock_three!
-      lock_writer :name, on: :lock_name!, message: 'Custom error: name is locked'
+      lock_writer :name, on: :lock_name!, message: "Custom error: name is locked"
       lock_writer :description, on: :lock_with_return!
 
       def lock_with_return!
@@ -43,23 +41,23 @@ module Mila
 
     # Original tests
     def test_can_access_before_lock
-      subject.color = 'blue'
-      assert_equal 'blue', subject.color
+      subject.color = "blue"
+      assert_equal "blue", subject.color
     end
 
     def test_can_read_after_lock
-      subject.color = 'red'
-      assert_equal 'red', subject.color
+      subject.color = "red"
+      assert_equal "red", subject.color
       subject.lock_color!
-      assert_equal 'red', subject.color
+      assert_equal "red", subject.color
     end
 
     def test_cannot_write_after_lock
-      subject.color = 'red'
-      assert_equal 'red', subject.color
+      subject.color = "red"
+      assert_equal "red", subject.color
       subject.lock_color!
       assert_raises Lockable::LockedWriterError do
-        subject.color = 'green'
+        subject.color = "green"
       end
     end
 
@@ -93,41 +91,41 @@ module Mila
 
     # New suggested tests
     def test_lock_method_can_be_called_multiple_times
-      subject.color = 'blue'
+      subject.color = "blue"
       subject.lock_color!
       subject.lock_color! # Should not raise error
 
       # Should still be locked
       assert_raises Lockable::LockedWriterError do
-        subject.color = 'green'
+        subject.color = "green"
       end
 
       # Should still be readable
-      assert_equal 'blue', subject.color
+      assert_equal "blue", subject.color
     end
 
     def test_custom_error_messages
-      subject.name = 'John'
+      subject.name = "John"
       subject.lock_name!
 
       error = assert_raises Lockable::LockedWriterError do
-        subject.name = 'Jane'
+        subject.name = "Jane"
       end
 
-      assert_equal 'Custom error: name is locked: name', error.message
+      assert_equal "Custom error: name is locked: name", error.message
     end
 
     def test_inheritance_behavior
       inherited_subject = InheritedTestClass.new
 
       # Test inherited lock behavior
-      inherited_subject.color = 'red'
+      inherited_subject.color = "red"
       inherited_subject.lock_color!
 
       assert inherited_subject.custom_lock_called?
 
       assert_raises Lockable::LockedWriterError do
-        inherited_subject.color = 'blue'
+        inherited_subject.color = "blue"
       end
 
       # Test new attribute in subclass
@@ -150,7 +148,7 @@ module Mila
     end
 
     def test_lock_affects_only_specified_attributes
-      subject.color = 'red'
+      subject.color = "red"
       subject.size = 10
       subject.age = 5
 
@@ -159,7 +157,7 @@ module Mila
 
       # Color should be locked
       assert_raises Lockable::LockedWriterError do
-        subject.color = 'blue'
+        subject.color = "blue"
       end
 
       # Size and age should still be writable
@@ -171,19 +169,20 @@ module Mila
     end
 
     def test_error_message_includes_attribute_name
-      subject.color = 'red'
+      subject.color = "red"
       subject.lock_color!
 
       error = assert_raises Lockable::LockedWriterError do
-        subject.color = 'blue'
+        subject.color = "blue"
       end
 
-      assert_includes error.message, 'color'
+      assert_includes error.message, "color"
     end
 
     def test_multiple_lock_methods_on_same_attribute
       test_class = Class.new do
         include Lockable
+
         attr_accessor :value
 
         lock_writer :value, on: :lock_method_one!
@@ -191,20 +190,20 @@ module Mila
       end
 
       instance = test_class.new
-      instance.value = 'original'
+      instance.value = "original"
 
       # Lock with first method
       instance.lock_method_one!
 
       assert_raises Lockable::LockedWriterError do
-        instance.value = 'changed'
+        instance.value = "changed"
       end
 
       # Second lock method should still work (even though already locked)
       instance.lock_method_two!
 
       assert_raises Lockable::LockedWriterError do
-        instance.value = 'changed_again'
+        instance.value = "changed_again"
       end
     end
 
@@ -224,6 +223,7 @@ module Mila
     def test_lock_preserves_original_method_behavior
       test_class = Class.new do
         include Lockable
+
         attr_reader :value
 
         def value=(new_value)
@@ -234,14 +234,14 @@ module Mila
       end
 
       instance = test_class.new
-      instance.value = 'hello'
-      assert_equal 'HELLO', instance.value
+      instance.value = "hello"
+      assert_equal "HELLO", instance.value
 
       instance.lock_it!
-      assert_equal 'HELLO', instance.value
+      assert_equal "HELLO", instance.value
 
       assert_raises Lockable::LockedWriterError do
-        instance.value = 'world'
+        instance.value = "world"
       end
     end
 
@@ -250,13 +250,14 @@ module Mila
     end
 
     def test_default_error_message_constant
-      assert_equal 'This writer is no longer available as it has been explicitly locked',
+      assert_equal "This writer is no longer available as it has been explicitly locked",
                    Lockable::DEFAULT_ERROR_MESSAGE
     end
 
     def test_lock_works_with_different_parameter_counts
       test_class = Class.new do
         include Lockable
+
         attr_accessor :value
 
         def value=(new_value, extra_param = nil)
@@ -268,11 +269,11 @@ module Mila
       end
 
       instance = test_class.new
-      instance.value = 'test'
+      instance.value = "test"
       instance.lock_it!
 
       assert_raises Lockable::LockedWriterError do
-        instance.value = 'new_value', 'extra'
+        instance.value = "new_value", "extra"
       end
     end
   end

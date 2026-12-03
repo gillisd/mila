@@ -3,7 +3,7 @@ module Mila
     module String
       refine ::String do
         def camelize
-          split('_').map(&:capitalize).join
+          split("_").map(&:capitalize).join
         end
 
         def underscore
@@ -11,11 +11,11 @@ module Mila
         end
 
         def dasherize
-          gsub(/_/, '-')
+          tr("_", "-")
         end
 
         def titleize
-          split('_').map(&:capitalize).join(' ')
+          split("_").map(&:capitalize).join(" ")
         end
 
         def to_pathname
@@ -27,9 +27,9 @@ module Mila
         end
 
         def increment_version
-          components = split('.')
+          components = split(".")
           components[-1] = (components[-1].to_i + 1).to_s
-          components.join('.')
+          components.join(".")
         end
       end
     end

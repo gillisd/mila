@@ -18,9 +18,9 @@ module Mila
         end
 
         def validate!
-          unless valid?
-            raise "Invalid retry specification: #{@enum.inspect}"
-          end
+          return if valid?
+
+          raise "Invalid retry specification: #{@enum.inspect}"
         end
 
         def valid?
