@@ -1,11 +1,8 @@
-require_relative '../test_helper'
+require_relative '../../test_helper'
 
 module ModernRake
   class CopyTaskTest < Minitest::Test
-    include Support::EnvHelper
-    include Support::ListAssertions
-
-    CopyTask = ModernRake::NewCopyTask
+    include FileUtils
 
     def setup
       mkdir_p 'src'
@@ -64,7 +61,7 @@ module ModernRake
       assert_file_contains 'src/file2.rb', 'puts "Hello World"'
 
       # Create copy task
-      t = CopyTask.new :copy_files do |t|
+      CopyTask.new :copy_files do |t|
         t.root_dir = env.workdir
         t.destination_dir = path_for('dest')
         t.include 'src/**/*'
@@ -93,7 +90,7 @@ module ModernRake
       assert_file_contains 'src/file2.rb', 'puts "Hello World"'
 
       # Create copy task
-      t = CopyTask.new :copy_files do |t|
+      CopyTask.new :copy_files do |t|
         t.root_dir = env.workdir.join('src')
         t.destination_dir = path_for('dest')
         t.include '**/*'

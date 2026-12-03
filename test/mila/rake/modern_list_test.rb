@@ -1,4 +1,5 @@
-require 'test_helper'
+require_relative '../../test_helper'
+require "rake/file_list"
 
 # test matrix
 #

@@ -1,4 +1,4 @@
-require 'minitest/autorun'
+require_relative "../test_helper"
 
 class RetryTest < Minitest::Test
   @retry_specifications = []
@@ -17,7 +17,7 @@ class RetryTest < Minitest::Test
       raise "Cannot define more than one retry specification above a given method"
     end
 
-    @pending_retry_specification = RetrySpecification.new(retry_enum)
+    @pending_retry_specification = Mila::Minitest::Retryable::RetrySpecification.new(retry_enum)
   end
 
   def self.method_added(method)

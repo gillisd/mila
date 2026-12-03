@@ -1,5 +1,8 @@
+require "rake"
+require "rake/file_list"
+require "rake/application"
 module ::Rake
-  def application
+  def self.application
     Thread.current[:__rake_app] ||= Rake::Application.new
   end
 end
@@ -14,8 +17,8 @@ module Support
 
       def initialize(workdir: Dir.mktmpdir(SecureRandom.alphanumeric(10)))
         @workdir = Pathname.new(workdir)
-        @files = FileList.new
-        @directories = FileList[@workdir]
+        @files = ::Rake::FileList.new
+        @directories = ::Rake::FileList[@workdir]
         @current_dir = __dir__
       end
 
