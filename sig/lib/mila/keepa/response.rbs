@@ -1,0 +1,7 @@
+module Mila
+  module Keepa
+    class Response
+      def self.parse: (untyped string) -> untyped
+    end
+  end
+end
