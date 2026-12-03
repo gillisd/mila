@@ -20,6 +20,7 @@ module Mila
       it.inflect 'http' => 'HTTP'
       it.inflect 'html' => 'HTML'
       it.inflect 'tcp' => 'TCP'
+      it.inflect 'js' => 'JS'
     end
     it.collapse "**/concerns"
     it.setup
