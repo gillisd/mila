@@ -1,7 +1,0 @@
-# module Kernel
-#   def then: [T, U] { (T it) -> U } -> U
-# end
-
-# class Object
-#   def then: [T] () { (self) -> T } -> T
-# end
