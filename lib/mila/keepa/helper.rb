@@ -6,7 +6,7 @@ module Mila
       module_function
 
       def timelike_to_kts(timelike)
-        (timelike.to_i / 60) - KEEPA_EPOCH
+        (timelike.to_time.to_i / 60) - KEEPA_EPOCH
       end
 
       def kts_to_time(keepa_timestamp)

@@ -27,6 +27,7 @@ module Mila
       it.inflect "tcp" => "TCP"
       it.inflect "js" => "JS"
       it.inflect "json_methods" => "JSONMethods"
+      it.inflect "datetime_methods" => "DateTimeMethods"
     end
     it.collapse "**/concerns"
     it.setup

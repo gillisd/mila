@@ -1,9 +1,7 @@
-# frozen_string_literal: true
-
-require_relative  '../../test_helper'
+require_relative '../../test_helper'
 
 module Mila
-  module CoreExt
+  module Ext
     class JSONMethodsTest < ::Minitest::Test
       include Support::Fixtures
       using Refinements::JSON
@@ -12,7 +10,7 @@ module Mila
         @subject ||= load_fixture "json_1.json", format: :string
       end
 
-      def test_hparse
+      def test_self_hparse
         control = JSON.parse(subject, symbolize_names: true)
         exp = JSON.hparse subject
 
