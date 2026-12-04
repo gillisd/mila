@@ -14,3 +14,4 @@ is a home from them
 7. No comments in tests or specs.
 8. One assertion per test
 9. Leaky abstractions are unacceptable abstractions
+10. No rewriting history, amending commits, force pushes, destructive rebasing unless explicitly told to do so by David
