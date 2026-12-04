@@ -15,6 +15,7 @@ autoload :Shellwords, "shellwords"
 autoload :URI, "uri"
 autoload :Flexor, "flexor"
 autoload :DateTime, "date"
+autoload :Tempfile, "tempfile"
 
 ##
 # Top-level namespace for the mila gem.
