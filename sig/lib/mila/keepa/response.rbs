@@ -2,6 +2,7 @@ module Mila
   module Keepa
     class Response < Data
       extend Data::_DataClass
+
       include _ResponseMethods
 
       type csv = Array[Array[int]]
@@ -192,7 +193,7 @@ module Mila
         def tokens_left: () -> int
       end
 
-      def self.parse: (string string) -> instance
+      def self.parse: (string string) -> Keepa::Response
 
       def initialize: (
           products: Array[_Product],
@@ -204,9 +205,10 @@ module Mila
           tokens_consumed: int,
           tokens_left: int,
         ) -> void
-    end
 
-    def product: -> Response::_Product
-    def asin: -> string
+      def product: -> Response::_Product
+
+      def asin: -> string
+    end
   end
 end

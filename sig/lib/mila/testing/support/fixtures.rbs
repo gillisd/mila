@@ -1,0 +1,20 @@
+module Mila
+  module Testing
+    module Support
+      # noinspection RubyResolve
+      module Fixtures
+        def load_fixture: (string name, ?format: ::Symbol) -> untyped
+
+        def with_fixture: (untyped name, ?workdir: untyped) { (untyped) -> untyped } -> untyped
+
+        private
+
+        def handle_jsonl: (untyped io) -> untyped
+
+        def handle_json: (untyped io) -> untyped
+
+        def handle_gzip: (untyped io) -> untyped
+      end
+    end
+  end
+end
