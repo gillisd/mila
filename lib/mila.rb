@@ -14,6 +14,7 @@ autoload :StringScanner, "strscan"
 autoload :Shellwords, "shellwords"
 autoload :URI, "uri"
 autoload :Flexor, "flexor"
+autoload :DateTime, "date"
 
 ##
 # Top-level namespace for the mila gem.

@@ -1,0 +1,11 @@
+module Mila
+  module Keepa
+    class Client
+      include Shell
+
+      def fetch_product: (string asin) -> untyped
+
+      def shellout: (*string cmd) -> String
+    end
+  end
+end
