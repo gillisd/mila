@@ -10,7 +10,6 @@ module Mila
       def timestamp
 
       end
-
     end
 
     class Series < Data.define(:records)

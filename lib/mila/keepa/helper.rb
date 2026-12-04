@@ -3,6 +3,8 @@ module Mila
     module Helper
       KEEPA_EPOCH = 21_564_000
 
+      module_function
+
       def timelike_to_kts(timelike)
         (timelike.to_i / 60) - KEEPA_EPOCH
       end
