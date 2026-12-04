@@ -1,6 +1,4 @@
-# frozen_string_literal: true
-
-require_relative '../../test_helper'
+require_relative "../../test_helper"
 
 module Mila
   module Keepa
@@ -8,11 +6,11 @@ module Mila
       include Support::Fixtures
 
       def subject
-        @client ||= Client.new
+        @subject ||= Client.new
       end
 
       def test_fetch_product_response
-        asin = 'B0GSJ5HZCR'
+        asin = "B0GSJ5HZCR"
         fake = load_fixture("keepacache.json", format: :string)
 
         subject.stub :shellout, fake do

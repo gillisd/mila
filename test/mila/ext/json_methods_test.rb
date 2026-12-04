@@ -1,9 +1,10 @@
-require_relative '../../test_helper'
+require_relative "../../test_helper"
 
 module Mila
   module Ext
     class JSONMethodsTest < ::Minitest::Test
       include Support::Fixtures
+
       using Refinements::JSON
 
       def subject

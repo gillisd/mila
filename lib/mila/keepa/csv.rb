@@ -1,15 +1,10 @@
-# frozen_string_literal: true
-
 module Mila
   module Keepa
     class Triple < Data.define(:kts, :value, :aux_value)
-
     end
 
     class Double < Data.define(:kts, :value)
-      def timestamp
-
-      end
+      def timestamp; end
     end
 
     class Series < Data.define(:records)

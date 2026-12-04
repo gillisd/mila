@@ -1,6 +1,4 @@
-# frozen_string_literal: true
-
-require_relative '../../test_helper'
+require_relative "../../test_helper"
 
 module Mila
   module Keepa
@@ -10,21 +8,20 @@ module Mila
       def test_self_parse_cache_json
         string_subject = load_fixture "keepacache.json", format: :string
         response = Response.parse(string_subject)
-        assert_equal 53590, response.tokens_left
+        assert_equal 53_590, response.tokens_left
       end
 
       def test_self_parse_payload_json
         load_fixture("keepacache.json", format: :hash) => { payload: }
         response = Response.parse(payload.to_json)
-        assert_equal 53590, response.tokens_left
+        assert_equal 53_590, response.tokens_left
       end
 
-      # instance_methods
       def subject
-        @subject ||= (
+        @subject ||= begin
           fixture = load_fixture("keepacache.json", format: :string)
           Response.parse(fixture)
-        )
+        end
       end
 
       def test_asin_is_valid

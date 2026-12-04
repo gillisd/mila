@@ -1,7 +1,5 @@
-# frozen_string_literal: true
-
-require 'time'
-require_relative '../../test_helper'
+require "time"
+require_relative "../../test_helper"
 
 module Mila
   module Refinements
@@ -14,11 +12,11 @@ module Mila
         end
 
         def test_to_kts
-          assert_equal 4891940, subject.to_kts
+          assert_equal 4_891_940, subject.to_kts
         end
 
         def test_self_at_kts
-          assert_equal subject, Time.at_kts(4891940)
+          assert_equal subject, Time.at_kts(4_891_940)
         end
       end
 
@@ -30,11 +28,11 @@ module Mila
         end
 
         def test_to_kts
-          assert_equal 4891940, subject.to_kts
+          assert_equal 4_891_940, subject.to_kts
         end
 
         def test_self_at_kts
-          assert_equal subject, DateTime.at_kts(4891940)
+          assert_equal subject, DateTime.at_kts(4_891_940)
         end
       end
     end

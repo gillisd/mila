@@ -20,7 +20,7 @@ unless ENV["RM_INFO"]
   Minitest::Reporters.use! [Minitest::Reporters::DefaultReporter.new(color: true)]
 end
 
-require_relative "../lib/mila.rb"
+require_relative "../lib/mila"
 
 module Support
   include Mila::Testing::Support

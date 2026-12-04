@@ -1,4 +1,8 @@
-require_relative "../csvutils"
-
-Enumerable.prepend CSVUtils::EnumerableMethods
-Array.prepend CSVUtils::EnumerableMethods
+module Mila
+  module CSV
+    module Setup
+      ::Enumerable.prepend EnumerableMethods
+      ::Array.prepend EnumerableMethods
+    end
+  end
+end

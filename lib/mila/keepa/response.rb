@@ -8,7 +8,7 @@ module Mila
       :timestamp,
       :token_flow_reduction,
       :tokens_consumed,
-      :tokens_left
+      :tokens_left,
     )
       using Refinements::String
 

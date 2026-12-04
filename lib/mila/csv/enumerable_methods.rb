@@ -1,5 +1,3 @@
-require "csv"
-
 module Mila
   module CSV
     ##

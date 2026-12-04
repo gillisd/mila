@@ -737,6 +737,41 @@
       </library>
     </orderEntry>
     <orderEntry type="module-library">
+      <library name="minitest-mock (v5.27.0) [path][gem]" type="rubylib">
+        <properties>
+          <option name="additionalInfo">
+            <AdditionalInfo>
+              <option name="authors" value="N/A" />
+              <option name="email" value="N/A" />
+              <option name="homepage" value="N/A" />
+              <option name="summary" value="N/A" />
+            </AdditionalInfo>
+          </option>
+          <option name="fromPath" value="true" />
+          <option name="name" value="minitest-mock" />
+          <option name="requirePaths">
+            <list>
+              <option value="lib" />
+            </list>
+          </option>
+          <option name="url" value="file://$MODULE_DIR$/vendor/ruby/4.0.0/gems/minitest-mock-5.27.0" />
+          <option name="version" value="5.27.0" />
+        </properties>
+        <CLASSES>
+          <root url="file://$MODULE_DIR$/vendor/ruby/4.0.0/gems/minitest-mock-5.27.0/lib" />
+          <root url="file://$MODULE_DIR$/vendor/ruby/4.0.0/gems/minitest-mock-5.27.0/test" />
+        </CLASSES>
+        <JAVADOC />
+        <SOURCES>
+          <root url="file://$MODULE_DIR$/vendor/ruby/4.0.0/gems/minitest-mock-5.27.0/lib" />
+          <root url="file://$MODULE_DIR$/vendor/ruby/4.0.0/gems/minitest-mock-5.27.0/test" />
+        </SOURCES>
+        <excluded>
+          <root url="file://$MODULE_DIR$/vendor/ruby/4.0.0/gems/minitest-mock-5.27.0/test" />
+        </excluded>
+      </library>
+    </orderEntry>
+    <orderEntry type="module-library">
       <library name="minitest-reporters (v1.8.0) [path][gem]" type="rubylib">
         <properties>
           <option name="additionalInfo">

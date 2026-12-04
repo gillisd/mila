@@ -20,7 +20,13 @@ module Mila
               handle_jsonl(it)
             in _, fmt, /\.gz$/
               handle_gzip(it)
-                .then { public_send("handle_#{fmt}".to_sym, it) rescue it }
+                .then {
+                begin
+                  public_send(:"handle_#{fmt}", it)
+                rescue StandardError
+                  it
+                end
+              }
             in _, :auto
               it.read
             else

@@ -16,6 +16,7 @@ autoload :URI, "uri"
 autoload :Flexor, "flexor"
 autoload :DateTime, "date"
 autoload :Tempfile, "tempfile"
+autoload :CSV, "csv"
 
 ##
 # Top-level namespace for the mila gem.
@@ -29,6 +30,7 @@ module Mila
       it.inflect "js" => "JS"
       it.inflect "json_methods" => "JSONMethods"
       it.inflect "datetime_methods" => "DateTimeMethods"
+      it.inflect "csv" => "CSV"
     end
     it.collapse "**/concerns"
     it.setup

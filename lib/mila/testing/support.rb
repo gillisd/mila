@@ -9,6 +9,7 @@ module Mila
       module ClassMethods
         def create_test_root_dir_meth(base)
           writer_mod = Module.new do |writer_mod|
+            # rubocop:disable-next Style/ItBlockParameter
             writer_mod.define_method :test_root_dir do |dir|
               dir = Pathname(dir).expand_path
               reader_mod = Module.new do |reader_mod|
@@ -26,6 +27,7 @@ module Mila
 
       module DirMethods
         # silence rubymine and type checks
+        # rubocop:disable-next Lint/UselessMethodDefinition
         def test_root_dir
           super
         end

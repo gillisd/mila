@@ -181,3 +181,6 @@ Style/ItBlockParameter:
 
 Style/DataInheritance:
   Enabled: false
+
+Style/DisableCopsWithinSourceCodeDirective:
+  Enabled: false
