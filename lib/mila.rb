@@ -26,6 +26,7 @@ module Mila
       it.inflect "html" => "HTML"
       it.inflect "tcp" => "TCP"
       it.inflect "js" => "JS"
+      it.inflect "json_methods" => "JSONMethods"
     end
     it.collapse "**/concerns"
     it.setup
