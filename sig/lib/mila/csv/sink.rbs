@@ -1,0 +1,24 @@
+module Mila
+  module CSV
+    class Sink[T] < Data
+      extend Data::_DataClass
+
+      attr_reader enum: Enumerator[int]
+      attr_reader headers: bool
+      attr_reader header_values: array[Symbol]
+      attr_reader col_sep: string
+
+      def self.for: [T] (Enumerable[T] enum, ?headers: bool, ?header_values: array[Symbol], ?col_sep: string) -> instance
+
+      def with_headers: () -> self
+
+      def with_delim: (string delim) -> self
+
+      def write: (_Writer io) -> void
+
+      def to_table: () -> ::CSV::Table[T]
+
+      def to_s: () -> string
+    end
+  end
+end

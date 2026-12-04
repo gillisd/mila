@@ -1,5 +1,3 @@
-require "csv"
-
 #==== Options for Generating
 #
 # Options for generating, described in detail below, include:
@@ -65,8 +63,8 @@ module Mila
         csv_options => { headers: }
         enum
           .map { values_for(it) }
-          .map { CSV::Row.new(headers, it) }
-          .then { CSV::Table.new it, headers: }
+          .map { ::CSV::Row.new(headers, it) }
+          .then { ::CSV::Table.new it, headers: }
       end
 
       def to_s
@@ -157,10 +155,7 @@ module Mila
           end
         )
 
-        {
-          col_sep:,
-          **header_options,
-        }
+        { col_sep:, **header_options }
       end
     end
   end
