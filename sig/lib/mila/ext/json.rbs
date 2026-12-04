@@ -1,0 +1,13 @@
+use ::JSON::options
+
+module Mila
+  module Ext
+    module JSONMethods
+      def hparse:(string source, ?options opts) -> Hash[Symbol, untyped]
+    end
+  end
+end
+
+module JSON
+  extend Mila::Ext::JSONMethods
+end
