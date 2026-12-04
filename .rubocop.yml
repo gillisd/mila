@@ -184,3 +184,6 @@ Style/DataInheritance:
 
 Style/DisableCopsWithinSourceCodeDirective:
   Enabled: false
+
+Lint/EmptyInPattern:
+  Enabled: false

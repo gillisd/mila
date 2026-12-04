@@ -21,6 +21,10 @@ module Mila
         else
           raise ArgumentError, "Failed to parse string: #{string[0..100]}"
         end
+        build payload
+      end
+
+      def self.build(payload)
         payload
           .then { |pay|
             pay
@@ -32,6 +36,8 @@ module Mila
               .then { new(**it) }
           }
       end
+
+      private_class_method :build
 
       def asin
         product.asin
