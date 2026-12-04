@@ -3,7 +3,9 @@ module Mila
     class Client
       include Shell
 
-      def fetch_product: (string asin) -> untyped
+      def fetch_product_response: (string asin) -> Response
+
+      private
 
       def shellout: (*string cmd) -> String
     end

@@ -8,6 +8,8 @@ module Mila
           .then { Response.parse(it) }
       end
 
+      private
+
       def shellout(*cmd)
         capture "keepaclient", *cmd
       end

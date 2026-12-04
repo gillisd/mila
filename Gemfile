@@ -5,7 +5,8 @@ gemspec
 gem "gempilot", require: false
 gem "irb"
 gem "json", "~> 2.21" # temporary json 3.0.0 is currently breaking everything
-gem "minitest"
+gem "minitest", "~> 6.1"
+gem "minitest-mock"
 gem "minitest-reporters"
 gem "rake"
 gem "rbs"

@@ -949,6 +949,44 @@
       </library>
     </orderEntry>
     <orderEntry type="module-library">
+      <library name="pstore (v0.3.0) [path][gem]" type="rubylib">
+        <properties>
+          <option name="additionalInfo">
+            <AdditionalInfo>
+              <option name="authors" value="N/A" />
+              <option name="email" value="N/A" />
+              <option name="homepage" value="N/A" />
+              <option name="summary" value="N/A" />
+            </AdditionalInfo>
+          </option>
+          <option name="fromPath" value="true" />
+          <option name="name" value="pstore" />
+          <option name="requirePaths">
+            <list>
+              <option value="lib" />
+            </list>
+          </option>
+          <option name="url" value="file://$MODULE_DIR$/vendor/ruby/4.0.0/gems/pstore-0.3.0" />
+          <option name="version" value="0.3.0" />
+        </properties>
+        <CLASSES>
+          <root url="file://$MODULE_DIR$/vendor/ruby/4.0.0/gems/pstore-0.3.0/bin" />
+          <root url="file://$MODULE_DIR$/vendor/ruby/4.0.0/gems/pstore-0.3.0/lib" />
+          <root url="file://$MODULE_DIR$/vendor/ruby/4.0.0/gems/pstore-0.3.0/.github" />
+        </CLASSES>
+        <JAVADOC />
+        <SOURCES>
+          <root url="file://$MODULE_DIR$/vendor/ruby/4.0.0/gems/pstore-0.3.0/bin" />
+          <root url="file://$MODULE_DIR$/vendor/ruby/4.0.0/gems/pstore-0.3.0/lib" />
+          <root url="file://$MODULE_DIR$/vendor/ruby/4.0.0/gems/pstore-0.3.0/.github" />
+        </SOURCES>
+        <excluded>
+          <root url="file://$MODULE_DIR$/vendor/ruby/4.0.0/gems/pstore-0.3.0/bin" />
+          <root url="file://$MODULE_DIR$/vendor/ruby/4.0.0/gems/pstore-0.3.0/.github" />
+        </excluded>
+      </library>
+    </orderEntry>
+    <orderEntry type="module-library">
       <library name="racc (v1.8.1) [path][gem]" type="rubylib">
         <properties>
           <option name="additionalInfo">
