@@ -3,6 +3,6 @@ module Mila
     class ShellExitError < StandardError
     end
 
-    def self?.capture: (_ToS cmd, *_ToS args, stdin_data: _ToS) -> string
+    def self?.capture: (_ToS cmd, *_ToS args, ?stdin_data: _ToS) -> String
   end
 end

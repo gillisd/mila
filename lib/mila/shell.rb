@@ -1,11 +1,17 @@
 module Mila
+  ##
+  # Runs commands without involving a shell.
   module Shell
+    ##
+    # Raised with the output of a command that exited unsuccessfully.
     class ShellExitError < StandardError
     end
 
     module_function
 
-    def capture(cmd, *args, stdin_data:)
+    ##
+    # Runs +cmd+ with +args+ and returns its combined stdout and stderr.
+    def capture(cmd, *args, stdin_data: "")
       captured, status = Open3.capture2e(
         cmd.to_s,
         *args.map(&:to_s),
