@@ -14,11 +14,138 @@ If bundler is not being used to manage dependencies, install the gem by executin
 
 ## Usage
 
-TODO: Write usage instructions here.
+Everything is autoloaded, so `require "mila"` is all that is needed. Core extensions are refinements and only
+apply where they are activated with `using`.
+
+### CSV
+
+```ruby
+using Mila::CSV::Refinements::Enumerable
+
+orders = [{ id: 1, total: 20 }, { id: 2, total: 35 }]
+
+orders.to_csv                    # => "id,total\n1,20\n2,35\n"
+orders.to_tsv(headers: false)    # => "1\t20\n2\t35\n"
+orders.to_csv_table              # => #<CSV::Table>
+orders.write_csv($stdout, headers: [:order, :amount])
+```
+
+Hashes, arrays, structs, data objects and CSV rows can all be written. Reference `Mila::CSV::Setup` to add the
+same methods to every enumerable without `using`.
+
+### Lockable
+
+```ruby
+class Order
+  include Mila::Lockable
+
+  attr_accessor :total
+
+  lock_writer :total, on: :finalize!
+end
+
+order = Order.new
+order.total = 20
+order.finalize!
+order.total = 35 # raises Mila::Lockable::LockedWriterError
+```
+
+### Shell
+
+```ruby
+Mila::Shell.capture("git", "rev-parse", "HEAD") # => "3db2d77...\n"
+Mila::Shell.capture("wc", "-l", stdin_data: text)
+```
+
+The combined stdout and stderr is returned. A command that exits unsuccessfully raises
+`Mila::Shell::ShellExitError` with its output.
+
+### Benchmark
+
+```ruby
+Mila::Benchmark.benchmark("parse") { JSON.parse(json) }
+
+Mila::Benchmark.ips(name: "parsing", time: 3) do
+  it.report("json") { JSON.parse(json) }
+  it.report("v8") { session.call(:parse, json) }
+end
+```
+
+### Keepa
+
+```ruby
+using Mila::Refinements::Keepa
+
+response = Mila::Keepa::Client.new.fetch_product_response("B0GSJ5HZCR")
+csv = Mila::Keepa::CSV.from_keepa(response.product.csv)
+
+csv.amazon.map(&:value)
+csv.bsr.first.timestamp
+Time.now.to_kts
+```
+
+`Mila::Keepa::Client` needs the `keepaclient` command line tool.
+
+### Racer
+
+```ruby
+session = Mila::Racer::V8Session.new
+session.eval_inline { "function add(a, b) { return a + b }" }
+session.call(:add, 1, 2) # => 3
+```
+
+Needs the `mini_racer` gem, which mila does not depend on.
+
+### Retryable tests
+
+```ruby
+class CheckoutTest < Minitest::Test
+  include Mila::Minitest::Retryable
+
+  retries 3.times
+  def test_flaky_integration
+    # ...
+  end
+end
+```
+
+A failing test is run again until it passes or its retries are used up, in which case the failures of the first
+run are reported.
+
+### Test support
+
+```ruby
+module Support
+  include Mila::Testing::Support
+
+  test_root_dir __dir__
+end
+
+class ImportTest < Minitest::Test
+  include Mila::Testing::Support::Fixtures
+
+  def test_import
+    payload = load_fixture("orders.json")
+    # ...
+  end
+end
+```
+
+Fixtures are read from `test/support/fixtures`. JSON and JSON lines are parsed and gzip is inflated, based on the
+file extension.
+
+### Refinements
+
+| Refinement | Adds |
+| --- | --- |
+| `Mila::Refinements::String` | `camelize`, `underscore`, `dasherize`, `titleize`, `to_pathname`, `to_h`, `increment_version` |
+| `Mila::Refinements::Pathname` | `Pathname#to_pathname`, `Pathname.home` |
+| `Mila::Refinements::JSON` | `JSON.hparse`, which parses with symbolized names |
+| `Mila::Refinements::Keepa` | `to_kts` and `at_kts` on `Time` and `DateTime` |
 
 ## Development
 
-After checking out the repo, run `bin/setup` to install dependencies. Then, run `rake test` to run the tests.
+After checking out the repo, run `bin/setup` to install dependencies. Then, run `rake` to run the tests, RuboCop and the RBS validation.
 
 ## License
 
