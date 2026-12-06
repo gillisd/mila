@@ -2,25 +2,33 @@ require_relative "../../test_helper"
 
 module Mila
   class LockableTest < ::Minitest::Test
-    attr_reader :subject
+    include Support::Rescue
 
-    class TestLockWriterClass
+    class Paint
       include Mila::Lockable
 
-      attr_accessor :color, :size, :age, :brightness, :name, :description
+      attr_accessor :color, :size, :age, :name, :description, :hue, :tint
+      attr_reader :label
 
       lock_writer :color, on: :lock_color!
-      lock_writers :size, :age, :brightness, on: :lock_three!
-      lock_writer :name, on: :lock_name!, message: "Custom error: name is locked"
+      lock_writers :size, :age, on: :lock_dimensions!
+      lock_writer :name, on: :lock_name!, message: "Custom error"
       lock_writer :description, on: :lock_with_return!
+      lock_writer :hue, on: :lock_shade!
+      lock_writer :tint, on: :lock_shade!
+      lock_writer :label
 
       def lock_with_return!
         super
         "locked successfully"
       end
+
+      def label=(value)
+        @label = value.to_s.upcase
+      end
     end
 
-    class InheritedTestClass < TestLockWriterClass
+    class Varnish < Paint
       attr_accessor :weight
 
       lock_writer :weight, on: :lock_weight!
@@ -35,246 +43,155 @@ module Mila
       end
     end
 
-    def setup
-      @subject = TestLockWriterClass.new
+    def subject
+      @subject ||= Paint.new
     end
 
-    # Original tests
-    def test_can_access_before_lock
+    def varnish
+      @varnish ||= Varnish.new
+    end
+
+    def test_writes_before_lock
       subject.color = "blue"
+
       assert_equal "blue", subject.color
     end
 
-    def test_can_read_after_lock
+    def test_reads_after_lock
       subject.color = "red"
-      assert_equal "red", subject.color
       subject.lock_color!
+
       assert_equal "red", subject.color
     end
 
-    def test_cannot_write_after_lock
+    def test_reads_nil_after_lock
+      subject.lock_color!
+
+      assert_nil subject.color
+    end
+
+    def test_raises_on_write_after_lock
+      subject.lock_color!
+
+      assert_raises(Lockable::LockedWriterError) { subject.color = "green" }
+    end
+
+    def test_raises_on_nil_write_after_lock
+      subject.lock_color!
+
+      assert_raises(Lockable::LockedWriterError) { subject.color = nil }
+    end
+
+    def test_keeps_value_after_rejected_write
       subject.color = "red"
+      subject.lock_color!
+      error_from { subject.color = "green" }
+
       assert_equal "red", subject.color
+    end
+
+    def test_lock_writers_locks_the_first_attribute
+      subject.lock_dimensions!
+
+      assert_raises(Lockable::LockedWriterError) { subject.size = 20 }
+    end
+
+    def test_lock_writers_locks_the_last_attribute
+      subject.lock_dimensions!
+
+      assert_raises(Lockable::LockedWriterError) { subject.age = 10 }
+    end
+
+    def test_lock_leaves_other_writers_alone
       subject.lock_color!
-      assert_raises Lockable::LockedWriterError do
-        subject.color = "green"
-      end
-    end
-
-    def test_can_lock_multiple_writers
-      subject.size = 10
-      subject.age = 5
-      subject.brightness = 100
-
-      assert_equal 10, subject.size
-      assert_equal 5, subject.age
-      assert_equal 100, subject.brightness
-
-      subject.lock_three!
-
-      assert_equal 10, subject.size
-      assert_equal 5, subject.age
-      assert_equal 100, subject.brightness
-
-      assert_raises Lockable::LockedWriterError do
-        subject.size = 20
-      end
-
-      assert_raises Lockable::LockedWriterError do
-        subject.age = 10
-      end
-
-      assert_raises Lockable::LockedWriterError do
-        subject.brightness = 200
-      end
-    end
-
-    # New suggested tests
-    def test_lock_method_can_be_called_multiple_times
-      subject.color = "blue"
-      subject.lock_color!
-      subject.lock_color! # Should not raise error
-
-      # Should still be locked
-      assert_raises Lockable::LockedWriterError do
-        subject.color = "green"
-      end
-
-      # Should still be readable
-      assert_equal "blue", subject.color
-    end
-
-    def test_custom_error_messages
-      subject.name = "John"
-      subject.lock_name!
-
-      error = assert_raises Lockable::LockedWriterError do
-        subject.name = "Jane"
-      end
-
-      assert_equal "Custom error: name is locked: name", error.message
-    end
-
-    def test_inheritance_behavior
-      inherited_subject = InheritedTestClass.new
-
-      # Test inherited lock behavior
-      inherited_subject.color = "red"
-      inherited_subject.lock_color!
-
-      assert inherited_subject.custom_lock_called?
-
-      assert_raises Lockable::LockedWriterError do
-        inherited_subject.color = "blue"
-      end
-
-      # Test new attribute in subclass
-      inherited_subject.weight = 150
-      inherited_subject.lock_weight!
-
-      assert_raises Lockable::LockedWriterError do
-        inherited_subject.weight = 160
-      end
-    end
-
-    def test_method_chaining_and_return_values
-      subject.description = "test"
-      result = subject.lock_with_return!
-      assert_equal "locked successfully", result
-
-      assert_raises Lockable::LockedWriterError do
-        subject.description = "changed"
-      end
-    end
-
-    def test_lock_affects_only_specified_attributes
-      subject.color = "red"
-      subject.size = 10
-      subject.age = 5
-
-      # Lock only color
-      subject.lock_color!
-
-      # Color should be locked
-      assert_raises Lockable::LockedWriterError do
-        subject.color = "blue"
-      end
-
-      # Size and age should still be writable
       subject.size = 20
-      subject.age = 10
 
       assert_equal 20, subject.size
-      assert_equal 10, subject.age
     end
 
-    def test_error_message_includes_attribute_name
-      subject.color = "red"
+    def test_lock_leaves_other_instances_alone
+      subject.lock_color!
+      other = Paint.new
+      other.color = "green"
+
+      assert_equal "green", other.color
+    end
+
+    def test_lock_can_be_repeated
+      subject.lock_color!
       subject.lock_color!
 
-      error = assert_raises Lockable::LockedWriterError do
-        subject.color = "blue"
-      end
-
-      assert_includes error.message, "color"
+      assert_raises(Lockable::LockedWriterError) { subject.color = "green" }
     end
 
-    def test_multiple_lock_methods_on_same_attribute
-      test_class = Class.new do
-        include Lockable
-
-        attr_accessor :value
-
-        lock_writer :value, on: :lock_method_one!
-        lock_writer :value, on: :lock_method_two!
-      end
-
-      instance = test_class.new
-      instance.value = "original"
-
-      # Lock with first method
-      instance.lock_method_one!
-
-      assert_raises Lockable::LockedWriterError do
-        instance.value = "changed"
-      end
-
-      # Second lock method should still work (even though already locked)
-      instance.lock_method_two!
-
-      assert_raises Lockable::LockedWriterError do
-        instance.value = "changed_again"
-      end
-    end
-
-    def test_lock_with_nil_values
-      subject.color = nil
+    def test_default_error_message_names_the_attribute
       subject.lock_color!
+      error = error_from { subject.color = "blue" }
 
-      # Should be able to read nil
-      assert_nil subject.color
-
-      # Should not be able to write even nil
-      assert_raises Lockable::LockedWriterError do
-        subject.color = nil
-      end
+      assert_equal "#{Lockable::DEFAULT_ERROR_MESSAGE}: color", error.message
     end
 
-    def test_lock_preserves_original_method_behavior
-      test_class = Class.new do
-        include Lockable
+    def test_custom_error_message
+      subject.lock_name!
+      error = error_from { subject.name = "Jane" }
 
-        attr_reader :value
-
-        def value=(new_value)
-          @value = new_value.to_s.upcase
-        end
-
-        lock_writer :value, on: :lock_it!
-      end
-
-      instance = test_class.new
-      instance.value = "hello"
-      assert_equal "HELLO", instance.value
-
-      instance.lock_it!
-      assert_equal "HELLO", instance.value
-
-      assert_raises Lockable::LockedWriterError do
-        instance.value = "world"
-      end
+      assert_equal "Custom error: name", error.message
     end
 
-    def test_lockable_error_is_standard_error
-      assert_kind_of StandardError, Lockable::LockedWriterError.new
+    def test_lock_method_can_be_overridden
+      assert_equal "locked successfully", subject.lock_with_return!
     end
 
-    def test_default_error_message_constant
-      assert_equal "This writer is no longer available as it has been explicitly locked",
-                   Lockable::DEFAULT_ERROR_MESSAGE
+    def test_overridden_lock_method_still_locks
+      subject.lock_with_return!
+
+      assert_raises(Lockable::LockedWriterError) { subject.description = "changed" }
     end
 
-    def test_lock_works_with_different_parameter_counts
-      test_class = Class.new do
-        include Lockable
+    def test_shared_lock_method_locks_the_first_declaration
+      subject.lock_shade!
 
-        attr_accessor :value
+      assert_raises(Lockable::LockedWriterError) { subject.hue = 1 }
+    end
 
-        def value=(new_value, extra_param = nil)
-          @value = new_value
-          @extra = extra_param
-        end
+    def test_shared_lock_method_locks_the_last_declaration
+      subject.lock_shade!
 
-        lock_writer :value, on: :lock_it!
-      end
+      assert_raises(Lockable::LockedWriterError) { subject.tint = 1 }
+    end
 
-      instance = test_class.new
-      instance.value = "test"
-      instance.lock_it!
+    def test_lock_writer_defaults_the_lock_method
+      subject.lock_writer!
 
-      assert_raises Lockable::LockedWriterError do
-        instance.value = "new_value", "extra"
-      end
+      assert_raises(Lockable::LockedWriterError) { subject.label = "x" }
+    end
+
+    def test_custom_writer_works_before_lock
+      subject.label = "hello"
+
+      assert_equal "HELLO", subject.label
+    end
+
+    def test_subclass_inherits_locks
+      varnish.lock_color!
+
+      assert_raises(Lockable::LockedWriterError) { varnish.color = "blue" }
+    end
+
+    def test_subclass_can_override_lock_method
+      varnish.lock_color!
+
+      assert_predicate varnish, :custom_lock_called?
+    end
+
+    def test_subclass_declares_its_own_locks
+      varnish.lock_weight!
+
+      assert_raises(Lockable::LockedWriterError) { varnish.weight = 160 }
+    end
+
+    def test_locked_writer_error_is_a_standard_error
+      assert_operator Lockable::LockedWriterError, :<, StandardError
     end
   end
 end

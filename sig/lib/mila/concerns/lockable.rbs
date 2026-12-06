@@ -1,0 +1,24 @@
+module Mila
+  module Lockable
+    DEFAULT_ERROR_MESSAGE: String
+
+    class LockedWriterError < StandardError
+    end
+
+    class WriterLock < Module
+      def initialize: (Array[interned] attributes, message: String) -> void
+    end
+
+    class Latch < Module
+      def initialize: (interned name, writer_lock: WriterLock) -> void
+    end
+
+    def self.included: (Module base) -> void
+
+    module ClassMethods : Module
+      def lock_writer: (interned attribute, ?on: interned, ?message: String) -> void
+
+      def lock_writers: (*interned attributes, ?on: interned, ?message: String) -> void
+    end
+  end
+end
