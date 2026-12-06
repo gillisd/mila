@@ -1,24 +1,36 @@
 module Mila
   module CSV
-    class Sink[T] < Data
+    type headers = bool | Array[interned]
+
+    type io = IO | StringIO
+
+    class Sink < Data
       extend Data::_DataClass
 
-      attr_reader enum: Enumerator[int]
+      attr_reader enum: Enumerator[untyped, untyped]
       attr_reader headers: bool
-      attr_reader header_values: array[Symbol]
-      attr_reader col_sep: string
+      attr_reader header_values: Array[Symbol]
+      attr_reader col_sep: String
 
-      def self.for: [T] (Enumerable[T] enum, ?headers: bool, ?header_values: array[Symbol], ?col_sep: string) -> instance
+      def initialize: (enum: Enumerator[untyped, untyped], headers: bool, header_values: Array[Symbol], col_sep: String) -> void
 
-      def with_headers: () -> self
+      def self.for: (::Enumerable[untyped] enum, ?headers: headers, ?col_sep: String) -> instance
 
-      def with_delim: (string delim) -> self
+      def with_headers: () -> instance
 
-      def write: (_Writer io) -> void
+      def with_delim: (String char) -> instance
 
-      def to_table: () -> ::CSV::Table[T]
+      def write: (io io) -> ::CSV
 
-      def to_s: () -> string
+      def to_table: () -> ::CSV::Table[::CSV::Row]
+
+      def to_s: () -> String
+
+      private
+
+      def rows: () -> Enumerator::Lazy[Array[untyped], void]
+
+      def csv_options: () -> Hash[Symbol, untyped]
     end
   end
 end

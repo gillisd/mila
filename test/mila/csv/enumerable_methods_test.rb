@@ -1,0 +1,70 @@
+require_relative "../../test_helper"
+
+module Mila
+  module CSV
+    class EnumerableMethodsTest < ::Minitest::Test
+      class Shelf
+        include ::Enumerable
+        include EnumerableMethods
+
+        def each(&)
+          [{ name: "a", size: 1 }].each(&)
+        end
+      end
+
+      def subject
+        @subject ||= Shelf.new
+      end
+
+      def test_to_csv
+        assert_equal "name,size\na,1\n", subject.to_csv
+      end
+
+      def test_to_csv_without_headers
+        assert_equal "a,1\n", subject.to_csv(headers: false)
+      end
+
+      def test_to_csv_with_options
+        assert_equal "name;size\na;1\n", subject.to_csv(col_sep: ";")
+      end
+
+      def test_to_tsv
+        assert_equal "name\tsize\na\t1\n", subject.to_tsv
+      end
+
+      def test_to_tsv_without_headers
+        assert_equal "a\t1\n", subject.to_tsv(headers: false)
+      end
+
+      def test_to_csv_table
+        assert_equal [{ name: "a", size: 1 }], subject.to_csv_table.map(&:to_h)
+      end
+
+      def test_to_csv_table_with_given_headers
+        assert_equal [:label, :count], subject.to_csv_table(headers: [:label, :count]).headers
+      end
+
+      def test_to_csv_stream
+        assert_instance_of Sink, subject.to_csv_stream
+      end
+
+      def test_to_csv_stream_without_headers
+        refute subject.to_csv_stream(headers: false).headers
+      end
+
+      def test_write_csv
+        io = StringIO.new
+        subject.write_csv(io)
+
+        assert_equal "name,size\na,1\n", io.string
+      end
+
+      def test_write_csv_without_headers
+        io = StringIO.new
+        subject.write_csv(io, headers: false)
+
+        assert_equal "a,1\n", io.string
+      end
+    end
+  end
+end
