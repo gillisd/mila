@@ -1,37 +1,13 @@
 module Mila
-  module Refinements
-    module Keepa
-      interface _Methods
-        def to_kts: -> Integer
-      end
-
-      interface _SingletonMethods
-        def at_kts: (Integer) -> Time
-      end
-    end
-  end
-
   module Keepa
     type timelike = Date | DateTime | Time
 
     module Helper
       KEEPA_EPOCH: 21564000
 
-      def timelike_to_kts: (timelike) -> Integer
+      def self?.to_kts: (timelike timelike) -> Integer
 
-      def kts_to_time: (Integer keepa_timestamp) -> Time
+      def self?.at_kts: (Integer keepa_timestamp) -> Time
     end
   end
-end
-
-class Time
-  include Mila::Refinements::Keepa::_Methods
-
-  extend Mila::Refinements::Keepa::_SingletonMethods
-end
-
-class DateTime
-  include Mila::Refinements::Keepa::_Methods
-
-  extend Mila::Refinements::Keepa::_SingletonMethods
 end

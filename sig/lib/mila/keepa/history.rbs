@@ -1,0 +1,22 @@
+module Mila
+  module Keepa
+    type record = Double | Triple
+
+    type record_type = singleton(Double) | singleton(Triple)
+
+    class History < Data
+      extend Data::_DataClass
+
+      include Enumerable[record]
+
+      attr_reader records: Array[record]
+
+      def initialize: (records: Array[record]) -> void
+
+      def self.from_keepa: (Array[Integer]? row, ?type: record_type) -> History
+
+      def each: () { (record) -> void } -> Array[record]
+              | () -> Enumerator[record, Array[record]]
+    end
+  end
+end

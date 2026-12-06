@@ -1,0 +1,21 @@
+module Mila
+  module Ext
+    module Keepa
+      module DateTimeMethods
+        module InstanceMethods
+          def to_kts: () -> Integer
+        end
+
+        module ClassMethods
+          def at_kts: (_ToI int) -> DateTime
+        end
+      end
+    end
+  end
+end
+
+class DateTime
+  include Mila::Ext::Keepa::DateTimeMethods::InstanceMethods
+
+  extend Mila::Ext::Keepa::DateTimeMethods::ClassMethods
+end

@@ -1,0 +1,16 @@
+module Mila
+  module Keepa
+    class Double < Data
+      extend Data::_DataClass
+
+      include Timestamped
+
+      attr_reader kts: Integer
+      attr_reader value: Integer
+
+      def initialize: (kts: Integer, value: Integer) -> void
+
+      def self.slice_size: () -> Integer
+    end
+  end
+end

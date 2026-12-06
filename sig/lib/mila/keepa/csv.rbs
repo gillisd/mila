@@ -1,0 +1,18 @@
+module Mila
+  module Keepa
+    class CSV < Data
+      extend Data::_DataClass
+
+      MAPPING: Hash[Integer, { name: Symbol, type: record_type }]
+
+      attr_reader amazon: History
+      attr_reader new: History
+      attr_reader used: History
+      attr_reader bsr: History
+
+      def initialize: (amazon: History, new: History, used: History, bsr: History) -> void
+
+      def self.from_keepa: (Response::csv arr) -> CSV
+    end
+  end
+end

@@ -4,13 +4,13 @@ module Mila
       module TimeMethods
         module InstanceMethods
           def to_kts
-            Mila::Keepa::Helper.timelike_to_kts(self)
+            Mila::Keepa::Helper.to_kts(self)
           end
         end
 
         module ClassMethods
           def at_kts(int)
-            Mila::Keepa::Helper.kts_to_time(int.to_i)
+            Mila::Keepa::Helper.at_kts(int.to_i)
           end
         end
       end

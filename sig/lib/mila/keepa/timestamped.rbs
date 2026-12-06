@@ -1,0 +1,11 @@
+module Mila
+  module Keepa
+    interface _Recorded
+      def kts: () -> Integer
+    end
+
+    module Timestamped : _Recorded
+      def timestamp: () -> Time
+    end
+  end
+end

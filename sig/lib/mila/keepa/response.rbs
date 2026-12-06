@@ -5,7 +5,7 @@ module Mila
 
       include _ResponseMethods
 
-      type csv = Array[Array[int]]
+      type csv = Array[Array[Integer]?]
 
       interface _Product
         def asin: () -> String
