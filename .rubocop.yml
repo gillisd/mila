@@ -11,6 +11,7 @@
 
 plugins:
   - rubocop-claude
+  - rubocop-minitest
   - rubocop-rspec
   - rubocop-performance
   - rubocop-rake
@@ -21,6 +22,7 @@ AllCops:
   Exclude:
     - bin/*
     - vendor/**/*
+    - references/**/*
 
 # ===========================================================================
 # Overrides from stock — personal style preferences
@@ -106,12 +108,12 @@ Metrics/BlockLength:
     - shared_examples_for
     - shared_context
   Exclude:
-    - "holder4.gemspec"
+    - "mila.gemspec"
 
 # Gemspec uses patterns that trigger Claude cops legitimately.
 Claude/NoFancyUnicode:
   Exclude:
-    - "holder4.gemspec"
+    - "mila.gemspec"
 
 # Zeitwerk loaders are mutable by design — only flag literal mutable values.
 Style/MutableConstant:
@@ -152,6 +154,14 @@ Style/TrailingCommaInHashLiteral:
 
 Style/TrailingCommaInArguments:
   EnforcedStyleForMultiline: comma
+
+# ===========================================================================
+# Minitest — rubocop-minitest overrides
+# ===========================================================================
+
+# One assertion per test.
+Minitest/MultipleAssertions:
+  Max: 1
 
 # ===========================================================================
 # RSpec — rubocop-rspec overrides

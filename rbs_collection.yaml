@@ -21,3 +21,4 @@ gems:
 - name: drb
 - name: rinda
 - name: socket
+- name: delegate

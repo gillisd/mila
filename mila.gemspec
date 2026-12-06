@@ -22,6 +22,8 @@ Gem::Specification.new do
   it.executables = it.files.grep(%r{\Aexe/}) { File.basename(it) }
   it.require_paths = ["lib"]
 
+  it.add_dependency "benchmark", ">= 0.5"
+  it.add_dependency "benchmark-ips", "~> 2.15"
   it.add_dependency "csv", "~> 3.3"
   it.add_dependency "flexor", "~> 0.1"
   it.add_dependency "pstore"
