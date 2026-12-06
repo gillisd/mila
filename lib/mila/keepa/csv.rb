@@ -1,7 +1,5 @@
 module Mila
   module Keepa
-    ##
-    # The histories found in the +csv+ field of a Keepa product.
     class CSV < Data.define(:amazon, :new, :used, :bsr)
       MAPPING = {
         0 => { name: :amazon, type: Double },

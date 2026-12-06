@@ -1,7 +1,5 @@
 module Mila
   module Keepa
-    ##
-    # Fetches products through the +keepaclient+ command line tool.
     class Client
       include Shell
 

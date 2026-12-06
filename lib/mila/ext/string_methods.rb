@@ -1,7 +1,5 @@
 module Mila
   module Ext
-    ##
-    # Inflections and conversions for strings.
     module StringMethods
       def camelize
         split("_").map(&:capitalize).join

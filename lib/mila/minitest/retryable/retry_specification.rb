@@ -1,9 +1,6 @@
 module Mila
   module Minitest
     module Retryable
-      ##
-      # How often a single test method may be retried. A specification is
-      # pending until the test method defined after it is known.
       class RetrySpecification
         def initialize(enum, method_name: nil)
           @enum = enum

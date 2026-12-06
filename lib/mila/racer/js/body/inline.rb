@@ -2,8 +2,6 @@ module Mila
   module Racer
     module JS
       module Body
-        ##
-        # JavaScript source given directly as a string.
         class Inline
           def initialize(body = "")
             @body = body

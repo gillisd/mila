@@ -1,15 +1,10 @@
 module Mila
   module Testing
-    ##
-    # Declarations for test classes and for the module that knows where a
-    # project's tests live.
     module Support
       def self.included(base)
         base.extend(ClassMethods)
       end
 
-      ##
-      # The declarations available to whatever includes Support.
       module ClassMethods
         ##
         # Defines a +subject+ instance method that memoizes what +block+ returns.
@@ -33,8 +28,6 @@ module Mila
         end
       end
 
-      ##
-      # The directories of a project, relative to its test directory.
       module DirMethods
         def test_dir
           test_root_dir

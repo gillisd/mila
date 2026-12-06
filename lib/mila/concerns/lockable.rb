@@ -1,17 +1,10 @@
 module Mila
-  ##
-  # Lets a class declare attribute writers that can be locked per instance.
-  # Calling a locked writer raises LockedWriterError.
   module Lockable
     DEFAULT_ERROR_MESSAGE = "This writer is no longer available as it has been explicitly locked".freeze
 
-    ##
-    # Raised when a locked writer is called.
     class LockedWriterError < StandardError
     end
 
-    ##
-    # The writers that replace the originals once an instance is locked.
     class WriterLock < Module
       def initialize(attributes, message:)
         super()
@@ -21,8 +14,6 @@ module Mila
       end
     end
 
-    ##
-    # The instance method that puts a WriterLock in front of its receiver.
     class Latch < Module
       def initialize(name, writer_lock:)
         super()
@@ -37,8 +28,6 @@ module Mila
       base.extend ClassMethods
     end
 
-    ##
-    # The declarations available to a class that includes Lockable.
     module ClassMethods
       ##
       # Locks the writer of +attribute+ once the method named by +on+ is called.

@@ -1,9 +1,5 @@
 module Mila
-  ##
-  # Runs commands without involving a shell.
   module Shell
-    ##
-    # Raised with the output of a command that exited unsuccessfully.
     class ShellExitError < StandardError
     end
 

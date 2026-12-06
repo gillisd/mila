@@ -1,8 +1,5 @@
 module Mila
   module Keepa
-    ##
-    # Conversions between time and Keepa timestamps (kts), which count the
-    # minutes since the Keepa epoch.
     module Helper
       KEEPA_EPOCH = 21_564_000
 

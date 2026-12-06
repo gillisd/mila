@@ -1,7 +1,5 @@
 module Mila
   module Keepa
-    ##
-    # A value Keepa recorded at a point in time.
     class Double < Data.define(:kts, :value)
       include Timestamped
 

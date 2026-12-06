@@ -1,8 +1,6 @@
 module Mila
   module Testing
     module Support
-      ##
-      # Loads the files kept in a project's fixture directory.
       module Fixtures
         READERS = {
           ".json" => :handle_json,

@@ -1,7 +1,4 @@
 module Mila
-  ##
-  # Thin layer over the benchmark and benchmark-ips gems that announces where
-  # a benchmark was started and hands back what the benchmarked code returned.
   module Benchmark
     extend self
 

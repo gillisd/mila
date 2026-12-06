@@ -1,10 +1,6 @@
 module Mila
   module Minitest
     module Retryable
-      ##
-      # The second chance a failed test gets. The test is run again until it
-      # passes. A test that uses up the attempts of its specification keeps
-      # the failures of its first run.
       class Retry
         def initialize(test)
           @test = test

@@ -2,9 +2,6 @@ require "mini_racer"
 
 module Mila
   module Racer
-    ##
-    # A V8 context holding JavaScript source whose functions can be called
-    # from Ruby. The context starts warming up as soon as the session exists.
     class V8Session
       def initialize
         @queue = Queue.new

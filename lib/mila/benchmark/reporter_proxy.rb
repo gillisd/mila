@@ -1,8 +1,5 @@
 module Mila
   module Benchmark
-    ##
-    # Wraps a benchmark reporter so that trials can be reported without a name,
-    # their results are collected, and failures point at the caller's code.
     class ReporterProxy < SimpleDelegator
       def initialize(obj, results: [])
         super(obj)

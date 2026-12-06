@@ -21,8 +21,6 @@ autoload :Tempfile, "tempfile"
 autoload :CSV, "csv"
 autoload :Zlib, "zlib"
 
-##
-# Top-level namespace for the mila gem.
 module Mila
   INFLECTIONS = {
     "json" => "JSON",
@@ -48,7 +46,5 @@ module Mila
     Pathname(__dir__.to_s).parent
   end
 
-  ##
-  # Base error class for mila.
   class Error < StandardError; end
 end

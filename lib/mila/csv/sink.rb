@@ -1,11 +1,5 @@
 module Mila
   module CSV
-    ##
-    # Where the items of an enumerable end up as CSV: a string, an IO or a
-    # <tt>CSV::Table</tt>.
-    #
-    # With <tt>headers: true</tt> the headers are taken from the first item. An
-    # array of headers is used as given, and +false+ leaves the headers out.
     class Sink < Data.define(:enum, :headers, :header_values, :col_sep)
       def self.for(enum, headers: true, col_sep: ",")
         sink = new(enum: enum.to_enum, headers: false, header_values: [], col_sep:)

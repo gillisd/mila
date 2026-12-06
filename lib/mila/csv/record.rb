@@ -1,8 +1,5 @@
 module Mila
   module CSV
-    ##
-    # One item of an enumerable seen as a CSV row. Hashes, arrays, structs,
-    # data objects and CSV rows are all supported.
     class Record < Data.define(:item)
       HEADER_SOURCES = [:keys, :headers, :members].freeze
       VALUE_SOURCES = [:values, :deconstruct].freeze

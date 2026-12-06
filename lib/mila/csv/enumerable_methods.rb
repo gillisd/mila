@@ -1,7 +1,5 @@
 module Mila
   module CSV
-    ##
-    # CSV conversions for anything enumerable.
     module EnumerableMethods
       def write_csv(io, headers: true, **options)
         to_csv_stream(headers:, **options)

@@ -1,7 +1,5 @@
 module Mila
   module Keepa
-    ##
-    # The records Keepa holds for one of the values it tracks, oldest first.
     class History < Data.define(:records)
       include Enumerable
 

@@ -1,15 +1,10 @@
 module Mila
   module Minitest
-    ##
-    # Lets a test class mark flaky tests to be run again when they fail, by
-    # calling +retries+ with an Enumerator above the definition of the test.
     module Retryable
       def self.included(base)
         base.extend ClassMethods
       end
 
-      ##
-      # The declarations available to a test class that includes Retryable.
       module ClassMethods
         def retry_specifications
           @retry_specifications ||= []
