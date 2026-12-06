@@ -2,6 +2,8 @@ module Mila
   module Testing
     module Support
       module Fixtures
+        ##
+        # An open fixture file that also answers everything its Pathname does.
         class FileProxy < SimpleDelegator
           using Mila::Refinements::String
 

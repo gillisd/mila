@@ -1,19 +1,24 @@
 module Mila
   module Testing
     module Support
-      # noinspection RubyResolve
       module Fixtures
-        def load_fixture: (string name, ?format: ::Symbol) -> untyped
+        READERS: Hash[String, Symbol]
 
-        def with_fixture: (untyped name, ?workdir: untyped) { (untyped) -> untyped } -> untyped
+        type format = :auto | :string | :hash
+
+        def load_fixture: (path name, ?format: format) -> untyped
+
+        def with_fixture: [T] (path name, ?workdir: Pathname) { (FileProxy fixture) -> T } -> T
 
         private
 
-        def handle_jsonl: (untyped io) -> untyped
+        def handle_text: (FileProxy io) -> String
 
-        def handle_json: (untyped io) -> untyped
+        def handle_jsonl: (FileProxy io) -> Array[untyped]
 
-        def handle_gzip: (untyped io) -> untyped
+        def handle_json: (FileProxy io) -> untyped
+
+        def handle_gzip: (FileProxy io) -> String
       end
     end
   end

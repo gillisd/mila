@@ -1,59 +1,44 @@
 module Mila
   module Testing
+    ##
+    # Declarations for test classes and for the module that knows where a
+    # project's tests live.
     module Support
       def self.included(base)
         base.extend(ClassMethods)
-        base.create_test_root_dir_meth(base)
-        base.create_subject_meth(base, name: :subject)
       end
 
+      ##
+      # The declarations available to whatever includes Support.
       module ClassMethods
-        def create_subject_meth(base, name:)
-          writer_mod = Module.new do |writer_mod|
-            # rubocop:disable-next Style/ItBlockParameter
-            writer_mod.define_method name do |&block|
-              reader_mod = Module.new do |reader_mod|
-                reader_mod.define_method name do
-                  ivar_name = :"@#{name}"
-                  unless (memoized = instance_variable_get(ivar_name))
-                    memoized = block.call
-                    instance_variable_set ivar_name, memoized
-                  end
-                  memoized
-                end
-              end
-              base.include reader_mod
-            end
+        ##
+        # Defines a +subject+ instance method that memoizes what +block+ returns.
+        def subject(&block)
+          reader = Module.new do
+            define_method(:subject) { @subject ||= block.call } # rubocop:disable Performance/RedundantBlockCall
           end
-          base.extend(writer_mod)
+          include reader
         end
 
-        def create_test_root_dir_meth(base)
-          writer_mod = Module.new do |writer_mod|
-            # rubocop:disable-next Style/ItBlockParameter
-            writer_mod.define_method :test_root_dir do |dir|
-              dir = Pathname(dir).expand_path
-              reader_mod = Module.new do |reader_mod|
-                reader_mod.define_method :test_root_dir do
-                  dir
-                end
-              end
-              base.extend reader_mod
-              base.extend DirMethods
-            end
+        ##
+        # Declares +dir+ as the directory holding the tests and, from it, the
+        # directories of DirMethods.
+        def test_root_dir(dir)
+          root = Pathname(dir).expand_path
+          reader = Module.new do
+            define_method(:test_root_dir) { root }
           end
-          base.extend(writer_mod)
+          extend reader
+          extend DirMethods
         end
       end
 
+      ##
+      # The directories of a project, relative to its test directory.
       module DirMethods
-        # silence rubymine and type checks
-        # rubocop:disable-next Lint/UselessMethodDefinition
-        def test_root_dir
-          super
+        def test_dir
+          test_root_dir
         end
-
-        alias test_dir test_root_dir
 
         def support_dir
           test_dir / "support"

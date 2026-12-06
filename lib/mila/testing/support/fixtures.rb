@@ -1,36 +1,27 @@
 module Mila
   module Testing
     module Support
-      # noinspection RubyResolve
+      ##
+      # Loads the files kept in a project's fixture directory.
       module Fixtures
-        using Mila::Refinements::String
+        READERS = {
+          ".json" => :handle_json,
+          ".jsonl" => :handle_jsonl,
+          ".gz" => :handle_gzip,
+        }.freeze
 
+        ##
+        # The content of the fixture called +name+. By default the file
+        # extension decides how it is read: JSON becomes a Hash, JSON lines an
+        # Array of them, and gzip is inflated. The formats +:string+ and
+        # +:hash+ read the fixture as is or as JSON whatever its extension.
         def load_fixture(name, format: :auto)
           with_fixture(name) do
-            output_format = format
-
-            case [it.basename, output_format, it.extname]
-            in _, :string, _
-              it.read
-            in _, :hash, _
-              handle_json(it)
-            in _, _, ".json"
-              handle_json(it)
-            in _, _, ".jsonl"
-              handle_jsonl(it)
-            in _, fmt, /\.gz$/
-              handle_gzip(it)
-                .then {
-                begin
-                  public_send(:"handle_#{fmt}", it)
-                rescue StandardError
-                  it
-                end
-              }
-            in _, :auto
-              it.read
-            else
-              raise ArgumentError, "Unsupported output format: #{output_format}"
+            case format
+            in :string then it.read
+            in :hash then handle_json(it)
+            in :auto then send(READERS.fetch(it.extname, :handle_text), it)
+            else raise ArgumentError, "Unsupported output format: #{format}"
             end
           end
         end
@@ -43,12 +34,14 @@ module Mila
 
         private
 
+        def handle_text(io)
+          io.read
+        end
+
         def handle_jsonl(io)
           io
             .each_line
-            .map(&:chomp)
-            .map { StringIO.new it }
-            .map { handle_json it }
+            .map { ::JSON.parse(it, symbolize_names: true) }
         end
 
         def handle_json(io)
