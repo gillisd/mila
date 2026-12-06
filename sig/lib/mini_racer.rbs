@@ -1,0 +1,15 @@
+module MiniRacer
+  class Error < StandardError
+  end
+
+  class RuntimeError < Error
+  end
+
+  class Context
+    def initialize: (**untyped options) -> void
+
+    def eval: (String source, ?filename: String?) -> untyped
+
+    def call: (String function_name, *untyped args) -> untyped
+  end
+end

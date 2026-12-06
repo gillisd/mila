@@ -1,46 +1,34 @@
 require "mini_racer"
+
 module Mila
   module Racer
+    ##
+    # A V8 context holding JavaScript source whose functions can be called
+    # from Ruby. The context starts warming up as soon as the session exists.
     class V8Session
       def initialize
         @queue = Queue.new
-        @thread = Thread.new { create_context }
+        @thread = Thread.new { @queue << MiniRacer::Context.new }
         @body = nil
-        @has_source = false
       end
 
       def context
         @context ||= @queue.pop
       end
 
+      ##
+      # Evaluates the JavaScript source the block returns.
       def eval_inline(&)
-        @body = JS::Body::Inline.new
-        @body.open(&)
-        add_source(@body)
+        raise ArgumentError, "Cannot add source to a session with a body" if @body
+
+        @body = JS::Body::Inline.new.tap { it.open(&) }
+        context.eval(@body.load)
       end
 
-      def call(*args)
-        case args
-        in [function_name, args_array]
-          function_name = function_name.to_s
-        in [args_array]
-          function_name = @body.entrypoint_name
-        else
-          raise ArgumentError, "Invalid arguments"
-        end
-        context.call(function_name, args_array)
-      end
-
-      private
-
-      def add_source(body)
-        raise ArgumentError, "Cannot add source to a session with a body" if @has_source
-
-        context.eval(body.load)
-      end
-
-      def create_context
-        @queue << MiniRacer::Context.new
+      ##
+      # Calls the JavaScript function +function_name+ with +args+.
+      def call(function_name, *args)
+        context.call(function_name.to_s, *args)
       end
     end
   end

@@ -2,6 +2,8 @@ module Mila
   module Racer
     module JS
       module Body
+        ##
+        # JavaScript source given directly as a string.
         class Inline
           def initialize(body = "")
             @body = body
@@ -9,10 +11,6 @@ module Mila
 
           def open(&)
             @body = yield
-          end
-
-          def entrypoint_name
-            raise "Cannot call entrypoint_name on inline code"
           end
 
           def load

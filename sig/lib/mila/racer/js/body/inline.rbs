@@ -1,0 +1,17 @@
+module Mila
+  module Racer
+    module JS
+      module Body
+        class Inline
+          @body: String
+
+          def initialize: (?String body) -> void
+
+          def open: () { () -> String } -> String
+
+          def load: () -> String
+        end
+      end
+    end
+  end
+end
