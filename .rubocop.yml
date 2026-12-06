@@ -110,6 +110,11 @@ Metrics/BlockLength:
   Exclude:
     - "mila.gemspec"
 
+# Documentation is made of code examples, which this cop reads as commented-out code.
+Claude/NoCommentedCode:
+  Exclude:
+    - "lib/**/*"
+
 # Gemspec uses patterns that trigger Claude cops legitimately.
 Claude/NoFancyUnicode:
   Exclude:
