@@ -1,17 +1,62 @@
 module Mila
   module Minitest
+    # Retryable runs a failing test again before it is reported as failed.
+    #
+    # ```
+    # class CheckoutTest < Minitest::Test
+    #   include Mila::Minitest::Retryable
+    #
+    #   retries 3.times
+    #   def test_payment_gateway
+    #     assert_predicate Gateway.charge(20), :success?
+    #   end
+    # end
+    # # CheckoutTest#test_payment_gateway failed. Retrying. Attempt 1 of 3
+    # ```
+    #
     module Retryable
-      def self.included(base)
+      def self.included(base) # :nodoc:
         base.extend ClassMethods
       end
 
       module ClassMethods
+        # Returns the retry specifications declared in the test class.
+        #
+        # ```
+        # class CheckoutTest < Minitest::Test
+        #   include Mila::Minitest::Retryable
+        #
+        #   retries 3.times
+        #   def test_payment_gateway = pass
+        # end
+        #
+        # CheckoutTest.retry_specifications.count                 # => 1
+        # CheckoutTest.retry_specifications.first.max_retry_count # => 3
+        # ```
         def retry_specifications
           @retry_specifications ||= []
         end
 
-        ##
-        # Retries the next test defined once for every element of +enum+.
+        # Retries the test defined right below it once for every element of `enum`.
+        #
+        # ```
+        # class CheckoutTest < Minitest::Test
+        #   include Mila::Minitest::Retryable
+        #
+        #   retries 3.times
+        #   def test_payment_gateway
+        #     assert_predicate Gateway.charge(20), :success?
+        #   end
+        #
+        #   retries [1, 2].each
+        #   def test_refund
+        #     assert_predicate Gateway.refund(20), :success?
+        #   end
+        # end
+        # ```
+        #
+        # Raises an `ArgumentError` when called twice above the same test, or with anything but
+        # an Enumerator.
         def retries(enum)
           if @pending_retry_specification
             raise ArgumentError, "Cannot define more than one retry specification above a given method"
@@ -20,7 +65,7 @@ module Mila
           @pending_retry_specification = RetrySpecification.new(enum)
         end
 
-        def method_added(method_name)
+        def method_added(method_name) # :nodoc:
           super
           return unless @pending_retry_specification
 
@@ -28,8 +73,15 @@ module Mila
           @pending_retry_specification = nil
         end
 
-        ##
-        # The specification that applies to +test+, including inherited ones.
+        # Returns the retry specification of a test, or `nil` when the test is not retried.
+        # Specifications of superclasses are found as well.
+        #
+        # ```
+        # test = CheckoutTest.new("test_payment_gateway")
+        #
+        # CheckoutTest.find_retry_specification(test).max_retry_count  # => 3
+        # CheckoutTest.find_retry_specification(CheckoutTest.new("x")) # => nil
+        # ```
         def find_retry_specification(test)
           ancestors
             .grep(ClassMethods)
@@ -38,11 +90,17 @@ module Mila
         end
       end
 
+      # Returns the retry specification of the test, or `nil` when it is not retried.
+      #
+      # ```
+      # CheckoutTest.new("test_payment_gateway").retry_specification.max_retry_count # => 3
+      # CheckoutTest.new("test_cart").retry_specification                            # => nil
+      # ```
       def retry_specification
         self.class.find_retry_specification(self)
       end
 
-      def after_teardown
+      def after_teardown # :nodoc:
         @retry ||= Retry.new(self)
         @retry.run
         super

@@ -1,6 +1,15 @@
 module Mila
   module CSV
     module Refinements
+      # Adds the methods of EnumerableMethods to every enumerable in the file that uses it.
+      #
+      # ```
+      # using Mila::CSV::Refinements::Enumerable
+      #
+      # [{ id: 1, total: 20 }].to_csv # => "id,total\n1,20\n"
+      # Set[{ id: 1 }].to_csv         # => "id\n1\n"
+      # ```
+      #
       module Enumerable
         refine ::Enumerable do
           import_methods EnumerableMethods

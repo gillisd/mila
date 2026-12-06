@@ -1,15 +1,38 @@
 module Mila
   module CSV
+    # Record reads the field names and values of one item of a collection.
+    #
+    # ```
+    # record = Mila::CSV::Record.new({ id: 1, total: 20 })
+    #
+    # record.header_values # => [:id, :total]
+    # record.values        # => [1, 20]
+    # ```
+    #
     class Record < Data.define(:item)
       HEADER_SOURCES = [:keys, :headers, :members].freeze
       VALUE_SOURCES = [:values, :deconstruct].freeze
 
-      ##
-      # Whether the item can only be a header row, as it carries no field names.
+      # Returns whether the item is an array, which makes it a header row when it comes first.
+      #
+      # ```
+      # Mila::CSV::Record.new([:id, :total]).header?        # => true
+      # Mila::CSV::Record.new({ id: 1, total: 20 }).header? # => false
+      # ```
       def header?
         item.is_a?(Array)
       end
 
+      # Returns the field names of the item as symbols.
+      #
+      # ```
+      # Point = Struct.new(:x, :y)
+      #
+      # Mila::CSV::Record.new({ "id" => 1, "total" => 20 }).header_values # => [:id, :total]
+      # Mila::CSV::Record.new(["id", "total"]).header_values              # => [:id, :total]
+      # Mila::CSV::Record.new(Point.new(1, 2)).header_values              # => [:x, :y]
+      # Mila::CSV::Record.new(1).header_values                            # => raises ArgumentError
+      # ```
       def header_values
         return item.map(&:to_sym) if header?
 
@@ -19,6 +42,16 @@ module Mila
         item.public_send(source).map(&:to_sym)
       end
 
+      # Returns the field values of the item.
+      #
+      # ```
+      # Point = Struct.new(:x, :y)
+      #
+      # Mila::CSV::Record.new({ id: 1, total: 20 }).values # => [1, 20]
+      # Mila::CSV::Record.new([1, 20]).values              # => [1, 20]
+      # Mila::CSV::Record.new(Point.new(1, 2)).values      # => [1, 2]
+      # Mila::CSV::Record.new(1).values                    # => raises ArgumentError
+      # ```
       def values
         source = VALUE_SOURCES.find { item.respond_to?(it) }
         return item.public_send(source) if source

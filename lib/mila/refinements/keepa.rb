@@ -1,5 +1,17 @@
 module Mila
   module Refinements
+    # Adds conversions to and from Keepa timestamps to `Time` and `DateTime` in the file that uses it.
+    #
+    # ```
+    # using Mila::Refinements::Keepa
+    #
+    # Time.utc(2026, 12, 6, 12).to_kts     # => 8378640
+    # Time.at_kts(8_378_640).utc           # => 2026-12-06 12:00:00 UTC
+    # DateTime.new(2026, 12, 6, 12).to_kts # => 8378640
+    # DateTime.at_kts(8_378_640)           # => #<DateTime: 2026-12-06T12:00:00+00:00 ...>
+    # ```
+    #
+    # See Mila::Ext::Keepa::TimeMethods and Mila::Ext::Keepa::DateTimeMethods.
     module Keepa
       refine Time do
         import_methods Ext::Keepa::TimeMethods::InstanceMethods

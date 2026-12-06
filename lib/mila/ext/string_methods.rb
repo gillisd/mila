@@ -1,30 +1,79 @@
 module Mila
   module Ext
+    # StringMethods are the methods that `using Mila::Refinements::String` adds to `String`.
+    #
+    # ```
+    # using Mila::Refinements::String
+    #
+    # "price_history".camelize # => "PriceHistory"
+    # ```
+    #
     module StringMethods
+      # Returns the string in upper camel case.
+      #
+      # ```
+      # "price_history".camelize # => "PriceHistory"
+      # "price".camelize         # => "Price"
+      # ```
       def camelize
         split("_").map(&:capitalize).join
       end
 
+      # Returns the string in snake case.
+      #
+      # ```
+      # "PriceHistory".underscore # => "price_history"
+      # "tokensLeft".underscore   # => "tokens_left"
+      # "HTTPClient".underscore   # => "httpclient"
+      # ```
       def underscore
         gsub(/([a-z])([A-Z])/, '\1_\2').downcase
       end
 
+      # Replaces underscores with dashes.
+      #
+      # ```
+      # "price_history".dasherize # => "price-history"
+      # ```
       def dasherize
         tr("_", "-")
       end
 
+      # Returns the words of a snake case string capitalized.
+      #
+      # ```
+      # "price_history".titleize # => "Price History"
+      # ```
       def titleize
         split("_").map(&:capitalize).join(" ")
       end
 
+      # Returns the string as a `Pathname`.
+      #
+      # ```
+      # "lib/mila.rb".to_pathname         # => #<Pathname:lib/mila.rb>
+      # "lib/mila.rb".to_pathname.extname # => ".rb"
+      # ```
       def to_pathname
         ::Pathname.new(self)
       end
 
+      # Parses the string as JSON with symbols as keys.
+      #
+      # ```
+      # '{"id": 1, "tags": ["a"]}'.to_h # => {id: 1, tags: ["a"]}
+      # ```
       def to_h
         ::JSON.parse(self, symbolize_names: true)
       end
 
+      # Returns the version with its last component incremented.
+      #
+      # ```
+      # "0.0.1".increment_version # => "0.0.2"
+      # "1.2.9".increment_version # => "1.2.10"
+      # "2".increment_version     # => "3"
+      # ```
       def increment_version
         components = split(".")
         components[-1] = (components[-1].to_i + 1).to_s

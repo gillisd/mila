@@ -1,14 +1,35 @@
 module Mila
   module Ext
     module Keepa
+      # DateTimeMethods are the methods that `using Mila::Refinements::Keepa` adds to `DateTime`.
+      #
+      # ```
+      # using Mila::Refinements::Keepa
+      #
+      # DateTime.new(2026, 12, 6, 12).to_kts # => 8378640
+      # DateTime.at_kts(8_378_640)           # => #<DateTime: 2026-12-06T12:00:00+00:00 ...>
+      # ```
+      #
       module DateTimeMethods
         module InstanceMethods
+          # Returns the Keepa timestamp of the date and time.
+          #
+          # ```
+          # DateTime.new(2026, 12, 6, 12).to_kts # => 8378640
+          # DateTime.new(2011, 1, 1).to_kts      # => 0
+          # ```
           def to_kts
             Mila::Keepa::Helper.to_kts(self)
           end
         end
 
         module ClassMethods
+          # Returns the `DateTime` of a Keepa timestamp.
+          #
+          # ```
+          # DateTime.at_kts(8_378_640) # => #<DateTime: 2026-12-06T12:00:00+00:00 ...>
+          # DateTime.at_kts("0")       # => #<DateTime: 2011-01-01T00:00:00+00:00 ...>
+          # ```
           def at_kts(int)
             Mila::Keepa::Helper.at_kts(int.to_i).to_datetime
           end

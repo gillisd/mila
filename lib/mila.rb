@@ -21,6 +21,14 @@ autoload :Tempfile, "tempfile"
 autoload :CSV, "csv"
 autoload :Zlib, "zlib"
 
+# Mila is a grab bag of Ruby tools. Requiring it makes all of them available.
+#
+# ```
+# require "mila"
+#
+# Mila::Shell.capture("echo", "hello") # => "hello\n"
+# ```
+#
 module Mila
   INFLECTIONS = {
     "json" => "JSON",
@@ -40,11 +48,27 @@ module Mila
     it.setup
   end
 
-  ##
-  # The directory the gem is installed in.
+  # Returns the directory the gem is installed in.
+  #
+  # ```
+  # Mila.root                             # => #<Pathname:/path/to/mila>
+  # Mila.root.join("lib/mila.rb").exist? # => true
+  # ```
   def self.root
     Pathname(__dir__.to_s).parent
   end
 
+  # The error class to inherit from for errors raised by mila.
+  #
+  # ```
+  # class ImportError < Mila::Error; end
+  #
+  # begin
+  #   raise ImportError, "no rows"
+  # rescue Mila::Error => e
+  #   e.message # => "no rows"
+  # end
+  # ```
+  #
   class Error < StandardError; end
 end

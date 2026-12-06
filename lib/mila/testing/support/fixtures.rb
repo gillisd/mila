@@ -1,6 +1,28 @@
 module Mila
   module Testing
     module Support
+      # Fixtures loads the files in the fixture directory of a project. It needs a `Support`
+      # module that declared its `test_root_dir`.
+      #
+      # ```
+      # # test/test_helper.rb
+      # module Support
+      #   include Mila::Testing::Support
+      #
+      #   test_root_dir __dir__
+      # end
+      #
+      # class ImportTest < Minitest::Test
+      #   include Mila::Testing::Support::Fixtures
+      #
+      #   def test_import
+      #     order = load_fixture("order.json") # reads test/support/fixtures/order.json
+      #
+      #     assert_equal 20, order[:total]
+      #   end
+      # end
+      # ```
+      #
       module Fixtures
         READERS = {
           ".json" => :handle_json,
@@ -8,11 +30,22 @@ module Mila
           ".gz" => :handle_gzip,
         }.freeze
 
-        ##
-        # The content of the fixture called +name+. By default the file
-        # extension decides how it is read: JSON becomes a Hash, JSON lines an
-        # Array of them, and gzip is inflated. The formats +:string+ and
-        # +:hash+ read the fixture as is or as JSON whatever its extension.
+        # Returns the content of a fixture, read according to its file extension.
+        #
+        # ```
+        # load_fixture("order.json")   # => {id: 1, total: 20}
+        # load_fixture("orders.jsonl") # => [{id: 1}, {id: 2}]
+        # load_fixture("page.html.gz") # => "<html>...</html>"
+        # load_fixture("note.txt")     # => "plain text\n"
+        # ```
+        #
+        # The `format` overrides the file extension.
+        #
+        # ```
+        # load_fixture("order.json", format: :string) # => "{\"id\": 1, \"total\": 20}\n"
+        # load_fixture("order.txt", format: :hash)    # => {id: 1, total: 20}
+        # load_fixture("order.json", format: :xml)    # => raises ArgumentError
+        # ```
         def load_fixture(name, format: :auto)
           with_fixture(name) do
             case format
@@ -24,6 +57,19 @@ module Mila
           end
         end
 
+        # Opens a fixture, yields it as a FileProxy and returns what the block returns.
+        #
+        # ```
+        # with_fixture("order.json") { it.read }     # => "{\"id\": 1, \"total\": 20}\n"
+        # with_fixture("order.json") { it.extname }  # => ".json"
+        # with_fixture("order.json") { it.basename } # => #<Pathname:order.json>
+        # ```
+        #
+        # The `workdir` is the directory the fixture is in.
+        #
+        # ```
+        # with_fixture("order.json", workdir: Pathname("test/data")) { it.read }
+        # ```
         def with_fixture(name, workdir: ::Support.fixture_dir)
           workdir.join(name).open do
             yield FileProxy.new(it)

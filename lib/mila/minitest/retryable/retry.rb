@@ -1,12 +1,40 @@
 module Mila
   module Minitest
     module Retryable
+      # Retry runs a failed test again until it passes or its retries are used up. Retryable
+      # does this for every test of the classes that include it.
+      #
+      # ```
+      # retry_of_test = Mila::Minitest::Retryable::Retry.new(failed_test)
+      #
+      # retry_of_test.due? # => true
+      # retry_of_test.run
+      # # CheckoutTest#test_payment_gateway failed. Retrying. Attempt 1 of 3
+      # failed_test.passed? # => true
+      # ```
+      #
       class Retry
+        # Returns the retry of a test that includes Retryable.
+        #
+        # ```
+        # Mila::Minitest::Retryable::Retry.new(CheckoutTest.new("test_payment_gateway"))
+        # ```
         def initialize(test)
           @test = test
           @running = false
         end
 
+        # Runs the test again when it is due. A test that never passes keeps the failures of
+        # its first run.
+        #
+        # ```
+        # retry_of_test = Mila::Minitest::Retryable::Retry.new(failed_test)
+        #
+        # retry_of_test.run
+        # # CheckoutTest#test_payment_gateway failed. Retrying. Attempt 1 of 3
+        # # CheckoutTest#test_payment_gateway failed. Retrying. Attempt 2 of 3
+        # failed_test.passed? # => true
+        # ```
         def run
           return unless due?
 
@@ -15,9 +43,12 @@ module Mila
           @test.failures, @test.assertions = first_run unless @test.passed?
         end
 
-        ##
-        # Whether the test failed and may be run again. A test is never
-        # retried from within one of its own retries.
+        # Returns whether the test failed and has a retry specification.
+        #
+        # ```
+        # Mila::Minitest::Retryable::Retry.new(failed_test).due? # => true
+        # Mila::Minitest::Retryable::Retry.new(passed_test).due? # => false
+        # ```
         def due?
           return false if @running || @test.passed? || @test.skipped?
 

@@ -1,5 +1,20 @@
 module Mila
   module Refinements
+    # Adds inflections and conversions to `String` in the file that uses it.
+    #
+    # ```
+    # using Mila::Refinements::String
+    #
+    # "price_history".camelize  # => "PriceHistory"
+    # "PriceHistory".underscore # => "price_history"
+    # "price_history".dasherize # => "price-history"
+    # "price_history".titleize  # => "Price History"
+    # "lib/mila.rb".to_pathname # => #<Pathname:lib/mila.rb>
+    # '{"id": 1}'.to_h          # => {id: 1}
+    # "0.0.1".increment_version # => "0.0.2"
+    # ```
+    #
+    # See Mila::Ext::StringMethods.
     module String
       refine ::String do
         import_methods Ext::StringMethods
