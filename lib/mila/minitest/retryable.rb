@@ -1,55 +1,55 @@
 module Mila
   module Minitest
+    ##
+    # Lets a test class mark flaky tests to be run again when they fail, by
+    # calling +retries+ with an Enumerator above the definition of the test.
     module Retryable
+      def self.included(base)
+        base.extend ClassMethods
+      end
+
+      ##
+      # The declarations available to a test class that includes Retryable.
       module ClassMethods
         def retry_specifications
-          @retry_specifications
+          @retry_specifications ||= []
         end
 
-        def pending_retry_specification
-          @pending_retry_specification
+        ##
+        # Retries the next test defined once for every element of +enum+.
+        def retries(enum)
+          if @pending_retry_specification
+            raise ArgumentError, "Cannot define more than one retry specification above a given method"
+          end
+
+          @pending_retry_specification = RetrySpecification.new(enum)
         end
 
-        def retries(retry_enum)
-          raise "Cannot define more than one retry specification above a given method" if @pending_retry_specification
-
-          @pending_retry_specification = Mila::Minitest::Retryable::RetrySpecification.new(retry_enum)
-        end
-
-        def method_added(method)
+        def method_added(method_name)
           super
-          return unless pending_retry_specification
+          return unless @pending_retry_specification
 
-          create_retry_specification(method)
-        end
-
-        def create_retry_specification(method)
-          pending_retry_specification.finalize(method)
-          pending_retry_specification.validate!
-          @retry_specifications << pending_retry_specification
+          retry_specifications << @pending_retry_specification.finalize(method_name)
           @pending_retry_specification = nil
         end
-      end
 
-      def self.included(base)
-        # base.singleton_class.alias_method :__inherited_retryable, :inherited
-        # base.define_singleton_method :inherited do |subclass|
-        #   __inherited_retryable(subclass)
-        #   subclass.instance_variable_set :@retry_specifications, []
-        #   subclass.instance_variable_set :@pending_retry_specification, nil
-      end
-
-      def try_to_retry
-        @retrier ||= Mila::Minitest::Retryable::Retrier.new(self)
-        @retrier.try_retrying
+        ##
+        # The specification that applies to +test+, including inherited ones.
+        def find_retry_specification(test)
+          ancestors
+            .grep(ClassMethods)
+            .flat_map(&:retry_specifications)
+            .find { it.valid_for_test?(test) }
+        end
       end
 
       def retry_specification
-        self.class.retry_specifications.find { it.valid_for_test?(self) }
+        self.class.find_retry_specification(self)
       end
 
       def after_teardown
-        try_to_retry unless passed?
+        @retry ||= Retry.new(self)
+        @retry.run
         super
       end
     end

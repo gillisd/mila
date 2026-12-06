@@ -1,0 +1,172 @@
+require_relative "../../test_helper"
+
+module Mila
+  module Minitest
+    class RetryableTest < ::Minitest::Test
+      class Flaky < ::Minitest::Test
+        include Retryable
+
+        singleton_class.attr_accessor :attempts
+
+        def setup
+          self.class.attempts = self.class.attempts.to_i + 1
+        end
+
+        retries 3.times
+        def test_passes_on_second_attempt
+          assert_equal 2, self.class.attempts
+        end
+
+        retries 2.times
+        def test_never_passes
+          flunk "attempt #{self.class.attempts}"
+        end
+
+        retries 2.times
+        def test_raises
+          raise "boom"
+        end
+
+        retries 2.times
+        def test_passes
+          pass
+        end
+
+        retries 2.times
+        def test_skips
+          skip "never retried"
+        end
+
+        def test_fails_without_retries
+          flunk
+        end
+      end
+
+      class Inherited < Flaky
+      end
+
+      def self.build_test_class(&)
+        Class.new(::Minitest::Test, &).tap { ::Minitest::Runnable.runnables.delete(it) }
+      end
+
+      [Flaky, Inherited].each { ::Minitest::Runnable.runnables.delete(it) }
+
+      def run_test(name, klass: Flaky)
+        klass.attempts = 0
+        result = nil
+        out, = capture_io { result = klass.new(name).run }
+        [result, out]
+      end
+
+      def test_passing_retry_passes_the_test
+        result, = run_test("test_passes_on_second_attempt")
+
+        assert_predicate result, :passed?
+      end
+
+      def test_passing_retry_stops_retrying
+        run_test("test_passes_on_second_attempt")
+
+        assert_equal 2, Flaky.attempts
+      end
+
+      def test_passing_retry_keeps_its_assertions
+        result, = run_test("test_passes_on_second_attempt")
+
+        assert_equal 1, result.assertions
+      end
+
+      def test_retry_is_announced
+        _, out = run_test("test_passes_on_second_attempt")
+
+        assert_includes out, "test_passes_on_second_attempt failed. Retrying. Attempt 1 of 3"
+      end
+
+      def test_failing_retries_fail_the_test
+        result, = run_test("test_never_passes")
+
+        refute_predicate result, :passed?
+      end
+
+      def test_failing_retries_use_every_attempt
+        run_test("test_never_passes")
+
+        assert_equal 3, Flaky.attempts
+      end
+
+      def test_failing_retries_keep_the_first_failure
+        result, = run_test("test_never_passes")
+
+        assert_equal ["attempt 1"], result.failures.map(&:message)
+      end
+
+      def test_errors_are_retried
+        run_test("test_raises")
+
+        assert_equal 3, Flaky.attempts
+      end
+
+      def test_passing_test_is_not_retried
+        run_test("test_passes")
+
+        assert_equal 1, Flaky.attempts
+      end
+
+      def test_skipped_test_is_not_retried
+        run_test("test_skips")
+
+        assert_equal 1, Flaky.attempts
+      end
+
+      def test_test_without_retries_is_not_retried
+        run_test("test_fails_without_retries")
+
+        assert_equal 1, Flaky.attempts
+      end
+
+      def test_retries_are_inherited
+        run_test("test_never_passes", klass: Inherited)
+
+        assert_equal 3, Inherited.attempts
+      end
+
+      def test_retry_specification
+        assert_equal 3, Flaky.new("test_passes_on_second_attempt").retry_specification.max_retry_count
+      end
+
+      def test_retry_specification_without_retries
+        assert_nil Flaky.new("test_fails_without_retries").retry_specification
+      end
+
+      def test_self_retry_specifications
+        assert_equal 5, Flaky.retry_specifications.size
+      end
+
+      def test_self_retry_specifications_are_per_class
+        assert_empty Inherited.retry_specifications
+      end
+
+      def test_self_retries_rejects_two_specifications_for_one_test
+        assert_raises(ArgumentError) do
+          self.class.build_test_class do
+            include Retryable
+
+            retries 2.times
+            retries 3.times
+          end
+        end
+      end
+
+      def test_self_retries_rejects_invalid_specifications
+        assert_raises(ArgumentError) do
+          self.class.build_test_class do
+            include Retryable
+
+            retries 3
+            define_method(:test_nothing) { pass }
+          end
+        end
+      end
+    end
+  end
+end

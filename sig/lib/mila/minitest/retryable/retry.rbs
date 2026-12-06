@@ -1,0 +1,45 @@
+module Mila
+  module Minitest
+    module Retryable
+      class Retry
+        interface _Test
+          def name: () -> String
+
+          def run: () -> untyped
+
+          def passed?: () -> boolish
+
+          def skipped?: () -> boolish
+
+          def failures: () -> Array[untyped]
+
+          def failures=: (Array[untyped] failures) -> Array[untyped]
+
+          def assertions: () -> Integer
+
+          def assertions=: (Integer assertions) -> Integer
+
+          def retry_specification: () -> RetrySpecification?
+        end
+
+        @test: _Test
+
+        @running: bool
+
+        def initialize: (_Test test) -> void
+
+        def run: () -> void
+
+        def due?: () -> bool
+
+        private
+
+        def rerun: () -> void
+
+        def attempt: (Integer number) -> void
+
+        def max_attempts: () -> Integer
+      end
+    end
+  end
+end

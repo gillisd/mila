@@ -1,0 +1,29 @@
+module Mila
+  module Minitest
+    module Retryable
+      class RetrySpecification
+        interface _Named
+          def name: () -> String
+        end
+
+        @enum: Enumerator[untyped, untyped]
+
+        @method_name: Symbol?
+
+        def initialize: (Enumerator[untyped, untyped] enum, ?method_name: Symbol?) -> void
+
+        def pending?: () -> bool
+
+        def valid_for_test?: (_Named test) -> bool
+
+        def validate!: () -> nil
+
+        def valid?: () -> bool
+
+        def finalize: (Symbol method_name) -> self
+
+        def max_retry_count: () -> Integer
+      end
+    end
+  end
+end
