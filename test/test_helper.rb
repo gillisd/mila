@@ -8,12 +8,9 @@ require "zeitwerk"
 autoload :Forwardable, "forwardable"
 autoload :SimpleDelegator, "delegate"
 autoload :DelegateClass, "delegate"
-autoload :Base64, "base64"
 autoload :Digest, "digest"
 autoload :SecureRandom, "securerandom"
 autoload :FileUtils, "fileutils"
-autoload :Rake, "rake"
-autoload :Benchmark, "benchmark/ips"
 
 unless ENV["RM_INFO"]
   require "minitest/reporters"
