@@ -1,0 +1,23 @@
+module Mila
+  module Ext
+    module StringMethods
+      def camelize: () -> String
+
+      def underscore: () -> String
+
+      def dasherize: () -> String
+
+      def titleize: () -> String
+
+      def to_pathname: () -> Pathname
+
+      def to_h: () -> untyped
+
+      def increment_version: () -> String
+    end
+  end
+end
+
+class String
+  include Mila::Ext::StringMethods
+end

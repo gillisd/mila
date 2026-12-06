@@ -5,69 +5,87 @@ module Mila
     class StringTest < ::Minitest::Test
       using Refinements::String
 
-      def setup
-        # Do nothing
-      end
-
-      def teardown
-        # Do nothing
-      end
-
       def test_camelize
-        assert_equal "HelloWorld", "hello_world".camelize
-        assert_equal "Person", "person".camelize
         assert_equal "CamelCaseString", "camel_case_string".camelize
-        assert_equal "", "".camelize
+      end
+
+      def test_camelize_single_word
+        assert_equal "Person", "person".camelize
+      end
+
+      def test_camelize_empty
+        assert_empty "".camelize
       end
 
       def test_underscore
-        assert_equal "hello_world", "HelloWorld".underscore
-        assert_equal "person", "Person".underscore
         assert_equal "camel_case_string", "CamelCaseString".underscore
+      end
+
+      def test_underscore_lower_camel
+        assert_equal "tokens_left", "tokensLeft".underscore
+      end
+
+      def test_underscore_underscored
         assert_equal "already_underscored", "already_underscored".underscore
-        assert_equal "", "".underscore
+      end
+
+      def test_underscore_empty
+        assert_empty "".underscore
       end
 
       def test_dasherize
-        assert_equal "hello-world", "hello_world".dasherize
         assert_equal "multiple-underscores-replaced", "multiple_underscores_replaced".dasherize
+      end
+
+      def test_dasherize_dasherized
         assert_equal "no-change", "no-change".dasherize
-        assert_equal "", "".dasherize
+      end
+
+      def test_dasherize_empty
+        assert_empty "".dasherize
       end
 
       def test_titleize
-        assert_equal "Hello World", "hello_world".titleize
-        assert_equal "Person", "person".titleize
         assert_equal "Camel Case String", "camel_case_string".titleize
-        assert_equal "", "".titleize
+      end
+
+      def test_titleize_single_word
+        assert_equal "Person", "person".titleize
+      end
+
+      def test_titleize_empty
+        assert_empty "".titleize
       end
 
       def test_to_pathname
-        path = "/tmp/file.txt"
-        pathname = path.to_pathname
-
-        assert_instance_of ::Pathname, pathname
-        assert_equal path, pathname.to_s
+        assert_equal ::Pathname.new("/tmp/file.txt"), "/tmp/file.txt".to_pathname
       end
 
       def test_to_h
-        json_string = '{"key": "value"}'
-        hash = json_string.to_h
+        assert_equal({ key: "value" }, '{"key": "value"}'.to_h)
+      end
 
-        assert_instance_of Hash, hash
-        assert_pattern { hash => { key: "value" } }
+      def test_to_h_rejects_invalid_json
+        assert_raises(::JSON::ParserError) { "nope".to_h }
       end
 
       def test_increment_version
-        assert_equal "1.0.1", "1.0.0".increment_version
         assert_equal "2.4.6", "2.4.5".increment_version
-        assert_equal "1.3", "1.2".increment_version
-        assert_equal "10.0.1", "10.0.0".increment_version
-        assert_equal "0.0.1", "0.0.0".increment_version
       end
 
-      def test_increment_version_edge_cases
+      def test_increment_version_carries_no_overflow
+        assert_equal "1.0.10", "1.0.9".increment_version
+      end
+
+      def test_increment_version_two_components
+        assert_equal "1.3", "1.2".increment_version
+      end
+
+      def test_increment_version_single_component
         assert_equal "1", "0".increment_version
+      end
+
+      def test_increment_version_many_components
         assert_equal "1.2.3.4.5.6", "1.2.3.4.5.5".increment_version
       end
     end

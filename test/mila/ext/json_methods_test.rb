@@ -13,9 +13,12 @@ module Mila
 
       def test_self_hparse
         control = JSON.parse(subject, symbolize_names: true)
-        exp = JSON.hparse subject
 
-        assert_equal control, exp
+        assert_equal control, JSON.hparse(subject)
+      end
+
+      def test_self_hparse_symbolizes_names
+        assert_equal({ id: 1 }, JSON.hparse('{"id": 1}'))
       end
     end
   end
