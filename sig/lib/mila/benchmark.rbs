@@ -1,0 +1,20 @@
+module Mila
+  module Benchmark
+    extend Benchmark
+
+    type trials = Enumerator[untyped, Array[untyped]]
+
+    def benchmark: [T] (?String label) { () -> T } -> T
+                 | (?String label) { (ReporterProxy reporter) -> void } -> trials
+
+    def ips: (?name: String, ?time: Numeric, ?warmup: Numeric, ?quiet: bool) { (ReporterProxy reporter) -> void } -> untyped
+
+    private
+
+    def compare: () { (ReporterProxy reporter) -> void } -> trials
+
+    def measure: [T] (String label) { () -> T } -> T
+
+    def build_header: (Proc block) -> String
+  end
+end

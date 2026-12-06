@@ -1,27 +1,32 @@
 module Mila
   module Benchmark
+    ##
+    # Wraps a benchmark reporter so that trials can be reported without a name,
+    # their results are collected, and failures point at the caller's code.
     class ReporterProxy < SimpleDelegator
-      def initialize(obj, yielder: nil)
+      def initialize(obj, results: [])
         super(obj)
         @count = 1
-        @yielder = yielder
+        @results = results
       end
 
+      ##
+      # Reports the trial in +block+ under +name+.
       def report(name = "trial #{@count}", &)
-        __getobj__.report(name) do
-          begin
-            result = yield
-            @yielder << result if @yielder
-          rescue StandardError => e
-            real_backtrace = e.backtrace.grep_v(%r{lib/mila})
-            e.set_backtrace(real_backtrace)
-            raise e
-          end
-        end
+        __getobj__.report(name) { record(&) }
         @count += 1
       end
 
       alias r report
+
+      private
+
+      def record
+        yield.tap { @results << it }
+      rescue StandardError => e
+        e.set_backtrace(e.backtrace.grep_v(%r{lib/mila}))
+        raise
+      end
     end
   end
 end

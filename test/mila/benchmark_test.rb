@@ -1,51 +1,81 @@
 require_relative "../test_helper"
 
 module Mila
-  module Benchmark
-    class BenchmarkTest < ::Minitest::Test
-      include Support::Fixtures
+  class BenchmarkTest < ::Minitest::Test
+    def test_benchmark_returns_the_block_result
+      result = nil
+      capture_io { result = Benchmark.benchmark { 1 + 1 } }
 
-      def test_json_parse
-        assert true
+      assert_equal 2, result
+    end
+
+    def test_benchmark_prints_the_measurement
+      out, = capture_io { Benchmark.benchmark("sum") { 1 + 1 } }
+
+      assert_match(/\(\s*\d+\.\d+\)/, out)
+    end
+
+    def test_benchmark_with_reporter_returns_an_enumerator
+      result = nil
+      capture_io { result = Benchmark.benchmark { it.report { 5 } } }
+
+      assert_instance_of Enumerator, result
+    end
+
+    def test_benchmark_with_reporter_enumerates_the_trial_results
+      result = nil
+      capture_io do
+        result = Benchmark.benchmark do
+          it.report { 5 }
+          it.report { 6 }
+        end
       end
 
-      def create_session
-        session = Racer::V8Session.new
-        session.eval_inline do
-          <<~JS
-             function parseJson(string) {
-               return JSON.parse(string)
-             }
-            #{" "}
-             function getIdFromString(string) {
-               var obj = parseJson(string)
+      assert_equal [5, 6], result.to_a
+    end
 
-            }#{" "}
-            function getId(obj) {
-              return obj.id
-            }
-          JS
-        end
-        session
-      end
+    def test_benchmark_with_reporter_prints_where_it_started
+      out, = capture_io { Benchmark.benchmark { it.report { 5 } } }
 
-      def test_parse
-        string = load_fixture "json_1.json", format: :string
-        Benchmark.ips(3) do
-          it.report("stock") do
-            JSON.parse(string, symbolize_names: true)[:id]
-          end
-          session = create_session
+      assert_includes out, "Benchmarking #{__FILE__}:#{__LINE__ - 2}"
+    end
 
-          it.report("v8 parse & dig") do
-            session.call(:getIdFromString, string)
-          end
+    def test_benchmark_with_reporter_names_unnamed_trials
+      out, = capture_io { Benchmark.benchmark { it.report { 5 } } }
 
-          hash = JSON.parse(string, symbolize_names: true)
-          it.report("v8 dig") do
-            session.call(:getId, hash)
-          end
-        end
+      assert_includes out, "trial 1"
+    end
+
+    def test_ips_prints_where_it_started
+      out, = capture_io { run_ips }
+
+      assert_includes out, "Benchmarking #{__FILE__}"
+    end
+
+    def test_ips_prints_the_name
+      out, = capture_io { run_ips(name: "sums") }
+
+      assert_includes out, "Benchmarking sums"
+    end
+
+    def test_ips_skips_an_empty_name
+      out, = capture_io { run_ips }
+
+      refute_includes out, "Benchmarking \n"
+    end
+
+    def test_ips_compares_the_trials
+      out, = capture_io { run_ips }
+
+      assert_includes out, "Comparison:"
+    end
+
+    private
+
+    def run_ips(name: "")
+      Benchmark.ips(name:, time: 0.01, warmup: 0.01, quiet: true) do
+        it.report("sum") { 1 + 1 }
+        it.report("product") { 2 * 2 }
       end
     end
   end
