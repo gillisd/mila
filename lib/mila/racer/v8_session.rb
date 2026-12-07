@@ -1,12 +1,12 @@
 module Mila
-  # Racer runs JavaScript in V8. It needs the mini_racer gem.
+  # Racer runs JavaScript in V8 with the mini_racer gem.
   #
   # ```
   # Mila::Racer::V8Session.new.eval_inline { "6 * 7" } # => 42
   # ```
   #
   module Racer
-    # V8Session runs JavaScript and calls its functions from Ruby. It needs the mini_racer gem.
+    # V8Session runs JavaScript and calls its functions from Ruby with the mini_racer gem.
     #
     # ```
     # session = Mila::Racer::V8Session.new
@@ -16,7 +16,7 @@ module Mila
     # ```
     #
     class V8Session
-      # Returns a session. Its V8 context starts warming up in the background.
+      # Returns a session whose V8 context warms up in the background.
       #
       # ```
       # session = Mila::Racer::V8Session.new

@@ -205,6 +205,18 @@ module Mila
       # order.ship!
       # order.currency         # => "USD"
       # order.note = "Fragile" # => raises Mila::Lockable::LockedWriterError: Shipped orders are final: note
+      #
+      # class Refund
+      #   include Mila::Lockable
+      #
+      #   attr_accessor :amount, :reason
+      #
+      #   lock_writers :amount, :reason
+      # end
+      #
+      # refund = Refund.new
+      # refund.lock_writers!
+      # refund.amount = 5 # => raises Mila::Lockable::LockedWriterError
       # ```
       def lock_writers(*attributes, on: :lock_writers!, message: DEFAULT_ERROR_MESSAGE)
         include Backstop.new(on)

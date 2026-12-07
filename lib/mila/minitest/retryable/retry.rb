@@ -23,8 +23,7 @@ module Mila
           @running = false
         end
 
-        # Runs the test again when it is due. A test that never passes keeps the failures of
-        # its first run.
+        # Runs the test again when it is due.
         #
         # ```
         # retry_of_test = Mila::Minitest::Retryable::Retry.new(failed_test)
@@ -33,6 +32,10 @@ module Mila
         # # CheckoutTest#test_payment_gateway failed. Retrying. Attempt 1 of 3
         # # CheckoutTest#test_payment_gateway failed. Retrying. Attempt 2 of 3
         # failed_test.passed? # => true
+        #
+        # Mila::Minitest::Retryable::Retry.new(never_passing_test).run
+        # never_passing_test.failures.count         # => 1
+        # never_passing_test.failures.first.message # => "first run 1"
         # ```
         def run
           return unless due?

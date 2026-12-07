@@ -1,6 +1,6 @@
 module Mila
   module Keepa
-    # Client fetches products from Keepa. It needs the `keepaclient` command line tool.
+    # Client fetches products from Keepa with the `keepaclient` command line tool.
     #
     # ```
     # response = Mila::Keepa::Client.new.fetch_product_response("B0GSJ5HZCR")
