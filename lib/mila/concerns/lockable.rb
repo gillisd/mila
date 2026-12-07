@@ -92,8 +92,8 @@ module Mila
       end
     end
 
-    # Backstop is a module with a single method that does nothing and returns the object it is
-    # called on. It lets a locking method that a class defines itself call `super`.
+    # Backstop is a module with a single method that returns its receiver, for the locking method
+    # of a class to call as `super`.
     #
     # ```
     # class Account
@@ -160,8 +160,7 @@ module Mila
       # Order.new.total = 35 # => 35
       # ```
       #
-      # The class can define the locking method itself. What it writes is kept, and its return
-      # value is returned.
+      # The class can define the locking method itself.
       #
       # ```
       # class Invoice
@@ -225,6 +224,14 @@ module Mila
       def lock_writers(*attributes, on: :lock_writers!, message: DEFAULT_ERROR_MESSAGE)
         include Backstop.new(on)
         prepend Latch.new(on, writer_lock: WriterLock.new(attributes, message:))
+      end
+
+      def method_added(method_name) # :nodoc:
+        super
+        ancestors
+          .grep(Latch)
+          .select { it.method_defined?(method_name, false) }
+          .each { prepend it }
       end
     end
   end

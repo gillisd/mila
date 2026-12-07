@@ -50,6 +50,10 @@ module Mila
         super
       end
 
+      def lock_name!
+        "renamed"
+      end
+
       def custom_lock_called?
         @custom_lock_called || false
       end
@@ -226,6 +230,16 @@ module Mila
       varnish.lock_color!
 
       assert_predicate varnish, :custom_lock_called?
+    end
+
+    def test_subclass_lock_method_without_super_locks
+      varnish.lock_name!
+
+      assert_raises(Lockable::LockedWriterError) { varnish.name = "x" }
+    end
+
+    def test_subclass_lock_method_without_super_keeps_its_return_value
+      assert_equal "renamed", varnish.lock_name!
     end
 
     def test_subclass_declares_its_own_locks

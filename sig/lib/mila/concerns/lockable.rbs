@@ -22,6 +22,8 @@ module Mila
     module ClassMethods : Module
       def lock_writer: (interned attribute, ?on: interned, ?message: String) -> void
 
+      def method_added: (Symbol method_name) -> void
+
       def lock_writers: (*interned attributes, ?on: interned, ?message: String) -> void
     end
   end
