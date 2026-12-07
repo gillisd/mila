@@ -12,6 +12,12 @@ module Mila
     # ```
     #
     class CSV < Data.define(:amazon, :new, :used, :bsr)
+      # The history Keepa sends at each index of its `csv` array, and the type of its values.
+      #
+      # ```
+      # Mila::Keepa::CSV::MAPPING[0] # => {name: :amazon, type: Mila::Keepa::Double}
+      # Mila::Keepa::CSV::MAPPING[3] # => {name: :bsr, type: Mila::Keepa::Double}
+      # ```
       MAPPING = {
         0 => { name: :amazon, type: Double },
         1 => { name: :new, type: Double },

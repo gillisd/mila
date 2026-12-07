@@ -1,4 +1,14 @@
 module Mila
+  # Testing holds what helps a project test itself.
+  #
+  # ```
+  # class OrderTest < Minitest::Test
+  #   include Mila::Testing::Support
+  #
+  #   subject { Order.new(total: 20) }
+  # end
+  # ```
+  #
   module Testing
     # Support gives tests a memoized `subject` and gives a project the paths of its directories.
     #
@@ -30,6 +40,17 @@ module Mila
         base.extend(ClassMethods)
       end
 
+      # ClassMethods are the class methods of the classes and modules that include Support.
+      #
+      # ```
+      # class OrderTest < Minitest::Test
+      #   include Mila::Testing::Support
+      # end
+      #
+      # OrderTest.respond_to?(:subject)       # => true
+      # OrderTest.respond_to?(:test_root_dir) # => true
+      # ```
+      #
       module ClassMethods
         # Defines a `subject` method that returns what the block returns. Each test gets its own.
         #

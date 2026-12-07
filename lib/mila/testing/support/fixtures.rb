@@ -24,6 +24,12 @@ module Mila
       # ```
       #
       module Fixtures
+        # The private method that reads a fixture, for each file extension that is not read as text.
+        #
+        # ```
+        # Mila::Testing::Support::Fixtures::READERS[".jsonl"] # => :handle_jsonl
+        # Mila::Testing::Support::Fixtures::READERS[".txt"]   # => nil
+        # ```
         READERS = {
           ".json" => :handle_json,
           ".jsonl" => :handle_jsonl,

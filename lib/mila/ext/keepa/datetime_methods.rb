@@ -11,6 +11,12 @@ module Mila
       # ```
       #
       module DateTimeMethods
+        # InstanceMethods are the methods added to every `DateTime`.
+        #
+        # ```
+        # DateTime.new(2026, 12, 6, 12).to_kts # => 8378640
+        # ```
+        #
         module InstanceMethods
           # Returns the Keepa timestamp of the date and time.
           #
@@ -23,6 +29,12 @@ module Mila
           end
         end
 
+        # ClassMethods are the methods added to `DateTime` itself.
+        #
+        # ```
+        # DateTime.at_kts(8_378_640) # => #<DateTime: 2026-12-06T12:00:00+00:00 ...>
+        # ```
+        #
         module ClassMethods
           # Returns the `DateTime` of a Keepa timestamp.
           #

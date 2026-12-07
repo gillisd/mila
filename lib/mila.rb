@@ -31,6 +31,12 @@ autoload :Zlib, "zlib"
 # ```
 #
 module Mila
+  # The file names that are loaded as acronyms.
+  #
+  # ```
+  # Mila::INFLECTIONS["json"]         # => "JSON"
+  # Mila::INFLECTIONS["json_methods"] # => "JSONMethods"
+  # ```
   INFLECTIONS = {
     "json" => "JSON",
     "http" => "HTTP",
@@ -42,6 +48,12 @@ module Mila
     "csv" => "CSV",
   }.freeze
 
+  # The Zeitwerk loader that loads the classes and modules of mila when they are first used.
+  #
+  # ```
+  # Mila::LOADER.tag        # => "mila"
+  # Mila::LOADER.eager_load # => nil
+  # ```
   LOADER = Zeitwerk::Loader.for_gem(warn_on_extra_files: false).tap do
     it.inflector.inflect INFLECTIONS
     it.collapse "**/concerns"

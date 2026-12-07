@@ -10,7 +10,17 @@ module Mila
     # ```
     #
     class Record < Data.define(:item)
+      # The methods a Record tries, in this order, to read the field names of its item.
+      #
+      # ```
+      # Mila::CSV::Record::HEADER_SOURCES # => [:keys, :headers, :members]
+      # ```
       HEADER_SOURCES = [:keys, :headers, :members].freeze
+      # The methods a Record tries, in this order, to read the field values of its item.
+      #
+      # ```
+      # Mila::CSV::Record::VALUE_SOURCES # => [:values, :deconstruct]
+      # ```
       VALUE_SOURCES = [:values, :deconstruct].freeze
 
       # Returns whether the item is an array, which makes it a header row when it comes first.

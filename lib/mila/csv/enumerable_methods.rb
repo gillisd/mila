@@ -1,4 +1,12 @@
 module Mila
+  # CSV writes collections of hashes, arrays, structs, data objects or CSV rows as CSV.
+  #
+  # ```
+  # using Mila::CSV::Refinements::Enumerable
+  #
+  # [{ id: 1, total: 20 }].to_csv # => "id,total\n1,20\n"
+  # ```
+  #
   module CSV
     # EnumerableMethods turns a collection of hashes, arrays, structs, data objects or CSV rows
     # into CSV. The methods are added by `using Mila::CSV::Refinements::Enumerable`.

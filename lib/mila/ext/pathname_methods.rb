@@ -9,6 +9,12 @@ module Mila
     # ```
     #
     module PathnameMethods
+      # InstanceMethods are the methods added to every `Pathname`.
+      #
+      # ```
+      # Pathname("lib").to_pathname # => #<Pathname:lib>
+      # ```
+      #
       module InstanceMethods
         # Returns the pathname itself, so that strings and pathnames can be treated alike.
         #
@@ -20,6 +26,12 @@ module Mila
         end
       end
 
+      # ClassMethods are the methods added to `Pathname` itself.
+      #
+      # ```
+      # Pathname.home # => #<Pathname:/home/david>
+      # ```
+      #
       module ClassMethods
         # Returns the home directory of the current user.
         #

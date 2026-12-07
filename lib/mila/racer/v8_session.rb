@@ -1,4 +1,10 @@
 module Mila
+  # Racer runs JavaScript in V8. It needs the mini_racer gem.
+  #
+  # ```
+  # Mila::Racer::V8Session.new.eval_inline { "6 * 7" } # => 42
+  # ```
+  #
   module Racer
     # V8Session runs JavaScript and calls its functions from Ruby. It needs the mini_racer gem.
     #

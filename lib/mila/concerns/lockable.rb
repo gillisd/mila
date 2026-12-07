@@ -18,6 +18,11 @@ module Mila
   # ```
   #
   module Lockable
+    # The start of the error message of a writer that was locked without a `message`.
+    #
+    # ```
+    # Mila::Lockable::DEFAULT_ERROR_MESSAGE # => "This writer is no longer available as it has been explicitly locked"
+    # ```
     DEFAULT_ERROR_MESSAGE = "This writer is no longer available as it has been explicitly locked".freeze
 
     # Raised when a locked writer is called.
@@ -120,6 +125,17 @@ module Mila
       base.extend ClassMethods
     end
 
+    # ClassMethods are the class methods of the classes that include Lockable.
+    #
+    # ```
+    # class Order
+    #   include Mila::Lockable
+    # end
+    #
+    # Order.respond_to?(:lock_writer)  # => true
+    # Order.respond_to?(:lock_writers) # => true
+    # ```
+    #
     module ClassMethods
       # Locks the writer of `attribute` once the method named by `on` is called.
       #

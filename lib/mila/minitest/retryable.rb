@@ -1,4 +1,17 @@
 module Mila
+  # Minitest holds additions to Minitest.
+  #
+  # ```
+  # class CheckoutTest < Minitest::Test
+  #   include Mila::Minitest::Retryable
+  #
+  #   retries 3.times
+  #   def test_payment_gateway
+  #     assert_predicate Gateway.charge(20), :success?
+  #   end
+  # end
+  # ```
+  #
   module Minitest
     # Retryable runs a failing test again before it is reported as failed.
     #
@@ -19,6 +32,16 @@ module Mila
         base.extend ClassMethods
       end
 
+      # ClassMethods are the class methods of the test classes that include Retryable.
+      #
+      # ```
+      # class CheckoutTest < Minitest::Test
+      #   include Mila::Minitest::Retryable
+      # end
+      #
+      # CheckoutTest.respond_to?(:retries) # => true
+      # ```
+      #
       module ClassMethods
         # Returns the retry specifications declared in the test class.
         #

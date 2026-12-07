@@ -1,5 +1,14 @@
 module Mila
   module Ext
+    # Keepa holds the methods that `using Mila::Refinements::Keepa` adds to `Time` and `DateTime`.
+    #
+    # ```
+    # using Mila::Refinements::Keepa
+    #
+    # Time.utc(2026, 12, 6, 12).to_kts     # => 8378640
+    # DateTime.new(2026, 12, 6, 12).to_kts # => 8378640
+    # ```
+    #
     module Keepa
       # TimeMethods are the methods that `using Mila::Refinements::Keepa` adds to `Time`.
       #
@@ -11,6 +20,12 @@ module Mila
       # ```
       #
       module TimeMethods
+        # InstanceMethods are the methods added to every `Time`.
+        #
+        # ```
+        # Time.utc(2026, 12, 6, 12).to_kts # => 8378640
+        # ```
+        #
         module InstanceMethods
           # Returns the Keepa timestamp of the time.
           #
@@ -23,6 +38,12 @@ module Mila
           end
         end
 
+        # ClassMethods are the methods added to `Time` itself.
+        #
+        # ```
+        # Time.at_kts(8_378_640).utc # => 2026-12-06 12:00:00 UTC
+        # ```
+        #
         module ClassMethods
           # Returns the `Time` of a Keepa timestamp.
           #

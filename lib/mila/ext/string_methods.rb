@@ -1,4 +1,13 @@
 module Mila
+  # Ext holds the methods mila adds to classes of Ruby. They are only added in the files that
+  # use the matching refinement of Mila::Refinements.
+  #
+  # ```
+  # using Mila::Refinements::String
+  #
+  # "0.0.1".increment_version # => "0.0.2"
+  # ```
+  #
   module Ext
     # StringMethods are the methods that `using Mila::Refinements::String` adds to `String`.
     #

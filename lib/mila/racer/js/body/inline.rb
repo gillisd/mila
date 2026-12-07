@@ -1,6 +1,18 @@
 module Mila
   module Racer
+    # JS holds what describes JavaScript to a V8Session.
+    #
+    # ```
+    # Mila::Racer::JS::Body::Inline.new("1 + 1").load # => "1 + 1"
+    # ```
+    #
     module JS
+      # Body holds the kinds of JavaScript source a V8Session can evaluate.
+      #
+      # ```
+      # Mila::Racer::JS::Body::Inline.new("1 + 1").load # => "1 + 1"
+      # ```
+      #
       module Body
         # Inline is JavaScript source held in a string.
         #
