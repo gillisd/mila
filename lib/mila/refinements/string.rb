@@ -1,6 +1,5 @@
 module Mila
-  # Refinements holds the refinements that add the methods of Mila::Ext to classes of Ruby, in
-  # the files that use them and nowhere else.
+  # Refinements add the methods of Mila::Ext to classes of Ruby in the files that use them.
   #
   # ```
   # using Mila::Refinements::String

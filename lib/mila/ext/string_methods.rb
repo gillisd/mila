@@ -1,6 +1,5 @@
 module Mila
-  # Ext holds the methods mila adds to classes of Ruby. They are only added in the files that
-  # use the matching refinement of Mila::Refinements.
+  # Ext holds the methods that the refinements of Mila::Refinements add to classes of Ruby.
   #
   # ```
   # using Mila::Refinements::String
