@@ -19,6 +19,7 @@ autoload :Flexor, "flexor"
 autoload :DateTime, "date"
 autoload :Tempfile, "tempfile"
 autoload :CSV, "csv"
+autoload :MiniRacer, "mini_racer"
 autoload :Zlib, "zlib"
 
 # Mila is a grab bag of Ruby tools. Requiring it makes all of them available.

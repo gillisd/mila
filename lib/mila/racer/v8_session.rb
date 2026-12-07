@@ -1,5 +1,3 @@
-require "mini_racer"
-
 module Mila
   module Racer
     # V8Session runs JavaScript and calls its functions from Ruby. It needs the mini_racer gem.
