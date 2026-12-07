@@ -8,8 +8,7 @@ module Mila
   # ```
   #
   module CSV
-    # EnumerableMethods turns a collection of hashes, arrays, structs, data objects or CSV rows
-    # into CSV. The methods are added by `using Mila::CSV::Refinements::Enumerable`.
+    # EnumerableMethods are the methods that `using Mila::CSV::Refinements::Enumerable` adds to collections.
     #
     # ```
     # using Mila::CSV::Refinements::Enumerable
@@ -45,18 +44,10 @@ module Mila
       # orders.to_csv(headers: false)             # => "1,20\n2,35\n"
       # orders.to_csv(headers: [:order, :amount]) # => "order,amount\n1,20\n2,35\n"
       # orders.to_csv(col_sep: ";")               # => "id;total\n1;20\n2;35\n"
-      # ```
       #
-      # The first array of a collection of arrays is the header row.
-      #
-      # ```
       # [[:id, :total], [1, 20], [2, 35]].to_csv  # => "id,total\n1,20\n2,35\n"
       # [[1, 20], [2, 35]].to_csv(headers: false) # => "1,20\n2,35\n"
-      # ```
       #
-      # Structs and data objects use their members as headers.
-      #
-      # ```
       # Point = Struct.new(:x, :y)
       #
       # [Point.new(1, 2)].to_csv # => "x,y\n1,2\n"

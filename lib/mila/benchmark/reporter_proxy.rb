@@ -9,8 +9,7 @@ module Mila
     # ```
     #
     class ReporterProxy < SimpleDelegator
-      # Wraps a reporter of the benchmark or benchmark-ips gem. The result of every trial
-      # is appended to `results`.
+      # Wraps a reporter of the benchmark or benchmark-ips gem.
       #
       # ```
       # results = []

@@ -79,9 +79,9 @@ module Mila
       # response.product.asin  # => "B0GSJ5HZCR"
       # response.product.title # => "Widget"
       # response.product.csv   # => [[8373840, 1999], nil, nil, nil]
-      # ```
       #
-      # Raises a `RuntimeError` when the response holds more than one product.
+      # response_with_two_products.product # => raises RuntimeError: Expected only one product but found 2
+      # ```
       def product
         case products
         in [prod]

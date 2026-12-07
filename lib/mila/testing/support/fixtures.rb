@@ -43,11 +43,7 @@ module Mila
         # load_fixture("orders.jsonl") # => [{id: 1}, {id: 2}]
         # load_fixture("page.html.gz") # => "<html>...</html>"
         # load_fixture("note.txt")     # => "plain text\n"
-        # ```
         #
-        # The `format` overrides the file extension.
-        #
-        # ```
         # load_fixture("order.json", format: :string) # => "{\"id\": 1, \"total\": 20}\n"
         # load_fixture("order.txt", format: :hash)    # => {id: 1, total: 20}
         # load_fixture("order.json", format: :xml)    # => raises ArgumentError
@@ -69,11 +65,7 @@ module Mila
         # with_fixture("order.json") { it.read }     # => "{\"id\": 1, \"total\": 20}\n"
         # with_fixture("order.json") { it.extname }  # => ".json"
         # with_fixture("order.json") { it.basename } # => #<Pathname:order.json>
-        # ```
         #
-        # The `workdir` is the directory the fixture is in.
-        #
-        # ```
         # with_fixture("order.json", workdir: Pathname("test/data")) { it.read }
         # ```
         def with_fixture(name, workdir: ::Support.fixture_dir)

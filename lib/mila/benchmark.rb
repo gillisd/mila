@@ -12,12 +12,7 @@ module Mila
     #
     # ```
     # Mila::Benchmark.benchmark("sum") { (1..1_000).sum } # => 500500
-    # ```
     #
-    # A block that takes a parameter can report several trials. Their results are returned
-    # as an Enumerator.
-    #
-    # ```
     # results = Mila::Benchmark.benchmark do |x|
     #   x.report("sum") { (1..1_000).sum }
     #   x.report("product") { (1..10).reduce(:*) }
@@ -41,12 +36,7 @@ module Mila
     # # Comparison:
     # #    sum:  3698292.0 i/s
     # # reduce:    14391.3 i/s - 256.98x  slower
-    # ```
     #
-    # The `name` is printed above the comparison. `time` and `warmup` are the seconds spent
-    # on each trial, and `quiet` leaves out the progress output.
-    #
-    # ```
     # Mila::Benchmark.ips(name: "sums", time: 1, warmup: 0.5, quiet: true) do |x|
     #   x.report("sum") { (1..1_000).sum }
     # end

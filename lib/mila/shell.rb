@@ -3,11 +3,7 @@ module Mila
   #
   # ```
   # Mila::Shell.capture("echo", "hello") # => "hello\n"
-  # ```
   #
-  # Including it gives a class a private `capture`.
-  #
-  # ```
   # class Repository
   #   include Mila::Shell
   #
@@ -20,7 +16,7 @@ module Mila
   # ```
   #
   module Shell
-    # Raised when a command exits unsuccessfully. Its message is the output of the command.
+    # Raised when a command exits unsuccessfully.
     #
     # ```
     # begin

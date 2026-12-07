@@ -16,11 +16,7 @@ module Mila
     #     refute_mock gateway
     #   end
     # end
-    # ```
     #
-    # Include it in `Minitest::Test` to have it in every test and spec.
-    #
-    # ```
     # Minitest::Test.include Mila::Minitest::MockRefutation
     # ```
     #
@@ -44,11 +40,7 @@ module Mila
       # mock.call
       # refute_mock mock                     # => raises Minitest::Assertion
       # refute_mock mock, "should skip call" # => raises Minitest::Assertion: should skip call. ...
-      # ```
       #
-      # With minitest/spec loaded the same check is available as `wont_verify`.
-      #
-      # ```
       # _(mock).wont_verify
       # ```
       def refute_mock(mock, msg = nil)

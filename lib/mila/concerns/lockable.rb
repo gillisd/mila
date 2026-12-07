@@ -152,17 +152,9 @@ module Mila
       # order.total = 20
       # order.finalize!
       # order.total = 35 # => raises Mila::Lockable::LockedWriterError
-      # ```
       #
-      # Only the object that was locked is affected.
-      #
-      # ```
       # Order.new.total = 35 # => 35
-      # ```
       #
-      # The class can define the locking method itself.
-      #
-      # ```
       # class Invoice
       #   include Mila::Lockable
       #
@@ -180,12 +172,7 @@ module Mila
       # invoice.pay!        # => "paid"
       # invoice.balance     # => 0
       # invoice.balance = 5 # => raises Mila::Lockable::LockedWriterError
-      # ```
       #
-      # Without `on` the locking method is called `lock_writer!`. The `message` is the start
-      # of the error message.
-      #
-      # ```
       # class Draft
       #   include Mila::Lockable
       #
@@ -219,8 +206,6 @@ module Mila
       # order.currency         # => "USD"
       # order.note = "Fragile" # => raises Mila::Lockable::LockedWriterError: Shipped orders are final: note
       # ```
-      #
-      # Without `on` the locking method is called `lock_writers!`.
       def lock_writers(*attributes, on: :lock_writers!, message: DEFAULT_ERROR_MESSAGE)
         include Backstop.new(on)
         prepend Latch.new(on, writer_lock: WriterLock.new(attributes, message:))

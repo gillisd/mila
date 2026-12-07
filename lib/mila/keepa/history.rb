@@ -19,11 +19,7 @@ module Mila
       # ```
       # Mila::Keepa::History.from_keepa([8_373_840, 1999, 8_373_900, 1899]).map(&:value) # => [1999, 1899]
       # Mila::Keepa::History.from_keepa(nil).to_a                                        # => []
-      # ```
       #
-      # The `type` is the class of the records.
-      #
-      # ```
       # history = Mila::Keepa::History.from_keepa([8_373_840, 1999, 499], type: Mila::Keepa::Triple)
       #
       # history.first # => #<data Mila::Keepa::Triple kts=8373840, value=1999, aux_value=499>

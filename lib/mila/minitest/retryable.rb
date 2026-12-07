@@ -76,9 +76,7 @@ module Mila
         #     assert_predicate Gateway.refund(20), :success?
         #   end
         # end
-        # ```
         #
-        # ```
         # class CheckoutTest < Minitest::Test
         #   include Mila::Minitest::Retryable
         #
@@ -106,13 +104,16 @@ module Mila
         end
 
         # Returns the retry specification of a test, or `nil` when the test is not retried.
-        # Specifications of superclasses are found as well.
         #
         # ```
         # test = CheckoutTest.new("test_payment_gateway")
         #
         # CheckoutTest.find_retry_specification(test).max_retry_count  # => 3
         # CheckoutTest.find_retry_specification(CheckoutTest.new("x")) # => nil
+        #
+        # class ExpressCheckoutTest < CheckoutTest; end
+        #
+        # ExpressCheckoutTest.find_retry_specification(test).max_retry_count # => 3
         # ```
         def find_retry_specification(test)
           ancestors

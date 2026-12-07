@@ -38,11 +38,7 @@ module Mila
       #
       # sink.to_s              # => "1,20\n"
       # sink.with_headers.to_s # => "id,total\n1,20\n"
-      # ```
       #
-      # A first item that is an array is the header row.
-      #
-      # ```
       # sink = Mila::CSV::Sink.for([[:id, :total], [1, 20]], headers: false)
       #
       # sink.with_headers.header_values # => [:id, :total]

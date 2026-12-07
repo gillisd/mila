@@ -21,9 +21,7 @@ module Mila
     # end
     #
     # Support.fixture_dir # => #<Pathname:/project/test/support/fixtures>
-    # ```
     #
-    # ```
     # class OrderTest < Minitest::Test
     #   include Mila::Testing::Support
     #
@@ -52,7 +50,7 @@ module Mila
       # ```
       #
       module ClassMethods
-        # Defines a `subject` method that returns what the block returns. Each test gets its own.
+        # Defines a `subject` method that returns what the block returns.
         #
         # ```
         # class OrderTest < Minitest::Test

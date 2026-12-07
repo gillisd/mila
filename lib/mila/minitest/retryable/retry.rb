@@ -1,8 +1,7 @@
 module Mila
   module Minitest
     module Retryable
-      # Retry runs a failed test again until it passes or its retries are used up. Retryable
-      # does this for every test of the classes that include it.
+      # Retry runs a failed test again until it passes or its retries are used up.
       #
       # ```
       # retry_of_test = Mila::Minitest::Retryable::Retry.new(failed_test)

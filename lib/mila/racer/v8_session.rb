@@ -44,11 +44,7 @@ module Mila
       # session = Mila::Racer::V8Session.new
       # session.eval_inline { "function add(a, b) { return a + b }" } # => nil
       # session.call(:add, 1, 2)                                      # => 3
-      # ```
       #
-      # A session takes source once.
-      #
-      # ```
       # session.eval_inline { "function subtract(a, b) { return a - b }" } # => raises ArgumentError
       # ```
       def eval_inline(&)
