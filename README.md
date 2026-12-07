@@ -112,6 +112,26 @@ end
 A failing test is run again until it passes or its retries are used up, in which case the failures of the first
 run are reported.
 
+### Mock refutation
+
+```ruby
+class CheckoutTest < Minitest::Test
+  include Mila::Minitest::MockRefutation
+
+  def test_declined_card_is_not_charged
+    gateway = Minitest::Mock.new
+    gateway.expect(:charge, true, [20])
+
+    Checkout.new(gateway).pay(20, card: declined_card)
+
+    refute_mock gateway
+  end
+end
+```
+
+`refute_mock` is the counterpart of `assert_mock`: it fails when every expectation of the mock was met. With
+`minitest/spec` loaded it is also available as `_(mock).wont_verify`.
+
 ### Test support
 
 ```ruby
