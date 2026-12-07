@@ -78,8 +78,17 @@ module Mila
         # end
         # ```
         #
-        # Raises an `ArgumentError` when called twice above the same test, or with anything but
-        # an Enumerator.
+        # ```
+        # class CheckoutTest < Minitest::Test
+        #   include Mila::Minitest::Retryable
+        #
+        #   retries 3
+        #   def test_cart = pass # => raises ArgumentError: Invalid retry specification: 3
+        #
+        #   retries 3.times
+        #   retries 2.times      # => raises ArgumentError
+        # end
+        # ```
         def retries(enum)
           if @pending_retry_specification
             raise ArgumentError, "Cannot define more than one retry specification above a given method"

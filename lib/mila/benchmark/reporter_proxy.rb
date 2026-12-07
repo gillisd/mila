@@ -28,7 +28,7 @@ module Mila
         @results = results
       end
 
-      # Reports the block as a trial. A trial without a name is numbered.
+      # Reports the block as a trial.
       #
       # ```
       # Mila::Benchmark.benchmark do |x|
