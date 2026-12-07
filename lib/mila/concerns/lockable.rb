@@ -63,7 +63,7 @@ module Mila
     # ```
     # Account = Struct.new(:balance)
     # lock = Mila::Lockable::WriterLock.new([:balance], message: "Closed")
-    # Account.include Mila::Lockable::Latch.new(:close!, writer_lock: lock)
+    # Account.prepend Mila::Lockable::Latch.new(:close!, writer_lock: lock)
     #
     # account = Account.new(100)
     # account.close!
@@ -79,10 +79,40 @@ module Mila
       # ```
       def initialize(name, writer_lock:)
         super()
-        define_method(name) do |*args|
-          super(*args) if defined?(super)
+        define_method(name) do |*args, **options, &block|
+          result = defined?(super) ? super(*args, **options, &block) : self
           singleton_class.prepend writer_lock
+          result
         end
+      end
+    end
+
+    # Backstop is a module with a single method that does nothing and returns the object it is
+    # called on. It lets a locking method that a class defines itself call `super`.
+    #
+    # ```
+    # class Account
+    #   include Mila::Lockable::Backstop.new(:close!)
+    #
+    #   def close!
+    #     super
+    #     "closed"
+    #   end
+    # end
+    #
+    # Account.new.close! # => "closed"
+    # ```
+    #
+    class Backstop < Module
+      # Returns a module that defines `name` as a method that returns its receiver.
+      #
+      # ```
+      # backstop = Mila::Lockable::Backstop.new(:close!)
+      # backstop.instance_methods # => [:close!]
+      # ```
+      def initialize(name)
+        super()
+        define_method(name) { |*, **| self }
       end
     end
 
@@ -112,6 +142,29 @@ module Mila
       #
       # ```
       # Order.new.total = 35 # => 35
+      # ```
+      #
+      # The class can define the locking method itself. What it writes is kept, and its return
+      # value is returned.
+      #
+      # ```
+      # class Invoice
+      #   include Mila::Lockable
+      #
+      #   attr_accessor :balance
+      #
+      #   lock_writer :balance, on: :pay!
+      #
+      #   def pay!
+      #     self.balance = 0
+      #     "paid"
+      #   end
+      # end
+      #
+      # invoice = Invoice.new
+      # invoice.pay!        # => "paid"
+      # invoice.balance     # => 0
+      # invoice.balance = 5 # => raises Mila::Lockable::LockedWriterError
       # ```
       #
       # Without `on` the locking method is called `lock_writer!`. The `message` is the start
@@ -154,7 +207,8 @@ module Mila
       #
       # Without `on` the locking method is called `lock_writers!`.
       def lock_writers(*attributes, on: :lock_writers!, message: DEFAULT_ERROR_MESSAGE)
-        include Latch.new(on, writer_lock: WriterLock.new(attributes, message:))
+        include Backstop.new(on)
+        prepend Latch.new(on, writer_lock: WriterLock.new(attributes, message:))
       end
     end
   end

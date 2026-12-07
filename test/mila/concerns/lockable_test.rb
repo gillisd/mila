@@ -7,7 +7,7 @@ module Mila
     class Paint
       include Mila::Lockable
 
-      attr_accessor :color, :size, :age, :name, :description, :hue, :tint
+      attr_accessor :color, :size, :age, :name, :description, :hue, :tint, :price, :finish
       attr_reader :label
 
       lock_writer :color, on: :lock_color!
@@ -17,6 +17,18 @@ module Mila
       lock_writer :hue, on: :lock_shade!
       lock_writer :tint, on: :lock_shade!
       lock_writer :label
+      lock_writer :price, on: :sell!
+
+      def sell!
+        self.price = 5
+        "sold"
+      end
+
+      def seal!(coats, with: "wax")
+        self.finish = "#{coats} coats of #{with}"
+      end
+
+      lock_writer :finish, on: :seal!
 
       def lock_with_return!
         super
@@ -146,6 +158,38 @@ module Mila
       subject.lock_with_return!
 
       assert_raises(Lockable::LockedWriterError) { subject.description = "changed" }
+    end
+
+    def test_own_lock_method_locks
+      subject.sell!
+
+      assert_raises(Lockable::LockedWriterError) { subject.price = 9 }
+    end
+
+    def test_own_lock_method_writes_before_it_locks
+      subject.sell!
+
+      assert_equal 5, subject.price
+    end
+
+    def test_own_lock_method_keeps_its_return_value
+      assert_equal "sold", subject.sell!
+    end
+
+    def test_own_lock_method_declared_first_locks
+      subject.seal!(2)
+
+      assert_raises(Lockable::LockedWriterError) { subject.finish = "none" }
+    end
+
+    def test_own_lock_method_receives_its_arguments
+      subject.seal!(2, with: "oil")
+
+      assert_equal "2 coats of oil", subject.finish
+    end
+
+    def test_lock_method_without_a_body_returns_the_object
+      assert_same subject, subject.lock_color!
     end
 
     def test_shared_lock_method_locks_the_first_declaration

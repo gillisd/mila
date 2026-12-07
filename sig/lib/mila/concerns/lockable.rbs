@@ -13,6 +13,10 @@ module Mila
       def initialize: (interned name, writer_lock: WriterLock) -> void
     end
 
+    class Backstop < Module
+      def initialize: (interned name) -> void
+    end
+
     def self.included: (Module base) -> void
 
     module ClassMethods : Module
