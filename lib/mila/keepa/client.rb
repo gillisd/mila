@@ -6,7 +6,7 @@ module Mila
     # response = Mila::Keepa::Client.new.fetch_product_response("B0GSJ5HZCR")
     #
     # response.asin          # => "B0GSJ5HZCR"
-    # response.product.title # => "Widget"
+    # response.product.title # => "Dungeon Crawler Carl: Deluxe Edition"
     # ```
     #
     class Client
@@ -18,7 +18,7 @@ module Mila
       # response = Mila::Keepa::Client.new.fetch_product_response("B0GSJ5HZCR")
       #
       # response.asin        # => "B0GSJ5HZCR"
-      # response.tokens_left # => 299
+      # response.tokens_left # => 53590
       # ```
       def fetch_product_response(asin)
         shellout(asin)
