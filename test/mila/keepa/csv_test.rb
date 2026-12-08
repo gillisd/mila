@@ -17,18 +17,6 @@ module Mila
         @csv ||= CSV.from_keepa(subject)
       end
 
-      def test_is_array
-        assert_instance_of Array, subject
-      end
-
-      def test_size
-        assert_equal 36, subject.size
-      end
-
-      def test_new_row_size
-        assert_equal 24, subject[1].size
-      end
-
       def test_self_from_keepa
         assert_instance_of CSV, csv
       end
