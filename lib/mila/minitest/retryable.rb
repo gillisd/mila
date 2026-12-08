@@ -80,17 +80,18 @@ module Mila
         # class CheckoutTest < Minitest::Test
         #   include Mila::Minitest::Retryable
         #
-        #   retries 3
-        #   def test_cart = pass # => raises ArgumentError: Invalid retry specification: 3
+        #   retries 3       # => raises ArgumentError: Invalid retry specification: 3
         #
         #   retries 3.times
-        #   retries 2.times      # => raises ArgumentError
+        #   retries 2.times # => raises ArgumentError
         # end
         # ```
         def retries(enum)
           if @pending_retry_specification
             raise ArgumentError, "Cannot define more than one retry specification above a given method"
           end
+
+          raise ArgumentError, "Invalid retry specification: #{enum.inspect}" unless enum.is_a?(Enumerator)
 
           @pending_retry_specification = RetrySpecification.new(enum)
         end

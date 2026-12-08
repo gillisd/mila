@@ -157,6 +157,16 @@ module Mila
         end
       end
 
+      def test_self_retries_rejects_an_invalid_specification_above_no_method
+        assert_raises(ArgumentError) do
+          self.class.build_test_class do
+            include Retryable
+
+            retries 3
+          end
+        end
+      end
+
       def test_self_retries_rejects_invalid_specifications
         assert_raises(ArgumentError) do
           self.class.build_test_class do
