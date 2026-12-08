@@ -17,21 +17,19 @@ module Mila
         end
       end
 
-      def test_context
-        context = V8Session.new.context
-
-        assert_instance_of MiniRacer::Context, context
+      def test_context_is_private
+        assert_includes V8Session.private_instance_methods, :context
       end
 
-      def test_context_is_memoized
-        session = V8Session.new
-
-        assert_same session.context, session.context
-      end
-
-      def test_context_raises_when_v8_fails_to_start
+      def test_eval_inline_raises_when_v8_fails_to_start
         MiniRacer::Context.stub(:new, ->(*) { raise MiniRacer::Error, "no v8" }) do
-          assert_raises(MiniRacer::Error) { V8Session.new.context }
+          assert_raises(MiniRacer::Error) { V8Session.new.eval_inline { "1" } }
+        end
+      end
+
+      def test_call_raises_when_v8_fails_to_start
+        MiniRacer::Context.stub(:new, ->(*) { raise MiniRacer::Error, "no v8" }) do
+          assert_raises(MiniRacer::Error) { V8Session.new.call(:add, 1, 2) }
         end
       end
 

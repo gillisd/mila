@@ -22,18 +22,11 @@ module Mila
       # session = Mila::Racer::V8Session.new
       # ```
       def initialize
-        @thread = Thread.new { MiniRacer::Context.new }
-        @thread.report_on_exception = false
-        @body = nil
-      end
-
-      # Returns the `MiniRacer::Context` of the session.
-      #
-      # ```
-      # session.context.eval("add(2, 3)") # => 5
-      # ```
-      def context
-        @context ||= @thread.value
+        @thread = Thread.new do
+          Thread.current.report_on_exception = false
+          MiniRacer::Context.new
+        end
+        @source = nil
       end
 
       # Evaluates the JavaScript the block returns and returns its value.
@@ -47,11 +40,11 @@ module Mila
       #
       # session.eval_inline { "function subtract(a, b) { return a - b }" } # => raises ArgumentError
       # ```
-      def eval_inline(&)
-        raise ArgumentError, "Cannot add source to a session with a body" if @body
+      def eval_inline
+        raise ArgumentError, "Cannot add source to a session with a body" if @source
 
-        body = JS::Body::Inline.new.tap { it.open(&) }
-        context.eval(body.load).tap { @body = body }
+        source = -yield
+        context.eval(source).tap { @source = source }
       end
 
       # Calls a JavaScript function and returns its result.
@@ -66,6 +59,12 @@ module Mila
       # ```
       def call(function_name, *args)
         context.call(function_name.to_s, *args)
+      end
+
+      private
+
+      def context
+        @context ||= @thread.value
       end
     end
   end

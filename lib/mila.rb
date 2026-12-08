@@ -42,7 +42,6 @@ module Mila
     "http" => "HTTP",
     "html" => "HTML",
     "tcp" => "TCP",
-    "js" => "JS",
     "json_methods" => "JSONMethods",
     "datetime_methods" => "DateTimeMethods",
     "csv" => "CSV",
