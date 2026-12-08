@@ -24,6 +24,12 @@ module Mila
     # rescue Mila::Shell::ShellExitError => e
     #   e.message # => "ls: cannot access '/nonexistent': No such file or directory\n"
     # end
+    #
+    # begin
+    #   Mila::Shell.capture("false")
+    # rescue Mila::Shell::ShellExitError => e
+    #   e.message # => "false exited with status 1"
+    # end
     # ```
     #
     class ShellExitError < Error
@@ -47,9 +53,11 @@ module Mila
         stdin_data: stdin_data.to_s,
       )
 
-      raise ShellExitError, captured unless status.success?
+      return captured if status.success?
 
-      captured
+      raise ShellExitError, captured unless captured.empty?
+
+      raise ShellExitError, "#{[cmd, *args].join(" ")} exited with status #{status.exitstatus}"
     end
   end
 end

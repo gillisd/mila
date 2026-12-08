@@ -42,6 +42,12 @@ module Mila
       assert_equal "boom\n", error.message
     end
 
+    def test_self_capture_raises_with_the_command_when_there_is_no_output
+      error = error_from { Shell.capture("sh", "-c", "exit 3") }
+
+      assert_equal "sh -c exit 3 exited with status 3", error.message
+    end
+
     def test_capture_is_private_when_included
       assert_includes Terminal.private_instance_methods, :capture
     end
