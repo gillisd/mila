@@ -56,7 +56,7 @@ module Mila
   # ```
   LOADER = Zeitwerk::Loader.for_gem(warn_on_extra_files: false).tap do
     it.inflector.inflect INFLECTIONS
-    it.collapse "**/concerns"
+    it.collapse "#{__dir__}/mila/concerns"
     it.do_not_eager_load "#{__dir__}/mila/csv/setup.rb"
     it.setup
   end
