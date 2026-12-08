@@ -13,6 +13,8 @@ module Mila
 
       def header?: () -> bool
 
+      def fields?: () -> bool
+
       def header_values: () -> Array[Symbol]
 
       def values: () -> Array[untyped]

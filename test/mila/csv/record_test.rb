@@ -10,6 +10,22 @@ module Mila
         ::CSV::Row.new(["x", "y"], [1, 2])
       end
 
+      def test_fields_of_hash
+        assert_predicate Record.new({ x: 1 }), :fields?
+      end
+
+      def test_fields_of_array
+        assert_predicate Record.new([1, 2]), :fields?
+      end
+
+      def test_fields_of_struct
+        assert_predicate Record.new(Point.new(1, 2)), :fields?
+      end
+
+      def test_fields_of_unsupported_item
+        refute_predicate Record.new(1), :fields?
+      end
+
       def test_header_values_of_hash
         assert_equal [:x, :y], Record.new({ "x" => 1, y: 2 }).header_values
       end

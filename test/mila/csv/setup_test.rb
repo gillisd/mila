@@ -19,6 +19,30 @@ module Mila
         assert_equal "name\na\n", run_ruby(script)
       end
 
+      def test_keeps_flat_rows
+        script = "Mila::CSV::Setup; print [1, 20].to_csv"
+
+        assert_equal "1,20\n", run_ruby(script)
+      end
+
+      def test_keeps_flat_row_options
+        script = 'Mila::CSV::Setup; print [1, 20].to_csv(col_sep: ";")'
+
+        assert_equal "1;20\n", run_ruby(script)
+      end
+
+      def test_keeps_csv_tables
+        script = "Mila::CSV::Setup; print [{ id: 1, total: 20 }].to_csv_table.to_csv"
+
+        assert_equal "id,total\n1,20\n", run_ruby(script)
+      end
+
+      def test_keeps_empty_arrays_empty
+        script = "Mila::CSV::Setup; print [].to_csv.inspect"
+
+        assert_equal '""', run_ruby(script)
+      end
+
       def test_is_not_eager_loaded
         script = "Mila::LOADER.eager_load; print Enumerable.method_defined?(:to_tsv)"
 

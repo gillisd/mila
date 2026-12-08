@@ -33,6 +33,17 @@ module Mila
         item.is_a?(Array)
       end
 
+      # Returns whether the item has fields to read.
+      #
+      # ```
+      # Mila::CSV::Record.new({ id: 1, total: 20 }).fields? # => true
+      # Mila::CSV::Record.new([1, 20]).fields?              # => true
+      # Mila::CSV::Record.new(1).fields?                    # => false
+      # ```
+      def fields?
+        header? || HEADER_SOURCES.any? { item.respond_to?(it) }
+      end
+
       # Returns the field names of the item as symbols.
       #
       # ```
