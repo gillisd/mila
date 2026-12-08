@@ -32,6 +32,10 @@ module Mila
       assert_raises(Shell::ShellExitError) { Shell.capture("sh", "-c", "exit 3") }
     end
 
+    def test_shell_exit_error_is_a_mila_error
+      assert_operator Shell::ShellExitError, :<, Mila::Error
+    end
+
     def test_self_capture_raises_with_the_output
       error = error_from { Shell.capture("sh", "-c", "echo boom; exit 3") }
 

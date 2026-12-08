@@ -71,6 +71,10 @@ module Mila
       assert_equal "hung", portrait.send(:hang!)
     end
 
+    def test_locked_writer_error_is_a_mila_error
+      assert_operator Lockable::LockedWriterError, :<, Mila::Error
+    end
+
     def test_private_lock_method_stays_private
       refute_respond_to portrait, :hang!
     end

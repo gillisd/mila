@@ -35,7 +35,7 @@ module Mila
     # end
     # ```
     #
-    class LockedWriterError < StandardError
+    class LockedWriterError < Error
     end
 
     # WriterLock is a module of writers that raise LockedWriterError.

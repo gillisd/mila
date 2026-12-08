@@ -26,7 +26,7 @@ module Mila
     # end
     # ```
     #
-    class ShellExitError < StandardError
+    class ShellExitError < Error
     end
 
     module_function

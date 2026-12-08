@@ -2,7 +2,7 @@ module Mila
   module Lockable
     DEFAULT_ERROR_MESSAGE: String
 
-    class LockedWriterError < StandardError
+    class LockedWriterError < Error
     end
 
     class WriterLock < Module

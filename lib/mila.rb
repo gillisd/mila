@@ -81,6 +81,9 @@ module Mila
   # rescue Mila::Error => e
   #   e.message # => "no rows"
   # end
+  #
+  # Mila::Shell::ShellExitError.superclass       # => Mila::Error
+  # Mila::Lockable::LockedWriterError.superclass # => Mila::Error
   # ```
   #
   class Error < StandardError; end
