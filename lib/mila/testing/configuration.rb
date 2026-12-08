@@ -10,7 +10,10 @@ module Mila
     # end
     #
     # Mila::Testing.configuration.root_dir     # => #<Pathname:/project/test>
+    # Mila::Testing.configuration.support_dir  # => #<Pathname:/project/test/support>
     # Mila::Testing.configuration.fixtures_dir # => #<Pathname:/project/test/support/fixtures>
+    # Mila::Testing.configuration.project_dir  # => #<Pathname:/project>
+    # Mila::Testing.configuration.lib_dir      # => #<Pathname:/project/lib>
     # Mila::Testing.configuration.framework    # => :rspec
     # ```
     #
@@ -75,6 +78,37 @@ module Mila
         @root_dir = Pathname(dir).expand_path
       end
 
+      # Returns the directory that holds the test support files.
+      #
+      # ```
+      # configuration.root_dir = "/project/test"
+      # configuration.support_dir # => #<Pathname:/project/test/support>
+      # ```
+      def support_dir
+        root_dir / "support"
+      end
+
+      # Returns the directory of the project, which holds the tests.
+      #
+      # ```
+      # configuration.root_dir = "/project/test"
+      # configuration.project_dir # => #<Pathname:/project>
+      # ```
+      def project_dir
+        root_dir.parent
+      end
+
+      # Returns the directory that holds the code of the project.
+      #
+      # ```
+      # configuration.root_dir = "/project/test"
+      # configuration.lib_dir                  # => #<Pathname:/project/lib>
+      # configuration.lib_dir.join("order.rb") # => #<Pathname:/project/lib/order.rb>
+      # ```
+      def lib_dir
+        project_dir / "lib"
+      end
+
       # Returns the directory that holds the fixtures.
       #
       # ```
@@ -85,7 +119,7 @@ module Mila
       # configuration.fixtures_dir # => #<Pathname:/project/test/data>
       # ```
       def fixtures_dir
-        @fixtures_dir || (root_dir / "support/fixtures")
+        @fixtures_dir || (support_dir / "fixtures")
       end
 
       # Sets the directory that holds the fixtures.

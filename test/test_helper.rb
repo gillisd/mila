@@ -19,20 +19,17 @@ end
 
 require_relative "../lib/mila"
 
-module Support
-  include Mila::Testing::Support
-
-  test_root_dir __dir__
-end
-
 Mila::Testing.configure do
   it.root_dir = __dir__
   it.include_helper :fixtures
 end
 
+module Support
+end
+
 Zeitwerk::Loader.new.tap do
-  it.push_dir Support.support_dir, namespace: Support
+  it.push_dir Mila::Testing.configuration.support_dir, namespace: Support
   it.ignore("**/*_test.rb")
-  it.collapse(Support.lib_dir / "mila/concerns/**/*")
+  it.collapse(Mila::Testing.configuration.lib_dir / "mila/concerns/**/*")
   it.setup
 end

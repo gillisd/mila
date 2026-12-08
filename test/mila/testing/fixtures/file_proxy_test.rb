@@ -5,7 +5,7 @@ module Mila
     module Fixtures
       class FileProxyTest < ::Minitest::Test
         def path
-          ::Support.fixture_dir / "note.txt"
+          Testing.configuration.fixtures_dir / "note.txt"
         end
 
         def with_subject(&)

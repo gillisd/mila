@@ -1,17 +1,8 @@
 module Mila
   module Testing
-    # Support gives tests a memoized `subject` and gives a project the paths of its directories.
+    # Support gives tests a memoized `subject`.
     #
     # ```
-    # # test/test_helper.rb
-    # module Support
-    #   include Mila::Testing::Support
-    #
-    #   test_root_dir __dir__
-    # end
-    #
-    # Support.fixture_dir # => #<Pathname:/project/test/support/fixtures>
-    #
     # class OrderTest < Minitest::Test
     #   include Mila::Testing::Support
     #
@@ -35,8 +26,7 @@ module Mila
       #   include Mila::Testing::Support
       # end
       #
-      # OrderTest.respond_to?(:subject)       # => true
-      # OrderTest.respond_to?(:test_root_dir) # => true
+      # OrderTest.respond_to?(:subject) # => true
       # ```
       #
       module ClassMethods
@@ -70,103 +60,6 @@ module Mila
             end
           end
           include reader
-        end
-
-        # Declares the directory that holds the tests of a project and adds the methods of
-        # DirMethods.
-        #
-        # ```
-        # module Support
-        #   include Mila::Testing::Support
-        #
-        #   test_root_dir "/project/test"
-        # end
-        #
-        # Support.test_root_dir # => #<Pathname:/project/test>
-        # Support.fixture_dir   # => #<Pathname:/project/test/support/fixtures>
-        # Support.root_dir      # => #<Pathname:/project>
-        # ```
-        def test_root_dir(dir)
-          root = Pathname(dir).expand_path
-          reader = Module.new do
-            define_method(:test_root_dir) { root }
-          end
-          extend reader
-          extend DirMethods
-        end
-      end
-
-      # DirMethods are the directories of a project that declared its `test_root_dir`.
-      #
-      # ```
-      # module Support
-      #   include Mila::Testing::Support
-      #
-      #   test_root_dir "/project/test"
-      # end
-      #
-      # Support.test_dir       # => #<Pathname:/project/test>
-      # Support.support_dir    # => #<Pathname:/project/test/support>
-      # Support.fixture_dir    # => #<Pathname:/project/test/support/fixtures>
-      # Support.root_dir       # => #<Pathname:/project>
-      # Support.lib_dir        # => #<Pathname:/project/lib>
-      # Support.lib_entrypoint # => "/project/lib/mila"
-      # ```
-      #
-      module DirMethods
-        # Returns the directory that holds the tests.
-        #
-        # ```
-        # Support.test_dir # => #<Pathname:/project/test>
-        # ```
-        def test_dir
-          test_root_dir
-        end
-
-        # Returns the directory that holds the test support files.
-        #
-        # ```
-        # Support.support_dir # => #<Pathname:/project/test/support>
-        # ```
-        def support_dir
-          test_dir / "support"
-        end
-
-        # Returns the directory that holds the fixtures.
-        #
-        # ```
-        # Support.fixture_dir                    # => #<Pathname:/project/test/support/fixtures>
-        # Support.fixture_dir.join("order.json") # => #<Pathname:/project/test/support/fixtures/order.json>
-        # ```
-        def fixture_dir
-          support_dir / "fixtures"
-        end
-
-        # Returns the directory of the project.
-        #
-        # ```
-        # Support.root_dir # => #<Pathname:/project>
-        # ```
-        def root_dir
-          test_dir.parent
-        end
-
-        # Returns the directory that holds the code of the project.
-        #
-        # ```
-        # Support.lib_dir # => #<Pathname:/project/lib>
-        # ```
-        def lib_dir
-          root_dir / "lib"
-        end
-
-        # Returns the path to require mila from within the project.
-        #
-        # ```
-        # Support.lib_entrypoint # => "/project/lib/mila"
-        # ```
-        def lib_entrypoint
-          lib_dir.join("mila").to_s
         end
       end
     end

@@ -47,7 +47,7 @@ module Mila
         print RSpec.describe("order").new.fixtures_dir
       RUBY
 
-      output = Shell.capture(RbConfig.ruby, "-I", Support.lib_dir, "-r", "mila", "-e", script)
+      output = Shell.capture(RbConfig.ruby, "-I", Testing.configuration.lib_dir, "-r", "mila", "-e", script)
 
       assert_equal "/project/spec/support/fixtures", output
     end

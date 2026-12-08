@@ -2,7 +2,8 @@ require "test_helper"
 
 class ZeitwerkTest < Minitest::Test
   def run_ruby(script, from: Dir.pwd)
-    Mila::Shell.capture(RbConfig.ruby, "-C", from, "-I", Support.lib_dir, "-r", "mila", "-e", script)
+    lib_dir = Mila::Testing.configuration.lib_dir
+    Mila::Shell.capture(RbConfig.ruby, "-C", from, "-I", lib_dir, "-r", "mila", "-e", script)
   end
 
   def test_eager_loading

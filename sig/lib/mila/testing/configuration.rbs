@@ -25,6 +25,12 @@ module Mila
 
       def root_dir=: (path dir) -> Pathname
 
+      def support_dir: () -> Pathname
+
+      def project_dir: () -> Pathname
+
+      def lib_dir: () -> Pathname
+
       def fixtures_dir: () -> Pathname
 
       def fixtures_dir=: (path dir) -> Pathname

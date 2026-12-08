@@ -5,24 +5,6 @@ module Mila
 
       module ClassMethods : Module
         def subject: () { () -> untyped } -> void
-
-        def test_root_dir: (path dir) -> void
-      end
-
-      module DirMethods
-        def test_root_dir: () -> Pathname
-
-        def test_dir: () -> Pathname
-
-        def support_dir: () -> Pathname
-
-        def fixture_dir: () -> Pathname
-
-        def root_dir: () -> Pathname
-
-        def lib_dir: () -> Pathname
-
-        def lib_entrypoint: () -> String
       end
     end
   end

@@ -29,7 +29,9 @@ module Mila
           print "included"
         RUBY
 
-        assert_equal "included", Shell.capture(RbConfig.ruby, "-I", Support.lib_dir, "-r", "mila", "-e", script)
+        output = Shell.capture(RbConfig.ruby, "-I", Testing.configuration.lib_dir, "-r", "mila", "-e", script)
+
+        assert_equal "included", output
       end
 
       def test_refute_mock_passes_when_expectation_unmet

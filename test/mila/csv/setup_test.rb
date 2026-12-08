@@ -4,7 +4,7 @@ module Mila
   module CSV
     class SetupTest < ::Minitest::Test
       def run_ruby(script)
-        Shell.capture(RbConfig.ruby, "-I", Support.lib_dir, "-r", "mila", "-e", script)
+        Shell.capture(RbConfig.ruby, "-I", Testing.configuration.lib_dir, "-r", "mila", "-e", script)
       end
 
       def test_patches_array

@@ -43,6 +43,24 @@ module Mila
         assert_raises(Mila::Error) { subject.root_dir }
       end
 
+      def test_support_dir
+        subject.root_dir = "/project/test"
+
+        assert_equal Pathname("/project/test/support"), subject.support_dir
+      end
+
+      def test_project_dir
+        subject.root_dir = "/project/test"
+
+        assert_equal Pathname("/project"), subject.project_dir
+      end
+
+      def test_lib_dir
+        subject.root_dir = "/project/test"
+
+        assert_equal Pathname("/project/lib"), subject.lib_dir
+      end
+
       def test_fixtures_dir_defaults_to_support_fixtures
         subject.root_dir = "/project/test"
 

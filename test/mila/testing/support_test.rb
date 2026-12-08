@@ -5,12 +5,6 @@ module Mila
     class SupportTest < ::Minitest::Test
       include Testing::Support
 
-      Project = Module.new do
-        include Testing::Support
-
-        test_root_dir "/project/test"
-      end
-
       subject { Object.new }
 
       class Greeting < ::Minitest::Test
@@ -50,41 +44,6 @@ module Mila
 
       def test_subject_is_per_instance
         refute_same subject, self.class.new(name).subject
-      end
-
-      def test_self_test_root_dir
-        assert_equal Pathname("/project/test"), Project.test_root_dir
-      end
-
-      def test_self_test_root_dir_is_expanded
-        project = Module.new { include Testing::Support }
-        project.test_root_dir "test"
-
-        assert_equal Pathname.pwd / "test", project.test_root_dir
-      end
-
-      def test_self_test_dir
-        assert_equal Pathname("/project/test"), Project.test_dir
-      end
-
-      def test_self_support_dir
-        assert_equal Pathname("/project/test/support"), Project.support_dir
-      end
-
-      def test_self_fixture_dir
-        assert_equal Pathname("/project/test/support/fixtures"), Project.fixture_dir
-      end
-
-      def test_self_root_dir
-        assert_equal Pathname("/project"), Project.root_dir
-      end
-
-      def test_self_lib_dir
-        assert_equal Pathname("/project/lib"), Project.lib_dir
-      end
-
-      def test_self_lib_entrypoint
-        assert_equal "/project/lib/mila", Project.lib_entrypoint
       end
     end
   end
