@@ -67,7 +67,7 @@ module Mila
         #
         # result = CheckoutTest.new("test_refund").run
         # # CheckoutTest#test_refund failed: run 1. Retrying. Attempt 1 of 2
-        # # CheckoutTest#test_refund failed: run 1. Retrying. Attempt 2 of 2
+        # # CheckoutTest#test_refund failed: run 2. Retrying. Attempt 2 of 2
         # result.failures.map(&:message) # => ["run 1"]
         # ```
         def run

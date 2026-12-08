@@ -129,14 +129,15 @@ module Mila
         # ExpressCheckoutTest.find_retry_specification(test).max_retry_count # => 3
         # ```
         def find_retry_specification(test)
-          if @pending_retry_count
-            raise ArgumentError, "retries must precede a test, but #{self} ends with one that precedes nothing"
-          end
+          classes = ancestors.grep(ClassMethods)
+          classes.each(&:reject_dangling_retries)
+          classes.flat_map(&:retry_specifications).find { it.applies_to?(test) }
+        end
 
-          ancestors
-            .grep(ClassMethods)
-            .flat_map(&:retry_specifications)
-            .find { it.applies_to?(test) }
+        def reject_dangling_retries # :nodoc:
+          return unless @pending_retry_count
+
+          raise ArgumentError, "retries must precede a test, but #{self} ends with one that precedes nothing"
         end
       end
 

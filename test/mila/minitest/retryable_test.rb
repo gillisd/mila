@@ -63,6 +63,10 @@ module Mila
       class Inherited < Flaky
       end
 
+      def self.build_test_class_from(parent)
+        Class.new(parent).tap { ::Minitest::Runnable.runnables.delete(it) }
+      end
+
       def self.build_test_class(&)
         Class.new(::Minitest::Test, &).tap { ::Minitest::Runnable.runnables.delete(it) }
       end
@@ -203,9 +207,22 @@ module Mila
         end
       end
 
+      def test_a_trailing_retries_of_a_parent_fails_its_subclass
+        parent = test_class
+        parent.retries 2.times
+        child = self.class.build_test_class_from(parent)
+
+        assert_kind_of(ArgumentError, error_from { child.new("test_x").retry_specification })
+      end
+
       def test_retries_rejects_an_endless_enumerator
         assert_equal "retries needs an Enumerator of known, finite size, not #{loop.inspect}",
                      error_from { test_class.retries loop }.message
+      end
+
+      def test_retries_rejects_a_non_enumerator
+        assert_equal "retries needs an Enumerator of known, finite size, not 3",
+                     error_from { test_class.retries 3 }.message
       end
 
       def test_retries_rejects_an_enumerator_of_unknown_size
