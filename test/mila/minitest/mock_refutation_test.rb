@@ -21,6 +21,17 @@ module Mila
 
       alias tally assertions
 
+      def test_includes_without_minitest_spec
+        script = <<~RUBY
+          require "minitest"
+          require "minitest/mock"
+          Class.new(Minitest::Test) { include Mila::Minitest::MockRefutation }
+          print "included"
+        RUBY
+
+        assert_equal "included", Shell.capture(RbConfig.ruby, "-I", Support.lib_dir, "-r", "mila", "-e", script)
+      end
+
       def test_refute_mock_passes_when_expectation_unmet
         refute_mock @mock
       end

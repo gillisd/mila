@@ -23,7 +23,7 @@ module Mila
     module MockRefutation
       def self.included(base) # :nodoc:
         super
-        return unless defined?(::Minitest::Expectations)
+        return unless ::Minitest::Expectations.respond_to?(:infect_an_assertion)
         return if ::Minitest::Expectations.method_defined?(:wont_verify)
 
         ::Minitest::Expectations.infect_an_assertion :refute_mock, :wont_verify, :unary
