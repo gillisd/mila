@@ -44,12 +44,12 @@ module Mila
         assert_equal [:label, :count], subject.to_csv_table(headers: [:label, :count]).headers
       end
 
-      def test_to_csv_stream
-        assert_instance_of Sink, subject.to_csv_stream
+      def test_to_csv_document
+        assert_instance_of Document, subject.to_csv_document
       end
 
-      def test_to_csv_stream_without_headers
-        refute subject.to_csv_stream(headers: false).headers
+      def test_to_csv_document_without_headers
+        refute subject.to_csv_document(headers: false).headers
       end
 
       def test_write_csv

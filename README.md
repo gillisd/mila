@@ -30,7 +30,7 @@ orders.to_csv_table              # => #<CSV::Table>
 orders.write_csv($stdout, headers: [:order, :amount])
 ```
 
-Hashes, arrays, structs, data objects and CSV rows can all be written. Reference `Mila::CSV::Setup` to add the
+Hashes, arrays, structs, data objects and CSV rows can all be written. Call `Mila::CSV.extend_core!` to add the
 same methods to every enumerable without `using`.
 
 ### Lockable

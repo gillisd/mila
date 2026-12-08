@@ -1,27 +1,27 @@
 module Mila
   module CSV
-    # Sink writes a collection as CSV to a string, an IO or a `CSV::Table`.
+    # Document writes a collection as CSV to a string, an IO or a `CSV::Table`.
     #
     # ```
-    # sink = Mila::CSV::Sink.for([{ id: 1, total: 20 }, { id: 2, total: 35 }])
+    # document = Mila::CSV::Document.for([{ id: 1, total: 20 }, { id: 2, total: 35 }])
     #
-    # sink.to_s     # => "id,total\n1,20\n2,35\n"
-    # sink.to_table # => #<CSV::Table mode:col_or_row row_count:3>
-    # sink.write($stdout)
+    # document.to_s     # => "id,total\n1,20\n2,35\n"
+    # document.to_table # => #<CSV::Table mode:col_or_row row_count:3>
+    # document.write($stdout)
     # ```
     #
-    class Sink < Data.define(:source, :headers, :col_sep)
-      # Returns a sink for `enum`. Columns follow the field order of the first item.
+    class Document < Data.define(:source, :headers, :col_sep)
+      # Returns a document for `enum`. Columns follow the field order of the first item.
       #
       # ```
       # orders = [{ id: 1, total: 20 }, { total: 35, id: 2 }]
       #
-      # Mila::CSV::Sink.for(orders).to_s                             # => "id,total\n1,20\n2,35\n"
-      # Mila::CSV::Sink.for(orders, headers: false).to_s             # => "1,20\n2,35\n"
-      # Mila::CSV::Sink.for(orders, headers: [:order, :amount]).to_s # => "order,amount\n1,20\n2,35\n"
-      # Mila::CSV::Sink.for(orders, col_sep: ";").to_s               # => "id;total\n1;20\n2;35\n"
-      # Mila::CSV::Sink.for([]).to_s                                 # => ""
-      # Mila::CSV::Sink.for(orders, headers: nil)                    # => raises ArgumentError
+      # Mila::CSV::Document.for(orders).to_s                             # => "id,total\n1,20\n2,35\n"
+      # Mila::CSV::Document.for(orders, headers: false).to_s             # => "1,20\n2,35\n"
+      # Mila::CSV::Document.for(orders, headers: [:order, :amount]).to_s # => "order,amount\n1,20\n2,35\n"
+      # Mila::CSV::Document.for(orders, col_sep: ";").to_s               # => "id;total\n1;20\n2;35\n"
+      # Mila::CSV::Document.for([]).to_s                                 # => ""
+      # Mila::CSV::Document.for(orders, headers: nil)                    # => raises ArgumentError
       # ```
       def self.for(enum, headers: true, col_sep: ",")
         unless headers in true | false | Array
@@ -31,15 +31,15 @@ module Mila
         new(source: enum, headers:, col_sep:)
       end
 
-      # Returns a sink that takes its headers from the first item.
+      # Returns a document that takes its headers from the first item.
       #
       # ```
-      # sink = Mila::CSV::Sink.for([{ id: 1, total: 20 }], headers: false)
+      # document = Mila::CSV::Document.for([{ id: 1, total: 20 }], headers: false)
       #
-      # sink.to_s              # => "1,20\n"
-      # sink.with_headers.to_s # => "id,total\n1,20\n"
+      # document.to_s              # => "1,20\n"
+      # document.with_headers.to_s # => "id,total\n1,20\n"
       #
-      # Mila::CSV::Sink.for([[:id, :total], [1, 20]], headers: false).with_headers.to_s # => "id,total\n1,20\n"
+      # Mila::CSV::Document.for([[:id, :total], [1, 20]], headers: false).with_headers.to_s # => "id,total\n1,20\n"
       # ```
       def with_headers
         with(headers: true)
@@ -48,23 +48,23 @@ module Mila
       # Returns the field names of the first item.
       #
       # ```
-      # Mila::CSV::Sink.for([{ id: 1, total: 20 }]).header_values   # => [:id, :total]
-      # Mila::CSV::Sink.for([[:id, :total], [1, 20]]).header_values # => [:id, :total]
-      # Mila::CSV::Sink.for([]).header_values                       # => []
+      # Mila::CSV::Document.for([{ id: 1, total: 20 }]).header_values   # => [:id, :total]
+      # Mila::CSV::Document.for([[:id, :total], [1, 20]]).header_values # => [:id, :total]
+      # Mila::CSV::Document.for([]).header_values                       # => []
       # ```
       def header_values
         source.first(1).flat_map { Record.new(it).header_values }
       end
 
-      # Returns a sink that separates columns with `char`.
+      # Returns a document that separates columns with `char`.
       #
       # ```
-      # sink = Mila::CSV::Sink.for([{ id: 1, total: 20 }])
+      # document = Mila::CSV::Document.for([{ id: 1, total: 20 }])
       #
-      # sink.with_delim("|").to_s  # => "id|total\n1|20\n"
-      # sink.with_delim("\t").to_s # => "id\ttotal\n1\t20\n"
+      # document.with_col_sep("|").to_s  # => "id|total\n1|20\n"
+      # document.with_col_sep("\t").to_s # => "id\ttotal\n1\t20\n"
       # ```
-      def with_delim(char)
+      def with_col_sep(char)
         with(col_sep: char)
       end
 
@@ -73,7 +73,7 @@ module Mila
       # ```
       # io = StringIO.new
       #
-      # Mila::CSV::Sink.for([{ id: 1, total: 20 }]).write(io)
+      # Mila::CSV::Document.for([{ id: 1, total: 20 }]).write(io)
       # io.string # => "id,total\n1,20\n"
       # ```
       def write(io)
@@ -83,12 +83,12 @@ module Mila
       # Returns the CSV as a string.
       #
       # ```
-      # Mila::CSV::Sink.for([{ id: 1, total: 20 }]).to_s # => "id,total\n1,20\n"
+      # Mila::CSV::Document.for([{ id: 1, total: 20 }]).to_s # => "id,total\n1,20\n"
       #
-      # Mila::CSV::Sink.for([{ id: 1, total: 20 }, { total: 35, id: 2 }, { total: 50 }]).to_s
+      # Mila::CSV::Document.for([{ id: 1, total: 20 }, { total: 35, id: 2 }, { total: 50 }]).to_s
       # # => "id,total\n1,20\n2,35\n,50\n"
       #
-      # Mila::CSV::Sink.for([[1, 20]]).to_s
+      # Mila::CSV::Document.for([[1, 20]]).to_s
       # # => raises Mila::CSV::Error, "first row [1, 20] was taken as headers; pass headers: false to write it as data"
       # ```
       def to_s
@@ -98,7 +98,7 @@ module Mila
       # Returns the collection as a `CSV::Table`, whose headers are the first row.
       #
       # ```
-      # table = Mila::CSV::Sink.for([{ id: 1, total: 20 }, { id: 2, total: 35 }]).to_table
+      # table = Mila::CSV::Document.for([{ id: 1, total: 20 }, { id: 2, total: 35 }]).to_table
       #
       # table[:total] # => [20, 35]
       # table.to_a    # => [[:id, :total], [1, 20], [2, 35]]

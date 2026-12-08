@@ -1,7 +1,7 @@
 module Mila
   module CSV
-    # ArrayMethods are the methods that `using Mila::CSV::Refinements::Enumerable` and Setup add to `Array`,
-    # on top of EnumerableMethods.
+    # ArrayMethods are the methods that `using Mila::CSV::Refinements::Enumerable` and Mila::CSV.extend_core!
+    # add to `Array`, on top of EnumerableMethods.
     #
     # ```
     # using Mila::CSV::Refinements::Enumerable
@@ -22,7 +22,7 @@ module Mila
       def to_csv(headers: true, col_sep: ",")
         return ::CSV.generate_line(self, col_sep:) unless empty? || Record.new(first).fields?
 
-        to_csv_stream(headers:, col_sep:).to_s
+        to_csv_document(headers:, col_sep:).to_s
       end
     end
   end

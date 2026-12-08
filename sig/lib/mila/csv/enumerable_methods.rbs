@@ -9,7 +9,7 @@ module Mila
 
       def to_csv_table: (?headers: headers) -> ::CSV::Table[::CSV::Row]
 
-      def to_csv_stream: (?headers: headers, ?col_sep: String) -> Sink
+      def to_csv_document: (?headers: headers, ?col_sep: String) -> Document
     end
   end
 end

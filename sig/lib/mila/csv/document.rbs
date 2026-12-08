@@ -4,7 +4,7 @@ module Mila
 
     type io = IO | StringIO
 
-    class Sink < Data
+    class Document < Data
       extend Data::_DataClass
 
       attr_reader source: ::Enumerable[untyped]
@@ -19,7 +19,7 @@ module Mila
 
       def header_values: () -> Array[Symbol]
 
-      def with_delim: (String char) -> instance
+      def with_col_sep: (String char) -> instance
 
       def write: (io io) -> ::CSV
 

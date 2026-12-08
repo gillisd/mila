@@ -1,12 +1,4 @@
 module Mila
-  # CSV writes collections of hashes, arrays, structs, data objects or CSV rows as CSV.
-  #
-  # ```
-  # using Mila::CSV::Refinements::Enumerable
-  #
-  # [{ id: 1, total: 20 }].to_csv # => "id,total\n1,20\n"
-  # ```
-  #
   module CSV
     # EnumerableMethods are the methods that `using Mila::CSV::Refinements::Enumerable` adds to collections.
     #
@@ -29,7 +21,7 @@ module Mila
       # File.open("orders.csv", "w") { orders.write_csv(it, headers: [:order, :amount]) }
       # ```
       def write_csv(io, headers: true, col_sep: ",")
-        to_csv_stream(headers:, col_sep:)
+        to_csv_document(headers:, col_sep:)
           .write(io)
       end
 
@@ -53,7 +45,7 @@ module Mila
       # [Point.new(1, 2)].to_csv # => "x,y\n1,2\n"
       # ```
       def to_csv(headers: true, col_sep: ",")
-        to_csv_stream(headers:, col_sep:)
+        to_csv_document(headers:, col_sep:)
           .to_s
       end
 
@@ -66,8 +58,8 @@ module Mila
       # orders.to_tsv(headers: false) # => "1\t20\n2\t35\n"
       # ```
       def to_tsv(headers: true)
-        to_csv_stream(headers:)
-          .with_delim("\t")
+        to_csv_document(headers:)
+          .with_col_sep("\t")
           .to_s
       end
 
@@ -81,21 +73,20 @@ module Mila
       # table.to_a    # => [[:id, :total], [1, 20], [2, 35]]
       # ```
       def to_csv_table(headers: true)
-        to_csv_stream(headers:)
+        to_csv_document(headers:)
           .to_table
       end
 
-      # Returns the Sink for the collection, which can be written more than one way.
+      # Returns the Document for the collection, which can be written more than one way.
       #
       # ```
-      # stream = [{ id: 1, total: 20 }, { id: 2, total: 35 }].to_csv_stream
+      # document = [{ id: 1, total: 20 }, { id: 2, total: 35 }].to_csv_document
       #
-      # stream.header_values        # => [:id, :total]
-      # stream.to_s                 # => "id,total\n1,20\n2,35\n"
-      # stream.with_delim("|").to_s # => "id|total\n1|20\n2|35\n"
+      # document.to_s                   # => "id,total\n1,20\n2,35\n"
+      # document.with_col_sep("|").to_s # => "id|total\n1|20\n2|35\n"
       # ```
-      def to_csv_stream(headers: true, col_sep: ",")
-        Sink.for(self, headers:, col_sep:)
+      def to_csv_document(headers: true, col_sep: ",")
+        Document.for(self, headers:, col_sep:)
       end
     end
   end

@@ -4,7 +4,7 @@ module Mila
     #
     # ```
     # begin
-    #   Mila::CSV::Sink.for([{}]).to_s
+    #   Mila::CSV::Document.for([{}]).to_s
     # rescue Mila::CSV::Error => e
     #   e.message # => "first item {} has no fields to use as headers"
     # end

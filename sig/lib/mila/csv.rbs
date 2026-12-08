@@ -1,0 +1,5 @@
+module Mila
+  module CSV
+    def self.extend_core!: () -> void
+  end
+end
