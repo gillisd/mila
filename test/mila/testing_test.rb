@@ -28,10 +28,6 @@ module Mila
       assert_same(configuration, configure { it.root_dir = "/project/test" })
     end
 
-    def test_self_configure_includes_the_helpers_in_every_test
-      assert_includes ::Minitest::Test.ancestors, Testing::Fixtures
-    end
-
     def test_self_configure_gives_every_test_the_fixtures
       assert_equal "plain text\n", load_fixture("note.txt")
     end

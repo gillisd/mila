@@ -90,8 +90,43 @@ module Mila
         assert_equal Pathname("/project/data"), tests.new.fixtures_dir
       end
 
-      def test_apply_without_helpers
-        assert_empty subject.apply
+      def test_apply_without_helpers_includes_nothing
+        tests = Class.new
+        subject.stub(:tests, tests) { subject.apply }
+
+        assert_equal Class.new.included_modules, tests.included_modules
+      end
+
+      def test_apply_includes_a_helper_once
+        assert_equal(1, configured_tests.ancestors.count { it.instance_methods(false) == [:fixtures_dir] })
+      end
+
+      def test_apply_keeps_the_fixture_directory_of_an_earlier_include
+        assert_equal Pathname("/a/support/fixtures"), configured_tests.new.fixtures_dir
+      end
+
+      private
+
+      def configured_tests
+        tests = Class.new
+        Mila::Testing.stub(:configuration, twice_configured) do
+          twice_configured.stub(:tests, tests) { apply_around_a_change }
+        end
+        tests
+      end
+
+      def twice_configured
+        @twice_configured ||= Configuration.new.tap do
+          it.root_dir = "/a"
+          it.include_helper :fixtures
+          it.include_helper :fixtures
+        end
+      end
+
+      def apply_around_a_change
+        twice_configured.apply
+        twice_configured.fixtures_dir = "/elsewhere"
+        twice_configured.apply
       end
     end
   end

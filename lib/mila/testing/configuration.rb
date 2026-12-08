@@ -53,6 +53,7 @@ module Mila
       def initialize
         @framework = :minitest
         @helpers = []
+        @applied = []
       end
 
       # Returns the directory that holds the tests.
@@ -148,22 +149,28 @@ module Mila
       #
       # ```
       # configuration.include_helper :fixtures
+      # configuration.include_helper :fixtures # => ignored, already given
       # configuration.include_helper :factories # => raises ArgumentError: Unknown helper: :factories
       # ```
       def include_helper(name)
-        @helpers << HELPERS.fetch(name) { raise ArgumentError, "Unknown helper: #{name.inspect}" }
+        helper = HELPERS.fetch(name) { raise ArgumentError, "Unknown helper: #{name.inspect}" }
+        @helpers |= [helper]
       end
 
-      # Includes the named helpers in every test of the framework.
+      # Includes the named helpers in every test of the framework, each helper once however often it is applied.
       #
       # ```
       # configuration.include_helper :fixtures
       # configuration.apply
       #
+      # configuration.apply # => includes nothing again
+      #
       # Minitest::Test.include?(Mila::Testing::Fixtures) # => true
       # ```
       def apply
-        @helpers.each { tests.include it }
+        pending = @helpers - @applied
+        pending.each { tests.include it }
+        @applied += pending
       end
 
       private
