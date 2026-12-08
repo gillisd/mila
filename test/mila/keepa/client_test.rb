@@ -35,6 +35,14 @@ module Mila
           assert_kind_of(Mila::Keepa::Error, error_from { subject.fetch_product_response("B0") })
         end
       end
+
+      def test_fetch_product_response_keeps_the_command_error_as_cause
+        failure = Mila::Shell::CommandError.new("keepaclient exited with status 1")
+
+        subject.stub(:capture, ->(*) { raise failure }) do
+          assert_same failure, error_from { subject.fetch_product_response("B0") }.cause
+        end
+      end
     end
   end
 end
