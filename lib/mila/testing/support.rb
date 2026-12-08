@@ -56,7 +56,11 @@ module Mila
         # class OrderTest < Minitest::Test
         #   include Mila::Testing::Support
         #
-        #   subject { Order.new(total: 20) }
+        #   subject { Order.new(total:) }
+        #
+        #   def total
+        #     20
+        #   end
         #
         #   def test_total
         #     assert_equal 20, subject.total
@@ -67,9 +71,13 @@ module Mila
         #   end
         # end
         # ```
-        def subject(&block)
+        def subject(&block) # rubocop:disable Naming/BlockForwarding
           reader = Module.new do
-            define_method(:subject) { @subject ||= block.call } # rubocop:disable Performance/RedundantBlockCall
+            define_method(:subject) do
+              return @subject if defined?(@subject)
+
+              @subject = instance_exec(&block) # rubocop:disable Naming/BlockForwarding
+            end
           end
           include reader
         end

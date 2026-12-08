@@ -4,7 +4,7 @@ module Mila
   module Keepa
     class CSVTest < ::Minitest::Test
       include ::Mila::Testing::Support
-      extend ::Mila::Testing::Support::Fixtures
+      include ::Mila::Testing::Support::Fixtures
 
       subject do
         fixture = load_fixture "keepacache.json", format: :string
