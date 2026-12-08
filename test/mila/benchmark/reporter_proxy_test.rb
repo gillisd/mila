@@ -50,6 +50,21 @@ module Mila
         assert_equal [1, 2], results
       end
 
+      def test_report_returns_what_the_reporter_returns
+        assert_equal(1, subject.report { 1 })
+      end
+
+      def test_report_without_results
+        assert_equal(1, ReporterProxy.new(reporter).report { 1 })
+      end
+
+      def test_report_keeps_the_frames_of_other_libraries
+        error = RuntimeError.new("boom").tap { it.set_backtrace(["/app/lib/milady/song.rb"]) }
+        error_from { subject.report { raise error } }
+
+        assert_equal ["/app/lib/milady/song.rb"], error.backtrace
+      end
+
       def test_r_is_report
         assert_equal subject.method(:report), subject.method(:r)
       end

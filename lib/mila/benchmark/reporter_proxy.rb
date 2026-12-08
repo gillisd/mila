@@ -21,7 +21,7 @@ module Mila
       #
       # results # => [500500]
       # ```
-      def initialize(obj, results: [])
+      def initialize(obj, results: nil)
         super(obj)
         @count = 1
         @results = results
@@ -41,8 +41,7 @@ module Mila
       # # one      0.000003   0.000000   0.000003 (  0.000002)
       # ```
       def report(name = "trial #{@count}", &)
-        __getobj__.report(name) { record(&) }
-        @count += 1
+        __getobj__.report(name) { record(&) }.tap { @count += 1 }
       end
 
       alias r report
@@ -50,9 +49,9 @@ module Mila
       private
 
       def record
-        yield.tap { @results << it }
+        yield.tap { @results&.push(it) }
       rescue StandardError => e
-        e.set_backtrace(e.backtrace.grep_v(%r{lib/mila}))
+        e.set_backtrace(e.backtrace.reject { it.start_with?(Mila.root.join("lib/mila/").to_s) })
         raise
       end
     end

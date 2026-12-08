@@ -7,11 +7,11 @@ module Mila
 
       @count: Integer
 
-      @results: Array[untyped]
+      @results: Array[untyped]?
 
-      def initialize: (_Reporter obj, ?results: Array[untyped]) -> void
+      def initialize: (_Reporter obj, ?results: Array[untyped]?) -> void
 
-      def report: (?String name) { () -> untyped } -> Integer
+      def report: (?String name) { () -> untyped } -> untyped
 
       alias r report
 
