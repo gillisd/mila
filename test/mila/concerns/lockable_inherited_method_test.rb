@@ -180,7 +180,8 @@ module Mila
         end
       RUBY
 
-      _, warnings, = Open3.capture3(RbConfig.ruby, "-w", "-I", Testing.configuration.lib_dir.to_s, "-r", "mila", "-e", script)
+      lib_dir = Testing.configuration.lib_dir.to_s
+      _, warnings, = Open3.capture3(RbConfig.ruby, "-w", "-I", lib_dir, "-r", "mila", "-e", script)
 
       assert_empty warnings
     end
