@@ -77,7 +77,8 @@ module Mila
           .to_table
       end
 
-      # Returns the Document for the collection, which can be written more than one way.
+      # Returns the Document for the collection, which can be written more than one way. Each write reads the
+      # collection again, so a collection that can only be read once is written once.
       #
       # ```
       # document = [{ id: 1, total: 20 }, { id: 2, total: 35 }].to_csv_document

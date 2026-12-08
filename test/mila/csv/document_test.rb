@@ -63,7 +63,17 @@ module Mila
       end
 
       def test_to_s_names_a_first_item_without_fields
-        assert_equal "first item {} has no fields to use as headers", error_from { Document.for([{}]).to_s }.message
+        assert_equal "first item {} has no fields to use as columns", error_from { Document.for([{}]).to_s }.message
+      end
+
+      def test_to_s_names_an_empty_first_row
+        assert_equal "first item [] has no fields to use as columns",
+                     error_from { Document.for([[], { a: 1 }]).to_s }.message
+      end
+
+      def test_header_values_names_a_first_row_that_cannot_be_headers
+        assert_equal "first row [1, 2] was taken as headers; pass headers: false to write it as data",
+                     error_from { Document.for([[1, 2]], headers: false).header_values }.message
       end
 
       def test_to_s_rejects_unsupported_items

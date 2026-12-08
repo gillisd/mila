@@ -45,15 +45,21 @@ module Mila
         with(headers: true)
       end
 
-      # Returns the field names of the first item.
+      # Returns the field names of the first item. It reads that item from the source, so a source that
+      # can only be read once no longer holds it for the next write.
       #
       # ```
       # Mila::CSV::Document.for([{ id: 1, total: 20 }]).header_values   # => [:id, :total]
       # Mila::CSV::Document.for([[:id, :total], [1, 20]]).header_values # => [:id, :total]
       # Mila::CSV::Document.for([]).header_values                       # => []
+      #
+      # lines = StringIO.new("x\ny\n").each_line.lazy.map { { v: it.chomp } }
+      # document = Mila::CSV::Document.for(lines)
+      # document.header_values # => [:v]
+      # document.to_s          # => "v\ny\n"
       # ```
       def header_values
-        source.first(1).flat_map { Record.new(it).header_values }
+        source.first(1).flat_map { names_of(Record.new(it)) }
       end
 
       # Returns a document that separates columns with `char`.
@@ -116,24 +122,30 @@ module Mila
         columns = nil
         source.each do
           record = Record.new(it)
-          next yield record.values_at(*columns) if columns
-
-          columns = columns_of(record)
-          yield header_row_for(columns) if headers
-          yield record.values_at(*columns) unless taken_as_headers?(record)
+          if columns
+            yield record.values_at(*columns)
+          else
+            columns = begin_with(record) { yield it }
+          end
         end
+      end
+
+      def begin_with(record)
+        columns = columns_of(record)
+        yield header_row_for(columns) if headers
+        yield record.values_at(*columns) unless taken_as_headers?(record)
+        columns
       end
 
       def columns_of(record)
-        return names_in_header_row(record) if taken_as_headers?(record)
-        return [] if record.positional?
+        raise Error, "first item #{record.item.inspect} has no fields to use as columns" if record.values.empty?
+        return [] if record.positional? && !taken_as_headers?(record)
 
-        record.header_values.tap do
-          raise Error, "first item #{record.item.inspect} has no fields to use as headers" if it.empty?
-        end
+        names_of(record)
       end
 
-      def names_in_header_row(record)
+      def names_of(record)
+        return record.header_values unless record.positional?
         return record.header_values if record.item.all? { it in String | Symbol }
 
         raise Error, "first row #{record.item.inspect} was taken as headers; pass headers: false to write it as data"

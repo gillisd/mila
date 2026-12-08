@@ -6,7 +6,7 @@ module Mila
     # begin
     #   Mila::CSV::Document.for([{}]).to_s
     # rescue Mila::CSV::Error => e
-    #   e.message # => "first item {} has no fields to use as headers"
+    #   e.message # => "first item {} has no fields to use as columns"
     # end
     #
     # Mila::CSV::Error.superclass # => Mila::Error
