@@ -11,4 +11,4 @@ Gemfile.lock
 *.gem
 .rspec_status
 vendor/ruby
-/references/
+references/
