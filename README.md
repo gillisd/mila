@@ -142,7 +142,7 @@ module Support
 end
 
 class ImportTest < Minitest::Test
-  include Mila::Testing::Support::Fixtures
+  include Support::Fixtures
 
   def test_import
     payload = load_fixture("orders.json")
@@ -151,7 +151,8 @@ class ImportTest < Minitest::Test
 end
 ```
 
-Fixtures are read from `test/support/fixtures`. JSON and JSON lines are parsed and gzip is inflated, based on the
+Fixtures are read from `test/support/fixtures`. Without a `Support` module, include
+`Mila::Testing::Support::Fixtures`, or `Mila::Testing::Support::Fixtures.at("spec/data")` for another directory. JSON and JSON lines are parsed and gzip is inflated, based on the
 file extension.
 
 ### Refinements

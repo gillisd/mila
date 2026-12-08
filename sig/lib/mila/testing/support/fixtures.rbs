@@ -6,6 +6,10 @@ module Mila
 
         type format = :auto | :string | :hash
 
+        def self.at: (path dir) -> Module
+
+        def fixture_dir: () -> Pathname
+
         def load_fixture: (path name, ?format: format) -> untyped
 
         def with_fixture: [T] (path name, ?workdir: Pathname) { (FileProxy fixture) -> T } -> T

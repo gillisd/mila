@@ -71,6 +71,12 @@ module Mila
         assert_equal Pathname("/project/test/support"), Project.support_dir
       end
 
+      def test_self_test_root_dir_binds_fixtures_to_the_project
+        reader = Object.new.extend(Project::Fixtures)
+
+        assert_equal Pathname("/project/test/support/fixtures"), reader.fixture_dir
+      end
+
       def test_self_fixture_dir
         assert_equal Pathname("/project/test/support/fixtures"), Project.fixture_dir
       end

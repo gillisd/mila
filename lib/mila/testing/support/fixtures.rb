@@ -1,17 +1,9 @@
 module Mila
   module Testing
     module Support
-      # Fixtures loads the files in the fixture directory of a project. It needs a `Support`
-      # module that declared its `test_root_dir`.
+      # Fixtures loads the files in the fixture directory of a project.
       #
       # ```
-      # # test/test_helper.rb
-      # module Support
-      #   include Mila::Testing::Support
-      #
-      #   test_root_dir __dir__
-      # end
-      #
       # class ImportTest < Minitest::Test
       #   include Mila::Testing::Support::Fixtures
       #
@@ -20,6 +12,25 @@ module Mila
       #
       #     assert_equal 20, order[:total]
       #   end
+      # end
+      #
+      # class ExportTest < Minitest::Test
+      #   include Mila::Testing::Support::Fixtures.at("spec/data")
+      #
+      #   def test_export
+      #     assert_equal "id,total\n", load_fixture("header.csv") # reads spec/data/header.csv
+      #   end
+      # end
+      #
+      # # test/test_helper.rb
+      # module Support
+      #   include Mila::Testing::Support
+      #
+      #   test_root_dir __dir__
+      # end
+      #
+      # class RefundTest < Minitest::Test
+      #   include Support::Fixtures # reads from Support.fixture_dir
       # end
       # ```
       #
@@ -35,6 +46,39 @@ module Mila
           ".jsonl" => :handle_jsonl,
           ".gz" => :handle_gzip,
         }.freeze
+
+        # Returns a Fixtures module that reads from `dir`.
+        #
+        # ```
+        # class ExportTest < Minitest::Test
+        #   include Mila::Testing::Support::Fixtures.at("spec/data")
+        # end
+        #
+        # ExportTest.new("test_export").fixture_dir # => #<Pathname:spec/data>
+        # ```
+        def self.at(dir)
+          fixtures = self
+          Module.new do
+            include fixtures
+
+            define_method(:fixture_dir) { Pathname(dir) }
+          end
+        end
+
+        # Returns the directory fixtures are read from, `test/support/fixtures` unless overridden.
+        #
+        # ```
+        # fixture_dir # => #<Pathname:/project/test/support/fixtures>
+        #
+        # class ImportTest < Minitest::Test
+        #   include Mila::Testing::Support::Fixtures
+        #
+        #   def fixture_dir = Pathname("spec/data")
+        # end
+        # ```
+        def fixture_dir
+          Pathname("test/support/fixtures").expand_path
+        end
 
         # Returns the content of a fixture, read according to its file extension.
         #
@@ -68,7 +112,7 @@ module Mila
         #
         # with_fixture("order.json", workdir: Pathname("test/data")) { it.read }
         # ```
-        def with_fixture(name, workdir: ::Support.fixture_dir)
+        def with_fixture(name, workdir: fixture_dir)
           workdir.join(name).open do
             yield FileProxy.new(it)
           end

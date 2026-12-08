@@ -40,9 +40,26 @@ module Mila
 
         def test_load_fixture_as_hash
           tmpdir.join("data.txt").write('{"id": 1}')
-          fixture = ::Support.stub(:fixture_dir, tmpdir) { load_fixture("data.txt", format: :hash) }
+          fixture = stub(:fixture_dir, tmpdir) { load_fixture("data.txt", format: :hash) }
 
           assert_equal({ id: 1 }, fixture)
+        end
+
+        def test_fixture_dir_follows_the_convention
+          assert_equal Pathname.pwd / "test/support/fixtures", fixture_dir
+        end
+
+        def test_self_at_reads_from_the_directory
+          tmpdir.join("other.txt").write("other")
+          reader = Object.new.extend(Fixtures.at(tmpdir))
+
+          assert_equal "other", reader.load_fixture("other.txt")
+        end
+
+        def test_self_at_takes_a_string
+          reader = Object.new.extend(Fixtures.at("/project/fixtures"))
+
+          assert_equal Pathname("/project/fixtures"), reader.fixture_dir
         end
 
         def test_load_fixture_rejects_unknown_formats
