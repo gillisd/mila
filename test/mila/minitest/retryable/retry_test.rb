@@ -13,14 +13,14 @@ module Mila
             @max_retry_count = max_retry_count
             @runs = 1
             @name = "test_flaky"
-            @failures = ["first failure"]
+            @failures = [::Minitest::Assertion.new("first failure")]
             @assertions = 4
           end
 
           def run
             @runs += 1
             @assertions = 1
-            @failures << "failure #{@runs}" unless @runs >= @passes_on
+            @failures << ::Minitest::Assertion.new("failure #{@runs}") unless @runs >= @passes_on
           end
 
           def passed?
@@ -32,7 +32,7 @@ module Mila
           end
 
           def retry_specification
-            RetrySpecification.new(@max_retry_count.times, method_name: :test_flaky) if @max_retry_count
+            RetrySpecification.new(method_name: :test_flaky, max_retry_count: @max_retry_count) if @max_retry_count
           end
         end
 
@@ -58,7 +58,7 @@ module Mila
         end
 
         def test_run_restores_the_first_failures
-          assert_equal ["first failure"], retry_test(Flaky.new(passes_on: 9)).failures
+          assert_equal ["first failure"], retry_test(Flaky.new(passes_on: 9)).failures.map(&:message)
         end
 
         def test_run_restores_the_first_assertions
@@ -72,7 +72,7 @@ module Mila
         def test_run_announces_every_attempt
           out, = capture_io { Retry.new(Flaky.new(passes_on: 9)).run }
 
-          assert_includes out, "#test_flaky failed. Retrying. Attempt 2 of 2"
+          assert_includes out, "#test_flaky failed: failure 2. Retrying. Attempt 2 of 2"
         end
 
         def test_due

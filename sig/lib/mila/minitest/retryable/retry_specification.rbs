@@ -6,23 +6,13 @@ module Mila
           def name: () -> String
         end
 
-        @enum: Enumerator[untyped, untyped]
+        attr_reader method_name: Symbol
 
-        @method_name: Symbol?
+        attr_reader max_retry_count: Integer
 
-        def initialize: (Enumerator[untyped, untyped] enum, ?method_name: Symbol?) -> void
+        def self.new: (method_name: Symbol, max_retry_count: Integer) -> instance
 
-        def pending?: () -> bool
-
-        def valid_for_test?: (_Named test) -> bool
-
-        def validate!: () -> nil
-
-        def valid?: () -> bool
-
-        def finalize: (Symbol method_name) -> self
-
-        def max_retry_count: () -> Integer
+        def applies_to?: (_Named test) -> bool
       end
     end
   end

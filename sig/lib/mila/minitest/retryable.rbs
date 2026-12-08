@@ -8,11 +8,11 @@ module Mila
       module ClassMethods : Module
         @retry_specifications: Array[RetrySpecification]?
 
-        @pending_retry_specification: RetrySpecification?
+        @pending_retry_count: Integer?
 
         def retry_specifications: () -> Array[RetrySpecification]
 
-        def retries: (Enumerator[untyped, untyped] enum) -> RetrySpecification
+        def retries: (Enumerator[untyped, untyped] enum) -> Integer
 
         def method_added: (Symbol method_name) -> void
 

@@ -48,7 +48,7 @@ module Mila
 
         def restore: () -> void
 
-        def max_attempts: () -> Integer
+        def max_retry_count: () -> Integer
       end
     end
   end

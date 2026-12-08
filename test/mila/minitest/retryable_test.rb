@@ -3,6 +3,10 @@ require_relative "../../test_helper"
 module Mila
   module Minitest
     class RetryableTest < ::Minitest::Test
+      include Support::Rescue
+
+      RETRY_LOG = /Flaky#test_once failed: boom\. Retrying\. Attempt 1 of 2/
+
       class Flaky < ::Minitest::Test
         include Retryable
 
@@ -41,6 +45,11 @@ module Mila
           flunk
         end
 
+        retries 2.times
+        def test_once
+          flunk "boom" if self.class.attempts == 1
+        end
+
         def first_attempt_seen
           @first_attempt_seen ||= self.class.attempts
         end
@@ -59,6 +68,10 @@ module Mila
       end
 
       [Flaky, Inherited].each { ::Minitest::Runnable.runnables.delete(it) }
+
+      def test_class
+        self.class.build_test_class { include Retryable }
+      end
 
       def run_test(name, klass: Flaky)
         klass.attempts = 0
@@ -94,7 +107,7 @@ module Mila
       def test_retry_is_announced
         _, out = run_test("test_passes_on_second_attempt")
 
-        assert_includes out, "test_passes_on_second_attempt failed. Retrying. Attempt 1 of 3"
+        assert_includes out, "test_passes_on_second_attempt failed: Expected: 2\n  Actual: 1. Retrying. Attempt 1 of 3"
       end
 
       def test_failing_retries_fail_the_test
@@ -154,7 +167,7 @@ module Mila
       end
 
       def test_self_retry_specifications
-        assert_equal 6, Flaky.retry_specifications.size
+        assert_equal 7, Flaky.retry_specifications.size
       end
 
       def test_self_retry_specifications_are_per_class
@@ -172,14 +185,11 @@ module Mila
         end
       end
 
-      def test_self_retries_rejects_an_invalid_specification_above_no_method
-        assert_raises(ArgumentError) do
-          self.class.build_test_class do
-            include Retryable
+      def test_self_retries_rejects_a_dangling_specification
+        klass = test_class
+        klass.retries 3.times
 
-            retries 3
-          end
-        end
+        assert_kind_of(ArgumentError, error_from { klass.find_retry_specification(klass.new("test_x")) })
       end
 
       def test_self_retries_rejects_a_method_that_is_not_a_test
@@ -193,14 +203,27 @@ module Mila
         end
       end
 
-      def test_self_retries_rejects_invalid_specifications
-        assert_raises(ArgumentError) do
-          self.class.build_test_class do
-            include Retryable
+      def test_retries_rejects_an_endless_enumerator
+        assert_equal "retries needs an Enumerator of known, finite size, not #{loop.inspect}",
+                     error_from { test_class.retries loop }.message
+      end
 
-            retries 3
-            define_method(:test_nothing) { pass }
-          end
+      def test_retries_rejects_an_enumerator_of_unknown_size
+        assert_kind_of(ArgumentError, error_from { test_class.retries(Enumerator.new { nil }) })
+      end
+
+      def test_a_trailing_retries_fails_the_first_test_that_looks_it_up
+        klass = test_class
+        klass.retries 2.times
+
+        assert_equal "retries must precede a test, but #{klass} ends with one that precedes nothing",
+                     error_from { klass.new("test_x").retry_specification }.message
+      end
+
+      def test_retry_log_names_the_failure
+        assert_output(RETRY_LOG) do
+          Flaky.attempts = 0
+          Flaky.new("test_once").run
         end
       end
     end

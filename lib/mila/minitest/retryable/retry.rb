@@ -14,7 +14,7 @@ module Mila
       # end
       #
       # result = CheckoutTest.new("test_payment_gateway").run
-      # # CheckoutTest#test_payment_gateway failed. Retrying. Attempt 1 of 3
+      # # CheckoutTest#test_payment_gateway failed: Expected #<Charge> to be success?. Retrying. Attempt 1 of 3
       # result.passed? # => true
       # ```
       #
@@ -30,7 +30,8 @@ module Mila
           @checkpoint = nil
         end
 
-        # Remembers the state of the test before it first runs, so that every retry starts from it.
+        # Remembers which instance variables the test has before it first runs. Every retry removes the
+        # instance variables set since.
         #
         # ```
         # test = CheckoutTest.new("test_payment_gateway")
@@ -60,13 +61,13 @@ module Mila
         # end
         #
         # result = CheckoutTest.new("test_payment_gateway").run
-        # # CheckoutTest#test_payment_gateway failed. Retrying. Attempt 1 of 3
-        # # CheckoutTest#test_payment_gateway failed. Retrying. Attempt 2 of 3
+        # # CheckoutTest#test_payment_gateway failed: Expected #<Charge> to be success?. Retrying. Attempt 1 of 3
+        # # CheckoutTest#test_payment_gateway failed: Expected #<Charge> to be success?. Retrying. Attempt 2 of 3
         # result.passed? # => true
         #
         # result = CheckoutTest.new("test_refund").run
-        # # CheckoutTest#test_refund failed. Retrying. Attempt 1 of 2
-        # # CheckoutTest#test_refund failed. Retrying. Attempt 2 of 2
+        # # CheckoutTest#test_refund failed: run 1. Retrying. Attempt 1 of 2
+        # # CheckoutTest#test_refund failed: run 1. Retrying. Attempt 2 of 2
         # result.failures.map(&:message) # => ["run 1"]
         # ```
         def run
@@ -93,7 +94,7 @@ module Mila
 
         def rerun
           @running = true
-          1.upto(max_attempts) do
+          1.upto(max_retry_count) do
             attempt(it)
             break if @test.passed?
           end
@@ -102,7 +103,8 @@ module Mila
         end
 
         def attempt(number)
-          puts "#{@test.class}##{@test.name} failed. Retrying. Attempt #{number} of #{max_attempts}"
+          puts "#{@test.class}##{@test.name} failed: #{@test.failures.first.message}. " \
+               "Retrying. Attempt #{number} of #{max_retry_count}"
           @test.failures.clear
           @test.assertions = 0
           restore
@@ -115,7 +117,7 @@ module Mila
           (@test.instance_variables - @checkpoint).each { @test.remove_instance_variable(it) }
         end
 
-        def max_attempts
+        def max_retry_count
           @test.retry_specification.max_retry_count
         end
       end

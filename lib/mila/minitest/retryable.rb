@@ -24,7 +24,7 @@ module Mila
     #     assert_predicate Gateway.charge(20), :success?
     #   end
     # end
-    # # CheckoutTest#test_payment_gateway failed. Retrying. Attempt 1 of 3
+    # # CheckoutTest#test_payment_gateway failed: Expected #<Charge> to be success?. Retrying. Attempt 1 of 3
     # ```
     #
     module Retryable
@@ -80,7 +80,8 @@ module Mila
         # class CheckoutTest < Minitest::Test
         #   include Mila::Minitest::Retryable
         #
-        #   retries 3       # => raises ArgumentError: Invalid retry specification: 3
+        #   retries 3       # => raises ArgumentError: retries needs an Enumerator of known, finite size, not 3
+        #   retries loop    # => raises ArgumentError: retries needs an Enumerator of known, finite size
         #
         #   retries 3.times
         #   retries 2.times # => raises ArgumentError
@@ -92,24 +93,27 @@ module Mila
         # end
         # ```
         def retries(enum)
-          if @pending_retry_specification
+          if @pending_retry_count
             raise ArgumentError, "Cannot define more than one retry specification above a given method"
           end
 
-          raise ArgumentError, "Invalid retry specification: #{enum.inspect}" unless enum.is_a?(Enumerator)
+          size = enum.size if enum.is_a?(Enumerator)
+          unless size.is_a?(Integer)
+            raise ArgumentError, "retries needs an Enumerator of known, finite size, not #{enum.inspect}"
+          end
 
-          @pending_retry_specification = RetrySpecification.new(enum)
+          @pending_retry_count = size
         end
 
         def method_added(method_name) # :nodoc:
           super
-          specification = @pending_retry_specification
-          return unless specification
+          max_retry_count = @pending_retry_count
+          return unless max_retry_count
 
-          @pending_retry_specification = nil
+          @pending_retry_count = nil
           raise ArgumentError, "retries must precede a test, not #{method_name}" unless method_name.start_with?("test_")
 
-          retry_specifications << specification.finalize(method_name)
+          retry_specifications << RetrySpecification.new(method_name:, max_retry_count:)
         end
 
         # Returns the retry specification of a test, or `nil` when the test is not retried.
@@ -125,10 +129,14 @@ module Mila
         # ExpressCheckoutTest.find_retry_specification(test).max_retry_count # => 3
         # ```
         def find_retry_specification(test)
+          if @pending_retry_count
+            raise ArgumentError, "retries must precede a test, but #{self} ends with one that precedes nothing"
+          end
+
           ancestors
             .grep(ClassMethods)
             .flat_map(&:retry_specifications)
-            .find { it.valid_for_test?(test) }
+            .find { it.applies_to?(test) }
         end
       end
 
