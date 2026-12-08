@@ -129,8 +129,7 @@ class CheckoutTest < Minitest::Test
 end
 ```
 
-`refute_mock` is the counterpart of `assert_mock`: it fails when every expectation of the mock was met. With
-`minitest/spec` loaded it is also available as `_(mock).wont_verify`.
+`refute_mock` is the counterpart of `assert_mock`: it fails when every expectation of the mock was met. In `Minitest::Spec` tests, with `minitest/spec` loaded before the include, it is also `_(mock).wont_verify`.
 
 ### Test support
 

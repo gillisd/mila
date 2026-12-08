@@ -23,6 +23,7 @@ module Mila
     module MockRefutation
       def self.included(base) # :nodoc:
         super
+        return unless defined?(::Minitest::Expectations)
         return unless ::Minitest::Expectations.respond_to?(:infect_an_assertion)
         return if ::Minitest::Expectations.method_defined?(:wont_verify)
 
@@ -37,11 +38,11 @@ module Mila
       #
       # refute_mock mock # => true
       #
+      # _(mock).wont_verify                  # => passes, with minitest/spec loaded before the include
+      #
       # mock.call
       # refute_mock mock                     # => raises Minitest::Assertion
       # refute_mock mock, "should skip call" # => raises Minitest::Assertion: should skip call. ...
-      #
-      # _(mock).wont_verify
       # ```
       def refute_mock(mock, msg = nil)
         verified = begin

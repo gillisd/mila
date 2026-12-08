@@ -21,10 +21,9 @@ module Mila
 
       alias tally assertions
 
-      def test_includes_without_minitest_spec
+      def test_includes_without_minitest_mock
         script = <<~RUBY
           require "minitest"
-          require "minitest/mock"
           Class.new(Minitest::Test) { include Mila::Minitest::MockRefutation }
           print "included"
         RUBY
