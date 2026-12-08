@@ -4,12 +4,18 @@ module Mila
       # Retry runs a failed test again until it passes or its retries are used up.
       #
       # ```
-      # retry_of_test = Mila::Minitest::Retryable::Retry.new(failed_test)
+      # class CheckoutTest < Minitest::Test
+      #   include Mila::Minitest::Retryable
       #
-      # retry_of_test.due? # => true
-      # retry_of_test.run
+      #   retries 3.times
+      #   def test_payment_gateway
+      #     assert_predicate Gateway.charge(20), :success?
+      #   end
+      # end
+      #
+      # result = CheckoutTest.new("test_payment_gateway").run
       # # CheckoutTest#test_payment_gateway failed. Retrying. Attempt 1 of 3
-      # failed_test.passed? # => true
+      # result.passed? # => true
       # ```
       #
       class Retry
@@ -30,13 +36,7 @@ module Mila
         # test = CheckoutTest.new("test_payment_gateway")
         # retry_of_test = Mila::Minitest::Retryable::Retry.new(test)
         #
-        # retry_of_test.checkpoint
-        # test.instance_variable_set(:@gateway, Gateway.new)
-        # test.failures << failure
-        #
-        # retry_of_test.run
-        # # CheckoutTest#test_payment_gateway failed. Retrying. Attempt 1 of 3
-        # test.instance_variable_defined?(:@gateway) # => false
+        # retry_of_test.checkpoint # => [:@NAME, :@failures, :@assertions]
         # ```
         def checkpoint
           @checkpoint ||= @test.instance_variables
@@ -45,16 +45,29 @@ module Mila
         # Runs the test again when it is due.
         #
         # ```
-        # retry_of_test = Mila::Minitest::Retryable::Retry.new(failed_test)
+        # class CheckoutTest < Minitest::Test
+        #   include Mila::Minitest::Retryable
         #
-        # retry_of_test.run
+        #   retries 3.times
+        #   def test_payment_gateway
+        #     assert_predicate Gateway.charge(20), :success?
+        #   end
+        #
+        #   retries 2.times
+        #   def test_refund
+        #     flunk "run #{self.class.runs += 1}"
+        #   end
+        # end
+        #
+        # result = CheckoutTest.new("test_payment_gateway").run
         # # CheckoutTest#test_payment_gateway failed. Retrying. Attempt 1 of 3
         # # CheckoutTest#test_payment_gateway failed. Retrying. Attempt 2 of 3
-        # failed_test.passed? # => true
+        # result.passed? # => true
         #
-        # Mila::Minitest::Retryable::Retry.new(never_passing_test).run
-        # never_passing_test.failures.count         # => 1
-        # never_passing_test.failures.first.message # => "first run 1"
+        # result = CheckoutTest.new("test_refund").run
+        # # CheckoutTest#test_refund failed. Retrying. Attempt 1 of 2
+        # # CheckoutTest#test_refund failed. Retrying. Attempt 2 of 2
+        # result.failures.map(&:message) # => ["run 1"]
         # ```
         def run
           return unless due?
