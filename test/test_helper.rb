@@ -25,6 +25,11 @@ module Support
   test_root_dir __dir__
 end
 
+Mila::Testing.configure do
+  it.root_dir = __dir__
+  it.include_helper :fixtures
+end
+
 Zeitwerk::Loader.new.tap do
   it.push_dir Support.support_dir, namespace: Support
   it.ignore("**/*_test.rb")

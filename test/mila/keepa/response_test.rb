@@ -3,7 +3,6 @@ require_relative "../../test_helper"
 module Mila
   module Keepa
     class ResponseTest < ::Minitest::Test
-      include Support::Fixtures
       include Support::Rescue
 
       def subject

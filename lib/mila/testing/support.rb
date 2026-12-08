@@ -1,14 +1,4 @@
 module Mila
-  # Testing holds what helps a project test itself.
-  #
-  # ```
-  # class OrderTest < Minitest::Test
-  #   include Mila::Testing::Support
-  #
-  #   subject { Order.new(total: 20) }
-  # end
-  # ```
-  #
   module Testing
     # Support gives tests a memoized `subject` and gives a project the paths of its directories.
     #
@@ -82,8 +72,8 @@ module Mila
           include reader
         end
 
-        # Declares the directory that holds the tests of a project, adds the methods of DirMethods
-        # and gives the project a Fixtures module that reads from its fixture directory.
+        # Declares the directory that holds the tests of a project and adds the methods of
+        # DirMethods.
         #
         # ```
         # module Support
@@ -95,12 +85,6 @@ module Mila
         # Support.test_root_dir # => #<Pathname:/project/test>
         # Support.fixture_dir   # => #<Pathname:/project/test/support/fixtures>
         # Support.root_dir      # => #<Pathname:/project>
-        #
-        # class OrderTest < Minitest::Test
-        #   include Support::Fixtures
-        # end
-        #
-        # OrderTest.new("test_total").fixture_dir # => #<Pathname:/project/test/support/fixtures>
         # ```
         def test_root_dir(dir)
           root = Pathname(dir).expand_path
@@ -109,8 +93,6 @@ module Mila
           end
           extend reader
           extend DirMethods
-
-          const_set :Fixtures, Fixtures.at(fixture_dir)
         end
       end
 

@@ -1,0 +1,11 @@
+module Mila
+  module Testing
+    module Fixtures
+      class FileProxy < SimpleDelegator
+        def initialize: (File file) -> void
+
+        def pathname: () -> Pathname
+      end
+    end
+  end
+end

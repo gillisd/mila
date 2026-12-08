@@ -3,8 +3,6 @@ require_relative "../../test_helper"
 module Mila
   module Keepa
     class ClientTest < ::Minitest::Test
-      include Support::Fixtures
-
       def subject
         @subject ||= Client.new
       end

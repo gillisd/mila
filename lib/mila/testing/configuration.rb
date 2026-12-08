@@ -1,0 +1,142 @@
+module Mila
+  module Testing
+    # Configuration is what a project tells mila about its tests.
+    #
+    # ```
+    # Mila::Testing.configure do |c|
+    #   c.root_dir = "/project/test"
+    #   c.framework = :rspec
+    #   c.include_helper :fixtures
+    # end
+    #
+    # Mila::Testing.configuration.root_dir     # => #<Pathname:/project/test>
+    # Mila::Testing.configuration.fixtures_dir # => #<Pathname:/project/test/support/fixtures>
+    # Mila::Testing.configuration.framework    # => :rspec
+    # ```
+    #
+    class Configuration
+      # What `include` is sent to, for each test framework.
+      #
+      # ```
+      # Mila::Testing::Configuration::FRAMEWORKS[:minitest].call # => Minitest::Test
+      # Mila::Testing::Configuration::FRAMEWORKS[:rspec].call    # => RSpec.configuration
+      # ```
+      FRAMEWORKS = {
+        minitest: -> { ::Minitest::Test },
+        rspec: -> { ::RSpec.configuration },
+      }.freeze
+
+      # The modules that `include_helper` knows by name.
+      #
+      # ```
+      # Mila::Testing::Configuration::HELPERS # => {fixtures: Mila::Testing::Fixtures}
+      # ```
+      HELPERS = { fixtures: Fixtures }.freeze
+
+      # Returns the test framework of the project.
+      #
+      # ```
+      # Mila::Testing::Configuration.new.framework # => :minitest
+      # ```
+      attr_reader :framework
+
+      # Returns a configuration for Minitest with no directories and no helpers.
+      #
+      # ```
+      # configuration = Mila::Testing::Configuration.new
+      # configuration.framework # => :minitest
+      # configuration.root_dir  # => raises Mila::Error
+      # ```
+      def initialize
+        @framework = :minitest
+        @helpers = []
+      end
+
+      # Returns the directory that holds the tests.
+      #
+      # ```
+      # configuration.root_dir = "test"
+      # configuration.root_dir          # => #<Pathname:/project/test>
+      # configuration.root_dir / "data" # => #<Pathname:/project/test/data>
+      #
+      # Mila::Testing::Configuration.new.root_dir # => raises Mila::Error: root_dir is not configured
+      # ```
+      def root_dir
+        @root_dir || raise(Error, "root_dir is not configured")
+      end
+
+      # Sets the directory that holds the tests.
+      #
+      # ```
+      # configuration.root_dir = __dir__
+      # configuration.root_dir # => #<Pathname:/project/test>
+      # ```
+      def root_dir=(dir)
+        @root_dir = Pathname(dir).expand_path
+      end
+
+      # Returns the directory that holds the fixtures.
+      #
+      # ```
+      # configuration.root_dir = "/project/test"
+      # configuration.fixtures_dir # => #<Pathname:/project/test/support/fixtures>
+      #
+      # configuration.fixtures_dir = configuration.root_dir / "data"
+      # configuration.fixtures_dir # => #<Pathname:/project/test/data>
+      # ```
+      def fixtures_dir
+        @fixtures_dir || (root_dir / "support/fixtures")
+      end
+
+      # Sets the directory that holds the fixtures.
+      #
+      # ```
+      # configuration.fixtures_dir = "spec/data"
+      # configuration.fixtures_dir # => #<Pathname:/project/spec/data>
+      # ```
+      def fixtures_dir=(dir)
+        @fixtures_dir = Pathname(dir).expand_path
+      end
+
+      # Sets the test framework of the project.
+      #
+      # ```
+      # configuration.framework = :rspec
+      # configuration.framework = :cucumber # => raises ArgumentError: Unknown framework: :cucumber
+      # ```
+      def framework=(name)
+        raise ArgumentError, "Unknown framework: #{name.inspect}" unless FRAMEWORKS.key?(name)
+
+        @framework = name
+      end
+
+      # Names a helper to include in every test.
+      #
+      # ```
+      # configuration.include_helper :fixtures
+      # configuration.include_helper :factories # => raises ArgumentError: Unknown helper: :factories
+      # ```
+      def include_helper(name)
+        @helpers << HELPERS.fetch(name) { raise ArgumentError, "Unknown helper: #{name.inspect}" }
+      end
+
+      # Includes the named helpers in every test of the framework.
+      #
+      # ```
+      # configuration.include_helper :fixtures
+      # configuration.apply
+      #
+      # Minitest::Test.include?(Mila::Testing::Fixtures) # => true
+      # ```
+      def apply
+        @helpers.each { tests.include it }
+      end
+
+      private
+
+      def tests
+        FRAMEWORKS.fetch(framework).call
+      end
+    end
+  end
+end

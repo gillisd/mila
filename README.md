@@ -135,15 +135,15 @@ end
 ### Test support
 
 ```ruby
-module Support
-  include Mila::Testing::Support
-
-  test_root_dir __dir__
+# test/test_helper.rb or spec/spec_helper.rb
+Mila::Testing.configure do |c|
+  c.root_dir = __dir__
+  c.fixtures_dir = c.root_dir / "data" # defaults to support/fixtures under root_dir
+  c.framework = :minitest              # or :rspec
+  c.include_helper :fixtures
 end
 
 class ImportTest < Minitest::Test
-  include Support::Fixtures
-
   def test_import
     payload = load_fixture("orders.json")
     # ...
@@ -151,9 +151,9 @@ class ImportTest < Minitest::Test
 end
 ```
 
-Fixtures are read from `test/support/fixtures`. Without a `Support` module, include
-`Mila::Testing::Support::Fixtures`, or `Mila::Testing::Support::Fixtures.at("spec/data")` for another directory. JSON and JSON lines are parsed and gzip is inflated, based on the
-file extension.
+Without `include_helper :fixtures`, include `Mila::Testing::Fixtures` in the tests that need it. A class that
+includes it keeps its own copy of the configured directory. JSON and JSON lines are parsed and gzip is inflated,
+based on the file extension.
 
 ### Refinements
 
