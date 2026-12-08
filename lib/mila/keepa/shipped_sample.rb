@@ -7,7 +7,7 @@ module Mila
     # price = Mila::Keepa::ShippedSample.new(8_373_840, 1999, 499)
     #
     # price.value         # => 1999
-    # price.shipping     # => 499
+    # price.shipping    # => 499
     # price.timestamp.utc # => 2026-12-03 04:00:00 UTC
     # ```
     #

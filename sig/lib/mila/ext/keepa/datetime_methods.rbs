@@ -7,7 +7,7 @@ module Mila
         end
 
         module ClassMethods
-          def at_kts: (_ToI int) -> DateTime
+          def at_kts: (Integer | String kts) -> DateTime
         end
       end
     end

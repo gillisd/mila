@@ -7,9 +7,9 @@ module Mila
     #   [[8_373_840, 1999, 8_373_900, 1899], [8_373_840, 1899], nil, [8_373_840, 1200]]
     # )
     #
-    # history.amazon.map(&:value)  # => [1999, 1899]
-    # history.new_offer.first      # => #<data Mila::Keepa::Sample kts=8373840, value=1899>
-    # history.used_offer.to_a      # => []
+    # history.amazon.map(&:value)    # => [1999, 1899]
+    # history.new_offer.first        # => #<data Mila::Keepa::Sample kts=8373840, value=1899>
+    # history.used_offer.to_a        # => []
     # history.sales_rank.first.value # => 1200
     #
     # Mila::Keepa::ProductHistory.from_keepa(nil).amazon.to_a # => []
@@ -29,8 +29,8 @@ module Mila
       # ```
       # history = Mila::Keepa::ProductHistory.from_keepa([[8_373_840, 1999], [8_373_840, 1899], nil, [8_373_840, 1200]])
       #
-      # history.amazon.first.value         # => 1999
-      # history.used_offer.to_a            # => []
+      # history.amazon.first.value             # => 1999
+      # history.used_offer.to_a                # => []
       # history.sales_rank.first.timestamp.utc # => 2026-12-03 04:00:00 UTC
       # ```
       def self.from_keepa(arr)
