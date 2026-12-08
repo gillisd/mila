@@ -38,8 +38,8 @@ module Mila
       # Mila::Keepa::Response.parse('{"products":[],"newKey":1}').to_h # => {processing_time_in_ms: nil, ...}
       #
       # Mila::Keepa::Response.parse('{"error":{"message":"Unknown ASIN"}}') # => raises Mila::Keepa::Error: Unknown ASIN
-      # Mila::Keepa::Response.parse("{}")                                   # => raises ArgumentError
-      # Mila::Keepa::Response.parse("not json")                             # => raises ArgumentError
+      # Mila::Keepa::Response.parse("{}")       # => raises Mila::Keepa::Error: Keepa answered without products: {}
+      # Mila::Keepa::Response.parse("not json") # => raises Mila::Keepa::Error: Keepa answered with invalid JSON
       # Mila::Keepa::Response.parse(nil)                                    # => raises ArgumentError
       # ```
       def self.parse(string)
@@ -47,9 +47,9 @@ module Mila
 
         case payload_of(string)
         in { error: { message: String => message } } then raise Error, message
-        in { error: } then raise Error, error.to_s
+        in { error: } if error then raise Error, error.to_s
         in { products: Array } => payload then build payload
-        else raise ArgumentError, "Failed to parse string: #{string[0..100]}"
+        else raise Error, "Keepa answered without products: #{string[0, 100]}"
         end
       end
 
@@ -59,8 +59,8 @@ module Mila
         in { payload: Flexor => payload } then payload
         else answer
         end
-      rescue ::JSON::ParserError
-        raise ArgumentError, "Failed to parse string: #{string[0..100]}"
+      rescue ::JSON::ParserError, ArgumentError
+        raise Error, "Keepa answered with invalid JSON: #{string[0, 100]}"
       end
 
       def self.build(payload)

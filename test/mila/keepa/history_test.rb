@@ -3,6 +3,8 @@ require_relative "../../test_helper"
 module Mila
   module Keepa
     class HistoryTest < ::Minitest::Test
+      include Support::Rescue
+
       def subject
         @subject ||= History.from_keepa([1, 10, 2, 20])
       end
@@ -19,6 +21,11 @@ module Mila
 
       def test_self_from_keepa_of_untracked_value
         assert_empty History.from_keepa(nil).records
+      end
+
+      def test_self_from_keepa_names_a_row_of_the_wrong_length
+        assert_equal "Keepa history of 3 numbers does not divide into records of 2",
+                     error_from { History.from_keepa([8_373_840, 1999, 8_373_900]) }.message
       end
 
       def test_each

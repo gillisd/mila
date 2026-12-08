@@ -3,12 +3,14 @@ module Mila
     # CSV holds the histories found in the `csv` field of a Keepa product.
     #
     # ```
-    # csv = Mila::Keepa::CSV.from_keepa(response.product.csv)
+    # csv = Mila::Keepa::CSV.from_keepa([[8_373_840, 1999, 8_373_900, 1899], [8_373_840, 1899], nil, [8_373_840, 1200]])
     #
     # csv.amazon.map(&:value) # => [1999, 1899]
     # csv.new.first           # => #<data Mila::Keepa::Double kts=8373840, value=1899>
     # csv.used.to_a           # => []
     # csv.bsr.first.value     # => 1200
+    #
+    # Mila::Keepa::CSV.from_keepa(nil).amazon.to_a # => []
     # ```
     #
     class CSV < Data.define(:amazon, :new, :used, :bsr)
@@ -36,7 +38,7 @@ module Mila
       # ```
       def self.from_keepa(arr)
         MAPPING
-          .to_h { |index, mapping| [mapping[:name], History.from_keepa(arr[index], type: mapping[:type])] }
+          .to_h { |index, mapping| [mapping[:name], History.from_keepa(Array(arr)[index], type: mapping[:type])] }
           .then { new(**it) }
       end
     end

@@ -33,12 +33,25 @@ module Mila
         assert_match(/must be a string/, error.message)
       end
 
-      def test_self_parse_rejects_json_without_products
-        assert_raises(ArgumentError) { Response.parse("{}") }
+      def test_self_parse_raises_keepa_error_without_products
+        assert_equal "Keepa answered without products: {\"tokensLeft\":0}",
+                     error_from { Response.parse('{"tokensLeft":0}') }.message
       end
 
-      def test_self_parse_rejects_invalid_json
-        assert_raises(ArgumentError) { Response.parse("not json") }
+      def test_self_parse_raises_keepa_error_for_invalid_json
+        assert_kind_of(Mila::Keepa::Error, error_from { Response.parse("not json") })
+      end
+
+      def test_self_parse_names_the_invalid_json
+        assert_equal "Keepa answered with invalid JSON: not json", error_from { Response.parse("not json") }.message
+      end
+
+      def test_self_parse_raises_keepa_error_for_json_that_is_not_an_object
+        assert_kind_of(Mila::Keepa::Error, error_from { Response.parse("[1]") })
+      end
+
+      def test_self_parse_ignores_a_null_error
+        assert_equal [], Response.parse('{"error":null,"products":[]}').products
       end
 
       def test_self_parse_raises_the_error_keepa_sends

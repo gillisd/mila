@@ -23,9 +23,17 @@ module Mila
       # history = Mila::Keepa::History.from_keepa([8_373_840, 1999, 499], type: Mila::Keepa::Triple)
       #
       # history.first # => #<data Mila::Keepa::Triple kts=8373840, value=1999, aux_value=499>
+      #
+      # Mila::Keepa::History.from_keepa([8_373_840, 1999, 8_373_900])
+      # # => raises Mila::Keepa::Error: Keepa history of 3 numbers does not divide into records of 2
       # ```
       def self.from_keepa(row, type: Double)
-        Array(row)
+        row = Array(row)
+        unless (row.size % type.slice_size).zero?
+          raise Error, "Keepa history of #{row.size} numbers does not divide into records of #{type.slice_size}"
+        end
+
+        row
           .each_slice(type.slice_size)
           .map { type.new(*it) }
           .then { new(records: it) }
