@@ -84,6 +84,11 @@ module Mila
         #
         #   retries 3.times
         #   retries 2.times # => raises ArgumentError
+        #
+        #   retries 3.times
+        #   def gateway     # => raises ArgumentError: retries must precede a test, not gateway
+        #     Gateway.new
+        #   end
         # end
         # ```
         def retries(enum)
@@ -98,10 +103,13 @@ module Mila
 
         def method_added(method_name) # :nodoc:
           super
-          return unless @pending_retry_specification
+          specification = @pending_retry_specification
+          return unless specification
 
-          retry_specifications << @pending_retry_specification.finalize(method_name)
           @pending_retry_specification = nil
+          raise ArgumentError, "retries must precede a test, not #{method_name}" unless method_name.start_with?("test_")
+
+          retry_specifications << specification.finalize(method_name)
         end
 
         # Returns the retry specification of a test, or `nil` when the test is not retried.
@@ -134,9 +142,13 @@ module Mila
         self.class.find_retry_specification(self)
       end
 
+      def before_setup # :nodoc:
+        (@retry ||= Retry.new(self)).checkpoint
+        super
+      end
+
       def after_teardown # :nodoc:
-        @retry ||= Retry.new(self)
-        @retry.run
+        (@retry ||= Retry.new(self)).run
         super
       end
     end

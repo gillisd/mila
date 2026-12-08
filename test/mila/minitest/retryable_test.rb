@@ -40,6 +40,15 @@ module Mila
         def test_fails_without_retries
           flunk
         end
+
+        def first_attempt_seen
+          @first_attempt_seen ||= self.class.attempts
+        end
+
+        retries 2.times
+        def test_passes_with_fresh_state
+          assert_equal 2, first_attempt_seen
+        end
       end
 
       class Inherited < Flaky
@@ -60,6 +69,12 @@ module Mila
 
       def test_passing_retry_passes_the_test
         result, = run_test("test_passes_on_second_attempt")
+
+        assert_predicate result, :passed?
+      end
+
+      def test_retry_starts_from_fresh_state
+        result, = run_test("test_passes_with_fresh_state")
 
         assert_predicate result, :passed?
       end
@@ -139,7 +154,7 @@ module Mila
       end
 
       def test_self_retry_specifications
-        assert_equal 5, Flaky.retry_specifications.size
+        assert_equal 6, Flaky.retry_specifications.size
       end
 
       def test_self_retry_specifications_are_per_class
@@ -163,6 +178,17 @@ module Mila
             include Retryable
 
             retries 3
+          end
+        end
+      end
+
+      def test_self_retries_rejects_a_method_that_is_not_a_test
+        assert_raises(ArgumentError) do
+          self.class.build_test_class do
+            include Retryable
+
+            retries 2.times
+            define_method(:helper) { 1 }
           end
         end
       end

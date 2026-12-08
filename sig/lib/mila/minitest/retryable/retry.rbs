@@ -5,6 +5,10 @@ module Mila
         interface _Test
           def name: () -> String
 
+          def instance_variables: () -> Array[Symbol]
+
+          def remove_instance_variable: (Symbol name) -> untyped
+
           def run: () -> untyped
 
           def passed?: () -> boolish
@@ -26,7 +30,11 @@ module Mila
 
         @running: bool
 
+        @checkpoint: Array[Symbol]?
+
         def initialize: (_Test test) -> void
+
+        def checkpoint: () -> Array[Symbol]
 
         def run: () -> void
 
@@ -37,6 +45,8 @@ module Mila
         def rerun: () -> void
 
         def attempt: (Integer number) -> void
+
+        def restore: () -> void
 
         def max_attempts: () -> Integer
       end

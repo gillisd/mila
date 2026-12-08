@@ -21,6 +21,8 @@ module Mila
 
       def retry_specification: () -> RetrySpecification?
 
+      def before_setup: () -> void
+
       def after_teardown: () -> void
     end
   end

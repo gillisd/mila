@@ -21,6 +21,25 @@ module Mila
         def initialize(test)
           @test = test
           @running = false
+          @checkpoint = nil
+        end
+
+        # Remembers the state of the test before it first runs, so that every retry starts from it.
+        #
+        # ```
+        # test = CheckoutTest.new("test_payment_gateway")
+        # retry_of_test = Mila::Minitest::Retryable::Retry.new(test)
+        #
+        # retry_of_test.checkpoint
+        # test.instance_variable_set(:@gateway, Gateway.new)
+        # test.failures << failure
+        #
+        # retry_of_test.run
+        # # CheckoutTest#test_payment_gateway failed. Retrying. Attempt 1 of 3
+        # test.instance_variable_defined?(:@gateway) # => false
+        # ```
+        def checkpoint
+          @checkpoint ||= @test.instance_variables
         end
 
         # Runs the test again when it is due.
@@ -73,7 +92,14 @@ module Mila
           puts "#{@test.class}##{@test.name} failed. Retrying. Attempt #{number} of #{max_attempts}"
           @test.failures.clear
           @test.assertions = 0
+          restore
           @test.run
+        end
+
+        def restore
+          return unless @checkpoint
+
+          (@test.instance_variables - @checkpoint).each { @test.remove_instance_variable(it) }
         end
 
         def max_attempts
