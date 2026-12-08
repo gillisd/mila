@@ -4,6 +4,7 @@ module Mila
   module Keepa
     class ResponseTest < ::Minitest::Test
       include Support::Fixtures
+      include Support::Rescue
 
       def subject
         @subject ||= begin
@@ -28,7 +29,9 @@ module Mila
       end
 
       def test_self_parse_rejects_non_strings
-        assert_raises(ArgumentError) { Response.parse({ products: [] }) }
+        error = error_from { Response.parse({ products: [] }) }
+
+        assert_match(/must be a string/, error.message)
       end
 
       def test_self_parse_rejects_json_without_products
