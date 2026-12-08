@@ -91,6 +91,29 @@ module Mila
         assert_equal Pathname("/first"), directory
       end
 
+      def load_in_ractor(name)
+        reader_class = reader_class_for(fixtures_dir)
+        without_experimental_warnings do
+          Ractor.new(reader_class, name) { |reader, file| reader.new.load_fixture(file) }.value
+        end
+      end
+
+      def test_load_fixture_text_in_a_ractor
+        assert_equal "plain text\n", load_in_ractor("note.txt")
+      end
+
+      def test_load_fixture_json_in_a_ractor
+        assert_equal "John Doe", load_in_ractor("json_1.json").dig(:person, :name)
+      end
+
+      def test_load_fixture_jsonl_in_a_ractor
+        assert_equal [{ id: 1 }, { id: 2 }], load_in_ractor("lines.jsonl")
+      end
+
+      def test_load_fixture_gzip_in_a_ractor
+        assert_includes load_in_ractor("json_2.html.gz"), "<!DOCTYPE html>"
+      end
+
       def test_load_fixture_rejects_unknown_formats
         assert_raises(ArgumentError) { load_fixture("note.txt", format: :yaml) }
       end

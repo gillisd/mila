@@ -12,6 +12,8 @@ module Mila
       # ```
       #
       class FileProxy < SimpleDelegator
+        extend Forwardable
+
         using Mila::Refinements::String
 
         # Returns the path of the file as a `Pathname`.
@@ -23,13 +25,7 @@ module Mila
           __getobj__.path.to_pathname
         end
 
-        (Pathname.public_instance_methods - Object.methods).each do |m|
-          next if m.to_s.start_with?("_")
-
-          define_method(m) do |*args, &block|
-            pathname.send(m, *args, &block)
-          end
-        end
+        def_delegators :pathname, *(Pathname.public_instance_methods - Object.methods).grep_v(/\A_/)
       end
     end
   end
