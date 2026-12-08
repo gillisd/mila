@@ -35,7 +35,37 @@ module Mila
       end
 
       def test_self_parse_rejects_json_without_products
-        assert_raises(ArgumentError) { Response.parse('{"error": "nope"}') }
+        assert_raises(ArgumentError) { Response.parse("{}") }
+      end
+
+      def test_self_parse_rejects_invalid_json
+        assert_raises(ArgumentError) { Response.parse("not json") }
+      end
+
+      def test_self_parse_raises_the_error_keepa_sends
+        json = '{"tokensLeft": 3, "error": {"type": "invalidParameter", "message": "Unknown ASIN"}}'
+
+        assert_equal "Unknown ASIN", error_from { Response.parse(json) }.message
+      end
+
+      def test_self_parse_raises_a_keepa_error_for_an_error_payload
+        assert_raises(Keepa::Error) { Response.parse('{"error": "nope"}') }
+      end
+
+      def test_self_parse_raises_a_plain_error_text
+        assert_equal "nope", error_from { Response.parse('{"error": "nope"}') }.message
+      end
+
+      def test_self_parse_ignores_unknown_keys
+        assert_equal 3, Response.parse('{"products": [], "tokensLeft": 3, "brandNewKey": 1}').tokens_left
+      end
+
+      def test_self_parse_leaves_missing_keys_nil
+        assert_nil Response.parse('{"products": []}').tokens_left
+      end
+
+      def test_error_is_a_mila_error
+        assert_operator Keepa::Error, :<, Mila::Error
       end
 
       def test_self_build_is_private
@@ -53,7 +83,7 @@ module Mila
       def test_product_rejects_many_products
         response = subject.with(products: subject.products * 2)
 
-        assert_raises(RuntimeError) { response.product }
+        assert_raises(Keepa::Error) { response.product }
       end
 
       def test_asin

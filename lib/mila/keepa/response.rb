@@ -34,35 +34,41 @@ module Mila
       # response.tokens_left    # => 299
       # response.products.count # => 1
       #
-      # Mila::Keepa::Response.parse("{}") # => raises ArgumentError
-      # Mila::Keepa::Response.parse(nil)  # => raises ArgumentError
+      # Mila::Keepa::Response.parse('{"products":[]}').tokens_left     # => nil
+      # Mila::Keepa::Response.parse('{"products":[],"newKey":1}').to_h # => {processing_time_in_ms: nil, ...}
+      #
+      # Mila::Keepa::Response.parse('{"error":{"message":"Unknown ASIN"}}') # => raises Mila::Keepa::Error: Unknown ASIN
+      # Mila::Keepa::Response.parse("{}")                                   # => raises ArgumentError
+      # Mila::Keepa::Response.parse("not json")                             # => raises ArgumentError
+      # Mila::Keepa::Response.parse(nil)                                    # => raises ArgumentError
       # ```
       def self.parse(string)
         raise ArgumentError, "#{string.inspect} must be a string" unless string.is_a?(String)
 
-        case Flexor[string]
-        in { payload: Flexor => payload }
-        in { products: Array } => payload
-        else
-          raise ArgumentError, "Failed to parse string: #{string[0..100]}"
+        case payload_of(string)
+        in { error: { message: String => message } } then raise Error, message
+        in { error: } then raise Error, error.to_s
+        in { products: Array } => payload then build payload
+        else raise ArgumentError, "Failed to parse string: #{string[0..100]}"
         end
-        build payload
+      end
+
+      def self.payload_of(string)
+        answer = Flexor[string]
+        case answer
+        in { payload: Flexor => payload } then payload
+        else answer
+        end
+      rescue ::JSON::ParserError
+        raise ArgumentError, "Failed to parse string: #{string[0..100]}"
       end
 
       def self.build(payload)
-        payload
-          .then { |pay|
-            pay
-              .keys
-              .inject({}) { |h, k| h.merge(k => pay.public_send(k)) }
-              .transform_keys(&:to_s)
-              .transform_keys(&:underscore)
-              .transform_keys(&:to_sym)
-              .then { new(**it) }
-          }
+        fields = payload.keys.to_h { [it.to_s.underscore.to_sym, payload.public_send(it)] }
+        new(**members.to_h { [it, fields[it]] })
       end
 
-      private_class_method :build
+      private_class_method :payload_of, :build
 
       # Returns the ASIN of the product.
       #
@@ -80,13 +86,13 @@ module Mila
       # response.product.title # => "Widget"
       # response.product.csv   # => [[8373840, 1999], nil, nil, nil]
       #
-      # response_with_two_products.product # => raises RuntimeError: Expected only one product but found 2
+      # response_with_two_products.product # => raises Mila::Keepa::Error: Expected only one product but found 2
       # ```
       def product
         case products
         in [prod]
         else
-          raise "Expected only one product but found #{products.count}"
+          raise Error, "Expected only one product but found #{products.count}"
         end
         prod
       end
