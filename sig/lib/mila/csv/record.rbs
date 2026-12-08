@@ -18,6 +18,8 @@ module Mila
       def header_values: () -> Array[Symbol]
 
       def values: () -> Array[untyped]
+
+      def values_at: (*Symbol names) -> Array[untyped]
     end
   end
 end

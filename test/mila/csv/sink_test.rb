@@ -11,6 +11,22 @@ module Mila
         @subject ||= Sink.for(records)
       end
 
+      def test_to_s_writes_hash_values_under_their_own_header
+        assert_equal "a,b\n1,2\n4,3\n", Sink.for([{ a: 1, b: 2 }, { b: 3, a: 4 }]).to_s
+      end
+
+      def test_to_s_leaves_a_missing_key_empty
+        assert_equal "a,b\n1,2\n,3\n", Sink.for([{ a: 1, b: 2 }, { b: 3 }]).to_s
+      end
+
+      def test_to_s_keeps_given_headers_positional
+        assert_equal "x,y\n1,2\n", Sink.for([{ a: 1, b: 2 }], headers: [:x, :y]).to_s
+      end
+
+      def test_to_table_reads_hash_values_under_their_own_header
+        assert_equal [2, 3], Sink.for([{ a: 1, b: 2 }, { b: 3, a: 4 }]).to_table[:b]
+      end
+
       def test_self_for_extracts_header_values
         assert_equal [:name, :size], subject.header_values
       end

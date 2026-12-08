@@ -70,6 +70,26 @@ module Mila
         assert_equal [1, 2], Record.new(row).values
       end
 
+      def test_values_at_of_hash
+        assert_equal [2, 1], Record.new({ x: 1, y: 2 }).values_at(:y, :x)
+      end
+
+      def test_values_at_of_hash_with_string_keys
+        assert_equal [2, 1], Record.new({ "x" => 1, "y" => 2 }).values_at(:y, :x)
+      end
+
+      def test_values_at_of_struct
+        assert_equal [2, 1], Record.new(Point.new(1, 2)).values_at(:y, :x)
+      end
+
+      def test_values_at_of_a_missing_name
+        assert_equal [nil, 1], Record.new({ x: 1 }).values_at(:y, :x)
+      end
+
+      def test_values_at_of_array
+        assert_equal [1, 2], Record.new([1, 2]).values_at(:y, :x)
+      end
+
       def test_values_of_unsupported_item
         assert_raises(ArgumentError) { Record.new(1).values }
       end

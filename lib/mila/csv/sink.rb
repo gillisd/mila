@@ -39,6 +39,9 @@ module Mila
       # sink.to_s              # => "1,20\n"
       # sink.with_headers.to_s # => "id,total\n1,20\n"
       #
+      # Mila::CSV::Sink.for([{ id: 1, total: 20 }, { total: 35, id: 2 }, { total: 50 }]).to_s
+      # # => "id,total\n1,20\n2,35\n,50\n"
+      #
       # sink = Mila::CSV::Sink.for([[:id, :total], [1, 20]], headers: false)
       #
       # sink.with_headers.header_values # => [:id, :total]
@@ -49,7 +52,8 @@ module Mila
         header_values = first.header_values
         raise ArgumentError, "Header extraction successful but no headers found" if header_values.empty?
 
-        with(headers: true, header_values:, enum: first.header? ? enum.lazy.drop(1) : enum)
+        records = first.header? ? enum.lazy.drop(1) : enum.lazy
+        with(headers: true, header_values:, enum: records.map { Record.new(it).values_at(*header_values) })
       rescue StopIteration
         self
       end

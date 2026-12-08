@@ -80,6 +80,19 @@ module Mila
 
         raise ArgumentError, "Not supported #{item}"
       end
+
+      # Returns the values of the fields called `names`, in that order.
+      #
+      # ```
+      # Mila::CSV::Record.new({ id: 1, total: 20 }).values_at(:total, :id) # => [20, 1]
+      # Mila::CSV::Record.new({ "id" => 1 }).values_at(:id, :total)        # => [1, nil]
+      # Mila::CSV::Record.new([1, 20]).values_at(:total, :id)              # => [1, 20]
+      # ```
+      def values_at(*names)
+        return values if header?
+
+        header_values.zip(values).to_h.values_at(*names)
+      end
     end
   end
 end
