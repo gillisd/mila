@@ -4,10 +4,6 @@ module Mila
       include Shell
 
       def fetch_product_response: (string asin) -> Response
-
-      private
-
-      def shellout: (*string cmd) -> String
     end
   end
 end

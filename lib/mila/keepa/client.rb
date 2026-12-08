@@ -21,14 +21,9 @@ module Mila
       # response.tokens_left # => 53590
       # ```
       def fetch_product_response(asin)
-        shellout(asin)
-          .then { Response.parse(it) }
-      end
-
-      private
-
-      def shellout(*cmd)
-        capture "keepaclient", *cmd
+        Response.parse(capture("keepaclient", asin))
+      rescue Shell::CommandError => e
+        raise Error, e.message
       end
     end
   end

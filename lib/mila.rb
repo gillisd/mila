@@ -82,7 +82,7 @@ module Mila
   #   e.message # => "no rows"
   # end
   #
-  # Mila::Shell::ShellExitError.superclass       # => Mila::Error
+  # Mila::Shell::CommandError.superclass       # => Mila::Error
   # Mila::Lockable::LockedWriterError.superclass # => Mila::Error
   # ```
   #

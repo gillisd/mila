@@ -20,32 +20,51 @@ module Mila
       assert_equal "piped", Shell.capture("cat", stdin_data: "piped")
     end
 
-    def test_self_capture_includes_stderr
-      assert_equal "oops\n", Shell.capture("sh", "-c", "echo oops >&2")
-    end
-
     def test_self_capture_does_not_use_a_shell
       assert_equal "$HOME\n", Shell.capture("echo", "$HOME")
     end
 
-    def test_self_capture_raises_on_failure
-      assert_raises(Shell::ShellExitError) { Shell.capture("sh", "-c", "exit 3") }
+    def test_self_capture_leaves_out_stderr
+      assert_equal "ok\n", Shell.capture("sh", "-c", "echo warn >&2; echo ok")
     end
 
-    def test_shell_exit_error_is_a_mila_error
-      assert_operator Shell::ShellExitError, :<, Mila::Error
+    def test_self_capture_names_the_command_and_its_stderr
+      assert_equal "sh -c echo boom >&2; exit 3 exited with status 3: boom",
+                   error_from { Shell.capture("sh", "-c", "echo boom >&2; exit 3") }.message
     end
 
-    def test_self_capture_raises_with_the_output
-      error = error_from { Shell.capture("sh", "-c", "echo boom; exit 3") }
-
-      assert_equal "boom\n", error.message
+    def test_self_capture_names_a_command_that_prints_nothing
+      assert_equal "false exited with status 1", error_from { Shell.capture("false") }.message
     end
 
-    def test_self_capture_raises_with_the_command_when_there_is_no_output
-      error = error_from { Shell.capture("sh", "-c", "exit 3") }
+    def test_self_capture_names_the_signal_that_killed_the_command
+      assert_equal "sh -c kill -9 $$ was killed by signal 9",
+                   error_from { Shell.capture("sh", "-c", "kill -9 $$") }.message
+    end
 
-      assert_equal "sh -c exit 3 exited with status 3", error.message
+    def test_self_capture_raises_command_error_for_a_missing_command
+      assert_kind_of(Shell::CommandError, error_from { Shell.capture("no-such-command-mila") })
+    end
+
+    def test_self_capture_names_a_missing_command
+      assert_equal "no-such-command-mila could not be run: No such file or directory - no-such-command-mila",
+                   error_from { Shell.capture("no-such-command-mila") }.message
+    end
+
+    def test_command_error_is_a_mila_error
+      assert_operator Shell::CommandError, :<, Mila::Error
+    end
+
+    def test_command_error_carries_the_command
+      assert_equal "sh -c exit 3", error_from { Shell.capture("sh", "-c", "exit 3") }.command
+    end
+
+    def test_command_error_carries_the_status
+      assert_equal 3, error_from { Shell.capture("sh", "-c", "exit 3") }.status.exitstatus
+    end
+
+    def test_command_error_has_no_status_for_a_missing_command
+      assert_nil error_from { Shell.capture("no-such-command-mila") }.status
     end
 
     def test_capture_is_private_when_included

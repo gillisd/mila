@@ -3,6 +3,8 @@ require_relative "../../test_helper"
 module Mila
   module Keepa
     class ClientTest < ::Minitest::Test
+      include Support::Rescue
+
       def subject
         @subject ||= Client.new
       end
@@ -12,7 +14,7 @@ module Mila
       end
 
       def test_fetch_product_response
-        subject.stub :shellout, fake do
+        subject.stub :capture, fake do
           assert_instance_of Response, subject.fetch_product_response("B0GSJ5HZCR")
         end
       end
@@ -24,6 +26,14 @@ module Mila
         end
 
         assert_equal ["keepaclient", "B0GSJ5HZCR"], command
+      end
+
+      def test_fetch_product_response_raises_keepa_error_when_keepaclient_fails
+        failure = Mila::Shell::CommandError.new("keepaclient exited with status 1")
+
+        subject.stub(:capture, ->(*) { raise failure }) do
+          assert_kind_of(Mila::Keepa::Error, error_from { subject.fetch_product_response("B0") })
+        end
       end
     end
   end

@@ -57,8 +57,8 @@ Mila::Shell.capture("git", "rev-parse", "HEAD") # => "3db2d77...\n"
 Mila::Shell.capture("wc", "-l", stdin_data: text)
 ```
 
-The combined stdout and stderr is returned. A command that exits unsuccessfully raises
-`Mila::Shell::ShellExitError` with its output.
+Only stdout is returned. A command that cannot be run, or exits unsuccessfully, raises
+`Mila::Shell::CommandError` naming the command and its status, followed by its stderr.
 
 ### Benchmark
 

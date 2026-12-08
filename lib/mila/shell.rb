@@ -16,48 +16,74 @@ module Mila
   # ```
   #
   module Shell
-    # Raised when a command exits unsuccessfully.
+    # Raised when a command cannot be run or does not exit successfully.
     #
     # ```
     # begin
-    #   Mila::Shell.capture("ls", "/nonexistent")
-    # rescue Mila::Shell::ShellExitError => e
-    #   e.message # => "ls: cannot access '/nonexistent': No such file or directory\n"
+    #   Mila::Shell.capture("sh", "-c", "echo boom >&2; exit 3")
+    # rescue Mila::Shell::CommandError => e
+    #   e.message           # => "sh -c echo boom >&2; exit 3 exited with status 3: boom"
+    #   e.command           # => "sh -c echo boom >&2; exit 3"
+    #   e.status.exitstatus # => 3
     # end
     #
     # begin
-    #   Mila::Shell.capture("false")
-    # rescue Mila::Shell::ShellExitError => e
-    #   e.message # => "false exited with status 1"
+    #   Mila::Shell.capture("no-such-command")
+    # rescue Mila::Shell::CommandError => e
+    #   e.message # => "no-such-command could not be run: No such file or directory - no-such-command"
+    #   e.status  # => nil
     # end
     # ```
     #
-    class ShellExitError < Error
+    class CommandError < Error
+      attr_reader :command, :status
+
+      def self.from_status(status, command:, stderr:)
+        detail = stderr.strip
+        message = "#{command} #{describe(status)}"
+        message += ": #{detail}" unless detail.empty?
+        new(message, command:, status:)
+      end
+
+      def self.describe(status)
+        return "was killed by signal #{status.termsig}" if status.signaled?
+
+        "exited with status #{status.exitstatus}"
+      end
+      private_class_method :describe
+
+      def self.from_spawn(error, command:)
+        new("#{command} could not be run: #{error.message}", command:)
+      end
+
+      def initialize(message = nil, command: nil, status: nil)
+        super(message)
+        @command = command
+        @status = status
+      end
     end
 
     module_function
 
-    # Runs `cmd` with `args` and returns what it wrote to stdout and stderr.
+    # Runs `cmd` with `args` and returns what it wrote to stdout. Stderr is left out of the result
+    # and goes into the message of the CommandError raised when the command fails.
     #
     # ```
     # Mila::Shell.capture("echo", "hello")                         # => "hello\n"
     # Mila::Shell.capture(:printf, "%s-%s", 1, 2)                  # => "1-2"
-    # Mila::Shell.capture("sh", "-c", "echo out; echo err >&2")    # => "out\nerr\n"
+    # Mila::Shell.capture("sh", "-c", "echo out; echo err >&2")    # => "out\n"
     # Mila::Shell.capture("tr", "a-z", "A-Z", stdin_data: "hello") # => "HELLO"
-    # Mila::Shell.capture("ls", "/nonexistent")                    # => raises Mila::Shell::ShellExitError
+    # Mila::Shell.capture("false")                                 # => raises Mila::Shell::CommandError
     # ```
     def capture(cmd, *args, stdin_data: "")
-      captured, status = Open3.capture2e(
-        cmd.to_s,
-        *args.map(&:to_s),
-        stdin_data: stdin_data.to_s,
-      )
+      command = [cmd, *args].join(" ")
+      stdout, stderr, status = Open3.capture3(cmd.to_s, *args.map(&:to_s), stdin_data: stdin_data.to_s)
 
-      return captured if status.success?
+      return stdout if status.success?
 
-      raise ShellExitError, captured unless captured.empty?
-
-      raise ShellExitError, "#{[cmd, *args].join(" ")} exited with status #{status.exitstatus}"
+      raise CommandError.from_status(status, command:, stderr:)
+    rescue SystemCallError => e
+      raise CommandError.from_spawn(e, command:)
     end
   end
 end
