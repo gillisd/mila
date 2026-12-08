@@ -28,6 +28,17 @@ module Mila
       assert_kind_of(NoMethodError, error_from { klass.new.ship! })
     end
 
+    def test_an_undefined_custom_trigger_names_itself_when_called
+      klass.lock_writers :total, on: :ship!
+
+      assert_equal "#{klass}#ship! is a lock trigger that #{klass} never defines",
+                   error_from { klass.new.ship! }.message
+    end
+
+    def test_lock_writers_rejects_a_declaration_without_attributes
+      assert_equal "lock_writers needs at least one attribute", error_from { klass.lock_writers on: :ship! }.message
+    end
+
     def test_writer_locks_cannot_be_changed_from_outside
       assert_predicate klass.writer_locks, :frozen?
     end

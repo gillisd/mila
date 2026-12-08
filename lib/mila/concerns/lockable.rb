@@ -164,7 +164,7 @@ module Mila
       #   lock_writer :seat, on: :print!
       # end
       #
-      # Ticket.new.print! # => raises NoMethodError
+      # Ticket.new.print! # => raises NoMethodError: Ticket#print! is a lock trigger that Ticket never defines
       # ```
       def lock_writer(attribute, on: :lock_writers!, message: DEFAULT_ERROR_MESSAGE)
         lock_writers(attribute, on:, message:)
@@ -208,9 +208,24 @@ module Mila
       #
       #   lock_writers :amont # => raises ArgumentError: Cannot lock amont=: Payout defines no such writer
       # end
+      #
+      # class Shipment
+      #   include Mila::Lockable
+      #
+      #   attr_accessor :total
+      #
+      #   lock_writers :total, on: :finalise!
+      #
+      #   def finalize! = "final"
+      # end
+      #
+      # shipment = Shipment.new
+      # shipment.finalize! # => "final"
+      # shipment.total = 5 # => 5
+      # shipment.finalise! # => raises NoMethodError: Shipment#finalise! is a lock trigger that Shipment never defines
       # ```
       def lock_writers(*attributes, on: :lock_writers!, message: DEFAULT_ERROR_MESSAGE)
-        attributes.each { verify_writer(it) }
+        verify_writers(attributes)
         include Backstop.new(on) if on == :lock_writers! && writer_locks_on(on).empty?
         latch on unless writer_locks.key?(on)
         locks = [*writer_locks.fetch(on, []), WriterLock.new(attributes, message:)].freeze
@@ -279,6 +294,12 @@ module Mila
         method_defined?(name, false) || private_method_defined?(name, false)
       end
 
+      def verify_writers(attributes)
+        raise ArgumentError, "lock_writers needs at least one attribute" if attributes.empty?
+
+        attributes.each { verify_writer(it) }
+      end
+
       def verify_writer(attribute)
         writer = :"#{attribute}="
         return if method_defined?(writer) || private_method_defined?(writer)
@@ -289,6 +310,10 @@ module Mila
       def latched(name)
         own = instance_method(name) if defines_method?(name)
         proc do |*args, **options, &block|
+          unless own || defined?(super)
+            raise NoMethodError, "#{self.class}##{name} is a lock trigger that #{self.class} never defines"
+          end
+
           result = own ? own.bind_call(self, *args, **options, &block) : super(*args, **options, &block)
           singleton_class.prepend(*self.class.writer_locks_on(name)) unless frozen?
           result

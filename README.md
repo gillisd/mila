@@ -56,7 +56,8 @@ order.note = "Late" # raises Mila::Lockable::LockedWriterError
 ```
 
 `lock_writers!` is provided; a custom `on:` names a method the class defines. Locking an attribute
-before its writer is defined raises `ArgumentError`.
+before its writer is defined raises `ArgumentError`. A misspelled `on:` locks nothing: the real method
+stays unwrapped, and calling the misspelled name raises `NoMethodError`.
 
 ### Shell
 

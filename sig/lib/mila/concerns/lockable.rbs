@@ -36,6 +36,8 @@ module Mila
 
       def defines_method?: (interned name) -> bool
 
+      def verify_writers: (Array[interned] attributes) -> void
+
       def verify_writer: (interned attribute) -> void
 
       def latched: (interned name) -> Proc
