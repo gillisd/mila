@@ -9,10 +9,6 @@ module Mila
       def initialize: (Array[interned] attributes, message: String) -> void
     end
 
-    class Latch < Module
-      def initialize: (interned name, writer_lock: WriterLock) -> void
-    end
-
     class Backstop < Module
       def initialize: (interned name) -> void
     end
@@ -24,7 +20,23 @@ module Mila
 
       def method_added: (Symbol method_name) -> void
 
+      @writer_locks: Hash[interned, Array[WriterLock]]?
+
+      @latching: bool?
+
       def lock_writers: (*interned attributes, ?on: interned, ?message: String) -> void
+
+      def writer_locks: () -> Hash[interned, Array[WriterLock]]
+
+      def writer_locks_on: (interned name) -> Array[WriterLock]
+
+      private
+
+      def latch: (interned name) -> void
+
+      def own_method?: (interned name) -> bool
+
+      def latched: (interned name) -> Proc
     end
   end
 end

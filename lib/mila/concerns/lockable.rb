@@ -63,48 +63,6 @@ module Mila
       end
     end
 
-    # Latch is a module with a single method that locks the object it is called on.
-    #
-    # ```
-    # Account = Struct.new(:balance)
-    # lock = Mila::Lockable::WriterLock.new([:balance], message: "Closed")
-    # Account.prepend Mila::Lockable::Latch.new(:close!, writer_lock: lock)
-    #
-    # account = Account.new(100)
-    # account.close!
-    # account.balance = 0 # => raises Mila::Lockable::LockedWriterError: Closed: balance
-    # ```
-    #
-    class Latch < Module
-      # Returns a module that defines `name` as the method that applies `writer_lock`.
-      #
-      # ```
-      # latch = Mila::Lockable::Latch.new(:close!, writer_lock: lock)
-      # latch.instance_methods # => [:close!]
-      # ```
-      def initialize(name, writer_lock:)
-        super()
-        @name = name
-        define_method(name) do |*args, **options, &block|
-          result = defined?(super) ? super(*args, **options, &block) : self
-          singleton_class.prepend writer_lock unless frozen?
-          result
-        end
-      end
-
-      def prepend_features(base) # :nodoc:
-        owner = base.ancestors.grep_v(Latch).find { it.method_defined?(@name, false) || private_in?(it) }
-        owner && private_in?(owner) ? private(@name) : public(@name)
-        super
-      end
-
-      private
-
-      def private_in?(owner)
-        owner.private_method_defined?(@name, false)
-      end
-    end
-
     # Backstop is a module with a single method that returns its receiver, for the locking method
     # of a class to call as `super`.
     #
@@ -233,15 +191,76 @@ module Mila
       # ```
       def lock_writers(*attributes, on: :lock_writers!, message: DEFAULT_ERROR_MESSAGE)
         include Backstop.new(on) unless method_defined?(on) || private_method_defined?(on)
-        prepend Latch.new(on, writer_lock: WriterLock.new(attributes, message:))
+        latch on unless writer_locks.key?(on)
+        (writer_locks[on] ||= []) << WriterLock.new(attributes, message:)
+      end
+
+      # Returns the writer locks declared in the class, by the name of the method that applies them.
+      #
+      # ```
+      # class Order
+      #   include Mila::Lockable
+      #
+      #   attr_accessor :currency, :note
+      #
+      #   lock_writers :currency, :note, on: :ship!
+      # end
+      #
+      # Order.writer_locks.keys        # => [:ship!]
+      # Order.writer_locks[:ship!].one? # => true
+      # ```
+      def writer_locks
+        @writer_locks ||= {}
+      end
+
+      # Returns the writer locks that the method called `name` applies, inherited ones included.
+      #
+      # ```
+      # class Parcel < Order
+      #   attr_accessor :weight
+      #
+      #   lock_writer :weight, on: :ship!
+      # end
+      #
+      # Parcel.writer_locks_on(:ship!).count # => 2
+      # Parcel.writer_locks_on(:pack!)       # => []
+      # ```
+      def writer_locks_on(name)
+        ancestors
+          .grep(ClassMethods)
+          .flat_map { it.writer_locks.fetch(name, []) }
       end
 
       def method_added(method_name) # :nodoc:
         super
-        ancestors
-          .grep(Latch)
-          .select { it.method_defined?(method_name, false) }
-          .each { prepend it }
+        latch method_name if !@latching && writer_locks_on(method_name).any?
+      end
+
+      private
+
+      def latch(name)
+        @latching = true
+        visibility = [:private, :protected].find { send(:"#{it}_method_defined?", name) } || :public
+        body = latched(name)
+        remove_method(name) if own_method?(name)
+        define_method(name, &body)
+        alias_method name, name
+        send(visibility, name)
+      ensure
+        @latching = false
+      end
+
+      def own_method?(name)
+        method_defined?(name, false) || private_method_defined?(name, false)
+      end
+
+      def latched(name)
+        own = instance_method(name) if own_method?(name)
+        proc do |*args, **options, &block|
+          result = own ? own.bind_call(self, *args, **options, &block) : super(*args, **options, &block)
+          singleton_class.prepend(*self.class.writer_locks_on(name)) unless frozen?
+          result
+        end
       end
     end
   end
