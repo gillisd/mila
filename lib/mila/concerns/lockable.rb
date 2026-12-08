@@ -87,7 +87,7 @@ module Mila
         @name = name
         define_method(name) do |*args, **options, &block|
           result = defined?(super) ? super(*args, **options, &block) : self
-          singleton_class.prepend writer_lock
+          singleton_class.prepend writer_lock unless frozen?
           result
         end
       end

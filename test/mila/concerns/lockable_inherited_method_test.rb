@@ -75,6 +75,10 @@ module Mila
       assert_operator Lockable::LockedWriterError, :<, Mila::Error
     end
 
+    def test_frozen_object_runs_its_lock_method
+      assert_equal "framed", portrait.freeze.frame!
+    end
+
     def test_private_lock_method_stays_private
       refute_respond_to portrait, :hang!
     end
