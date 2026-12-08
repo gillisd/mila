@@ -8,22 +8,34 @@ module Mila
   module Benchmark
     extend self
 
-    # Times the block, prints the measurement and returns the result of the block.
+    # Times the block, prints the label with the measurement and returns the result of the block.
     #
     # ```
     # Mila::Benchmark.benchmark("sum") { (1..1_000).sum } # => 500500
-    #
-    # results = Mila::Benchmark.benchmark do |x|
-    #   x.report("sum") { (1..1_000).sum }
-    #   x.report("product") { (1..10).reduce(:*) }
-    # end
-    #
-    # results.to_a # => [500500, 3628800]
+    # # sum      0.000013   0.000000   0.000013 (  0.000010)
     # ```
-    def benchmark(label = "benchmark", &block)
-      return measure(label, &block) if block.arity.zero?
+    def benchmark(label = "benchmark")
+      result = nil
+      puts ::Benchmark.measure(label) { result = yield }.format("%n#{::Benchmark::FORMAT}")
+      result
+    end
 
-      compare(&block)
+    # Times every reported trial side by side and returns what the trials returned.
+    #
+    # ```
+    # Mila::Benchmark.compare do |x|
+    #   x.report("sum") { (1..1_000).sum }
+    #   x.report { (1..10).reduce(:*) }
+    # end # => [500500, 3628800]
+    # #              user     system      total        real
+    # # sum      0.000012   0.000000   0.000012 (  0.000008)
+    # # trial 2  0.000009   0.000000   0.000009 (  0.000010)
+    # ```
+    def compare(&block)
+      results = []
+      puts build_header(block)
+      ::Benchmark.bm { yield ReporterProxy.new(it, results:) }
+      results
     end
 
     # Prints a comparison of the iterations per second of every reported trial.
@@ -52,19 +64,6 @@ module Mila
     end
 
     private
-
-    def compare(&block)
-      results = []
-      print build_header(block)
-      puts(::Benchmark.bm { yield ReporterProxy.new(it, results:) })
-      results.each
-    end
-
-    def measure(label)
-      result = nil
-      puts(::Benchmark.measure(label) { result = yield })
-      result
-    end
 
     def build_header(block)
       block.source_location => [file, line, *]

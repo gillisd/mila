@@ -6,14 +6,16 @@ module Mila
       include Support::Rescue
 
       class Stopwatch
-        attr_reader :names
+        attr_reader :names, :blocks
 
         def initialize
           @names = []
+          @blocks = []
         end
 
-        def report(name)
+        def report(name, &block)
           @names << name
+          @blocks << block
           yield
         end
       end
@@ -65,8 +67,17 @@ module Mila
         assert_equal ["/app/lib/milady/song.rb"], error.backtrace
       end
 
-      def test_r_is_report
-        assert_equal subject.method(:report), subject.method(:r)
+      def test_report_without_results_hands_the_block_over_as_it_is
+        block = proc { 1 }
+        ReporterProxy.new(reporter).report("named", &block)
+
+        assert_same block, reporter.blocks.last
+      end
+
+      def test_report_keeps_mila_frames_outside_the_proxy
+        error = error_from { subject.report { Mila::CSV::Record.new(nil).values } }
+
+        assert(error.backtrace.any? { it.include?("lib/mila/csv/record.rb") })
       end
 
       def test_report_reraises_errors

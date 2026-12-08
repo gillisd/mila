@@ -2,6 +2,8 @@ require_relative "../test_helper"
 
 module Mila
   class BenchmarkTest < ::Minitest::Test
+    HEADER_AND_COLUMNS = /\ABenchmarking .+:\d+\n\s+user/
+
     def test_benchmark_returns_the_block_result
       result = nil
       capture_io { result = Benchmark.benchmark { 1 + 1 } }
@@ -15,33 +17,40 @@ module Mila
       assert_match(/\(\s*\d+\.\d+\)/, out)
     end
 
-    def test_benchmark_with_reporter_returns_an_enumerator
-      result = nil
-      capture_io { result = Benchmark.benchmark { it.report { 5 } } }
-
-      assert_instance_of Enumerator, result
+    def test_benchmark_prints_its_label
+      assert_output(/^sum\s/) { Benchmark.benchmark("sum") { 1 } }
     end
 
-    def test_benchmark_with_reporter_enumerates_the_trial_results
-      result = nil
+    def test_compare_prints_the_header_on_its_own_line
+      assert_output(HEADER_AND_COLUMNS) { Benchmark.compare { it.report("a") { 1 } } }
+    end
+
+    def test_compare_prints_each_timing_once
+      out, = capture_io { Benchmark.compare { it.report("a") { 1 } } }
+
+      assert_equal 3, out.lines.count
+    end
+
+    def test_compare_returns_the_results
+      results = nil
       capture_io do
-        result = Benchmark.benchmark do
-          it.report { 5 }
-          it.report { 6 }
+        results = Benchmark.compare do
+          it.report { 1 }
+          it.report { 2 }
         end
       end
 
-      assert_equal [5, 6], result.to_a
+      assert_equal [1, 2], results
     end
 
-    def test_benchmark_with_reporter_prints_where_it_started
-      out, = capture_io { Benchmark.benchmark { it.report { 5 } } }
+    def test_compare_prints_where_it_started
+      out, = capture_io { Benchmark.compare { it.report { 5 } } }
 
       assert_includes out, "Benchmarking #{__FILE__}:#{__LINE__ - 2}"
     end
 
-    def test_benchmark_with_reporter_names_unnamed_trials
-      out, = capture_io { Benchmark.benchmark { it.report { 5 } } }
+    def test_compare_names_unnamed_trials
+      out, = capture_io { Benchmark.compare { it.report { 5 } } }
 
       assert_includes out, "trial 1"
     end

@@ -1,14 +1,16 @@
 module Mila
   module Benchmark
-    # ReporterProxy is what the blocks of Benchmark.benchmark and Benchmark.ips receive.
+    # ReporterProxy is what the blocks of Benchmark.compare and Benchmark.ips receive.
     #
     # ```
-    # Mila::Benchmark.benchmark do |x|
+    # Mila::Benchmark.compare do |x|
     #   x.class # => Mila::Benchmark::ReporterProxy
     # end
     # ```
     #
     class ReporterProxy < SimpleDelegator
+      OWN_FRAMES = %r{lib/mila/benchmark(/reporter_proxy)?\.rb}
+
       # Wraps a reporter of the benchmark or benchmark-ips gem.
       #
       # ```
@@ -30,28 +32,27 @@ module Mila
       # Reports the block as a trial.
       #
       # ```
-      # Mila::Benchmark.benchmark do |x|
+      # Mila::Benchmark.compare do |x|
       #   x.report("sum") { (1..1_000).sum }
       #   x.report { (1..10).reduce(:*) }
-      #   x.r("one") { 1 }
+      #   x.report("one") { 1 }
       # end
       # #              user     system      total        real
       # # sum      0.000012   0.000000   0.000012 (  0.000008)
       # # trial 2  0.000009   0.000000   0.000009 (  0.000010)
       # # one      0.000003   0.000000   0.000003 (  0.000002)
       # ```
-      def report(name = "trial #{@count}", &)
-        __getobj__.report(name) { record(&) }.tap { @count += 1 }
+      def report(name = "trial #{@count}", &block)
+        trial = @results ? -> { record(&block) } : block
+        __getobj__.report(name, &trial).tap { @count += 1 }
       end
-
-      alias r report
 
       private
 
       def record
         yield.tap { @results&.push(it) }
       rescue StandardError => e
-        e.set_backtrace(e.backtrace.reject { it.start_with?(Mila.root.join("lib/mila/").to_s) })
+        e.set_backtrace(e.backtrace.grep_v(OWN_FRAMES))
         raise
       end
     end

@@ -5,6 +5,8 @@ module Mila
         def report: (String name) { () -> untyped } -> untyped
       end
 
+      OWN_FRAMES: Regexp
+
       @count: Integer
 
       @results: Array[untyped]?
@@ -12,8 +14,6 @@ module Mila
       def initialize: (_Reporter obj, ?results: Array[untyped]?) -> void
 
       def report: (?String name) { () -> untyped } -> untyped
-
-      alias r report
 
       private
 

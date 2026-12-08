@@ -73,6 +73,16 @@ Only stdout is returned. A command that cannot be run, or exits unsuccessfully, 
 
 ```ruby
 Mila::Benchmark.benchmark("parse") { JSON.parse(json) }
+# parse    0.000052   0.000003   0.000055 (  0.000051)
+
+Mila::Benchmark.compare do |x|
+  x.report("json") { JSON.parse(json) }
+  x.report("v8") { session.call(:parse, json) }
+end
+# Benchmarking example.rb:3
+#              user     system      total        real
+# json     0.000052   0.000003   0.000055 (  0.000051)
+# v8       0.000210   0.000012   0.000222 (  0.000230)
 
 Mila::Benchmark.ips(name: "parsing", time: 3) do
   it.report("json") { JSON.parse(json) }
