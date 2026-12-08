@@ -7,16 +7,17 @@ module Mila
     class Sink < Data
       extend Data::_DataClass
 
-      attr_reader enum: Enumerator[untyped, untyped]
-      attr_reader headers: bool
-      attr_reader header_values: Array[Symbol]
+      attr_reader source: ::Enumerable[untyped]
+      attr_reader headers: headers
       attr_reader col_sep: String
 
-      def initialize: (enum: Enumerator[untyped, untyped], headers: bool, header_values: Array[Symbol], col_sep: String) -> void
+      def initialize: (source: ::Enumerable[untyped], headers: headers, col_sep: String) -> void
 
       def self.for: (::Enumerable[untyped] enum, ?headers: headers, ?col_sep: String) -> instance
 
       def with_headers: () -> instance
+
+      def header_values: () -> Array[Symbol]
 
       def with_delim: (String char) -> instance
 
@@ -28,11 +29,16 @@ module Mila
 
       private
 
-      def first_record: () -> Record?
+      def each_row: () { (Array[untyped]) -> void } -> void
+                  | () -> Enumerator[Array[untyped], void]
 
-      def rows: () -> Enumerator::Lazy[Array[untyped], void]
+      def columns_of: (Record record) -> Array[Symbol]
 
-      def csv_options: () -> Hash[Symbol, untyped]
+      def names_in_header_row: (Record record) -> Array[Symbol]
+
+      def header_row_for: (Array[Symbol] columns) -> Array[Symbol]
+
+      def taken_as_headers?: (Record record) -> bool
     end
   end
 end

@@ -10,25 +10,25 @@ module Mila
     # sink.write($stdout)
     # ```
     #
-    class Sink < Data.define(:enum, :headers, :header_values, :col_sep)
-      # Returns a sink for `enum`.
+    class Sink < Data.define(:source, :headers, :col_sep)
+      # Returns a sink for `enum`. Columns follow the field order of the first item.
       #
       # ```
-      # orders = [{ id: 1, total: 20 }, { id: 2, total: 35 }]
+      # orders = [{ id: 1, total: 20 }, { total: 35, id: 2 }]
       #
       # Mila::CSV::Sink.for(orders).to_s                             # => "id,total\n1,20\n2,35\n"
       # Mila::CSV::Sink.for(orders, headers: false).to_s             # => "1,20\n2,35\n"
       # Mila::CSV::Sink.for(orders, headers: [:order, :amount]).to_s # => "order,amount\n1,20\n2,35\n"
       # Mila::CSV::Sink.for(orders, col_sep: ";").to_s               # => "id;total\n1;20\n2;35\n"
       # Mila::CSV::Sink.for([]).to_s                                 # => ""
+      # Mila::CSV::Sink.for(orders, headers: nil)                    # => raises ArgumentError
       # ```
       def self.for(enum, headers: true, col_sep: ",")
-        sink = new(enum: enum.to_enum, headers: false, header_values: [], col_sep:)
-        case headers
-        in true then sink.with_headers
-        in false then sink
-        in Array then sink.with(headers: true, header_values: headers.map(&:to_sym))
+        unless headers in true | false | Array
+          raise ArgumentError, "headers must be true, false or an Array, not #{headers.inspect}"
         end
+
+        new(source: enum, headers:, col_sep:)
       end
 
       # Returns a sink that takes its headers from the first item.
@@ -39,23 +39,21 @@ module Mila
       # sink.to_s              # => "1,20\n"
       # sink.with_headers.to_s # => "id,total\n1,20\n"
       #
-      # Mila::CSV::Sink.for([{ id: 1, total: 20 }, { total: 35, id: 2 }, { total: 50 }]).to_s
-      # # => "id,total\n1,20\n2,35\n,50\n"
-      #
-      # sink = Mila::CSV::Sink.for([[:id, :total], [1, 20]], headers: false)
-      #
-      # sink.with_headers.header_values # => [:id, :total]
-      # sink.with_headers.to_s          # => "id,total\n1,20\n"
+      # Mila::CSV::Sink.for([[:id, :total], [1, 20]], headers: false).with_headers.to_s # => "id,total\n1,20\n"
       # ```
       def with_headers
-        first = first_record
-        return self unless first
+        with(headers: true)
+      end
 
-        header_values = first.header_values
-        raise ArgumentError, "Header extraction successful but no headers found" if header_values.empty?
-
-        records = enum.lazy.drop(first.header? ? 1 : 0)
-        with(headers: true, header_values:, enum: records.map { Record.new(it).values_at(*header_values) })
+      # Returns the field names of the first item.
+      #
+      # ```
+      # Mila::CSV::Sink.for([{ id: 1, total: 20 }]).header_values   # => [:id, :total]
+      # Mila::CSV::Sink.for([[:id, :total], [1, 20]]).header_values # => [:id, :total]
+      # Mila::CSV::Sink.for([]).header_values                       # => []
+      # ```
+      def header_values
+        source.first(1).flat_map { Record.new(it).header_values }
       end
 
       # Returns a sink that separates columns with `char`.
@@ -79,19 +77,25 @@ module Mila
       # io.string # => "id,total\n1,20\n"
       # ```
       def write(io)
-        ::CSV.new(io, **csv_options).tap { |csv| rows.each { csv << it } }
+        ::CSV.new(io, col_sep:).tap { |csv| each_row { csv << it } }
       end
 
       # Returns the CSV as a string.
       #
       # ```
       # Mila::CSV::Sink.for([{ id: 1, total: 20 }]).to_s # => "id,total\n1,20\n"
+      #
+      # Mila::CSV::Sink.for([{ id: 1, total: 20 }, { total: 35, id: 2 }, { total: 50 }]).to_s
+      # # => "id,total\n1,20\n2,35\n,50\n"
+      #
+      # Mila::CSV::Sink.for([[1, 20]]).to_s
+      # # => raises Mila::CSV::Error, "first row [1, 20] was taken as headers; pass headers: false to write it as data"
       # ```
       def to_s
-        ::CSV.generate(**csv_options) { |csv| rows.each { csv << it } }
+        ::CSV.generate(col_sep:) { |csv| each_row { csv << it } }
       end
 
-      # Returns the collection as a `CSV::Table`.
+      # Returns the collection as a `CSV::Table`, whose headers are the first row.
       #
       # ```
       # table = Mila::CSV::Sink.for([{ id: 1, total: 20 }, { id: 2, total: 35 }]).to_table
@@ -100,25 +104,49 @@ module Mila
       # table.to_a    # => [[:id, :total], [1, 20], [2, 35]]
       # ```
       def to_table
-        rows
-          .map { ::CSV::Row.new(header_values, it) }
-          .then { ::CSV::Table.new(it.to_a, headers: header_values) }
+        header_row, *rows = each_row.to_a
+        ::CSV::Table.new(rows.map { ::CSV::Row.new(header_row, it) }, headers: header_row.to_a)
       end
 
       private
 
-      def first_record
-        enum.first(1).map { Record.new(it) }.first
+      def each_row
+        return enum_for(__method__) unless block_given?
+
+        columns = nil
+        source.each do
+          record = Record.new(it)
+          next yield record.values_at(*columns) if columns
+
+          columns = columns_of(record)
+          yield header_row_for(columns) if headers
+          yield record.values_at(*columns) unless taken_as_headers?(record)
+        end
       end
 
-      def rows
-        enum.lazy.map { Record.new(it).values }
+      def columns_of(record)
+        return names_in_header_row(record) if taken_as_headers?(record)
+        return [] if record.positional?
+
+        record.header_values.tap do
+          raise Error, "first item #{record.item.inspect} has no fields to use as headers" if it.empty?
+        end
       end
 
-      def csv_options
-        return { col_sep: } unless headers
+      def names_in_header_row(record)
+        return record.header_values if record.item.all? { it in String | Symbol }
 
-        { col_sep:, headers: header_values, write_headers: true }
+        raise Error, "first row #{record.item.inspect} was taken as headers; pass headers: false to write it as data"
+      end
+
+      def header_row_for(columns)
+        return columns if headers == true
+
+        headers.map(&:to_sym)
+      end
+
+      def taken_as_headers?(record)
+        headers == true && record.positional?
       end
     end
   end

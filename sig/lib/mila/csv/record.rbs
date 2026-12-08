@@ -11,7 +11,7 @@ module Mila
 
       def initialize: (item: untyped) -> void
 
-      def header?: () -> bool
+      def positional?: () -> bool
 
       def fields?: () -> bool
 
@@ -20,6 +20,10 @@ module Mila
       def values: () -> Array[untyped]
 
       def values_at: (*Symbol names) -> Array[untyped]
+
+      private
+
+      def unsupported_item_message: () -> String
     end
   end
 end

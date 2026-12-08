@@ -23,13 +23,13 @@ module Mila
       # ```
       VALUE_SOURCES = [:values, :deconstruct].freeze
 
-      # Returns whether the item is an array, which makes it a header row when it comes first.
+      # Returns whether the item holds its values by position rather than by field name.
       #
       # ```
-      # Mila::CSV::Record.new([:id, :total]).header?        # => true
-      # Mila::CSV::Record.new({ id: 1, total: 20 }).header? # => false
+      # Mila::CSV::Record.new([:id, :total]).positional?        # => true
+      # Mila::CSV::Record.new({ id: 1, total: 20 }).positional? # => false
       # ```
-      def header?
+      def positional?
         item.is_a?(Array)
       end
 
@@ -41,7 +41,7 @@ module Mila
       # Mila::CSV::Record.new(1).fields?                    # => false
       # ```
       def fields?
-        header? || HEADER_SOURCES.any? { item.respond_to?(it) }
+        positional? || HEADER_SOURCES.any? { item.respond_to?(it) }
       end
 
       # Returns the field names of the item as symbols.
@@ -52,13 +52,13 @@ module Mila
       # Mila::CSV::Record.new({ "id" => 1, "total" => 20 }).header_values # => [:id, :total]
       # Mila::CSV::Record.new(["id", "total"]).header_values              # => [:id, :total]
       # Mila::CSV::Record.new(Point.new(1, 2)).header_values              # => [:x, :y]
-      # Mila::CSV::Record.new(1).header_values                            # => raises ArgumentError
+      # Mila::CSV::Record.new(1).header_values                            # => raises Mila::CSV::Error
       # ```
       def header_values
-        return item.map(&:to_sym) if header?
+        return item.map(&:to_sym) if positional?
 
         source = HEADER_SOURCES.find { item.respond_to?(it) }
-        raise ArgumentError, "Not supported #{item}" unless source
+        raise Error, unsupported_item_message unless source
 
         item.public_send(source).map(&:to_sym)
       end
@@ -71,14 +71,14 @@ module Mila
       # Mila::CSV::Record.new({ id: 1, total: 20 }).values # => [1, 20]
       # Mila::CSV::Record.new([1, 20]).values              # => [1, 20]
       # Mila::CSV::Record.new(Point.new(1, 2)).values      # => [1, 2]
-      # Mila::CSV::Record.new(1).values                    # => raises ArgumentError
+      # Mila::CSV::Record.new(1).values                    # => raises Mila::CSV::Error
       # ```
       def values
         source = VALUE_SOURCES.find { item.respond_to?(it) }
         return item.public_send(source) if source
         return item.deconstruct_keys(nil).values if item.respond_to?(:deconstruct_keys)
 
-        raise ArgumentError, "Not supported #{item}"
+        raise Error, unsupported_item_message
       end
 
       # Returns the values of the fields called `names`, in that order.
@@ -89,9 +89,15 @@ module Mila
       # Mila::CSV::Record.new([1, 20]).values_at(:total, :id)              # => [1, 20]
       # ```
       def values_at(*names)
-        return values if header?
+        return values if positional?
 
         header_values.zip(values).to_h.values_at(*names)
+      end
+
+      private
+
+      def unsupported_item_message
+        "cannot write #{item.inspect} (#{item.class}) as a CSV row; expected a Hash, Array, Struct, Data or CSV::Row"
       end
     end
   end

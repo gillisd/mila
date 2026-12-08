@@ -1,11 +1,6 @@
 module Mila
   module CSV
     module Setup
-      module ArrayMethods : ::Array[untyped]
-        include EnumerableMethods
-
-        def to_csv: (**untyped options) -> String
-      end
     end
   end
 end

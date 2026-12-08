@@ -17,7 +17,7 @@ module Mila
     # ```
     #
     module EnumerableMethods
-      # Writes the collection to `io` as CSV.
+      # Writes the collection to `io` as CSV, taking the same options as #to_csv.
       #
       # ```
       # orders = [{ id: 1, total: 20 }, { id: 2, total: 35 }]
@@ -28,17 +28,15 @@ module Mila
       #
       # File.open("orders.csv", "w") { orders.write_csv(it, headers: [:order, :amount]) }
       # ```
-      #
-      # See #to_csv for the options.
-      def write_csv(io, headers: true, **options)
-        to_csv_stream(headers:, **options)
+      def write_csv(io, headers: true, col_sep: ",")
+        to_csv_stream(headers:, col_sep:)
           .write(io)
       end
 
       # Returns the collection as a CSV string.
       #
       # ```
-      # orders = [{ id: 1, total: 20 }, { id: 2, total: 35 }]
+      # orders = [{ id: 1, total: 20 }, { total: 35, id: 2 }]
       #
       # orders.to_csv                             # => "id,total\n1,20\n2,35\n"
       # orders.to_csv(headers: false)             # => "1,20\n2,35\n"
@@ -47,13 +45,15 @@ module Mila
       #
       # [[:id, :total], [1, 20], [2, 35]].to_csv  # => "id,total\n1,20\n2,35\n"
       # [[1, 20], [2, 35]].to_csv(headers: false) # => "1,20\n2,35\n"
+      # [[1, 20], [2, 35]].to_csv
+      # # => raises Mila::CSV::Error, "first row [1, 20] was taken as headers; pass headers: false to write it as data"
       #
       # Point = Struct.new(:x, :y)
       #
       # [Point.new(1, 2)].to_csv # => "x,y\n1,2\n"
       # ```
-      def to_csv(headers: true, **options)
-        to_csv_stream(headers:, **options)
+      def to_csv(headers: true, col_sep: ",")
+        to_csv_stream(headers:, col_sep:)
           .to_s
       end
 
@@ -65,8 +65,8 @@ module Mila
       # orders.to_tsv                 # => "id\ttotal\n1\t20\n2\t35\n"
       # orders.to_tsv(headers: false) # => "1\t20\n2\t35\n"
       # ```
-      def to_tsv(headers: true, **options)
-        to_csv_stream(headers:, **options)
+      def to_tsv(headers: true)
+        to_csv_stream(headers:)
           .with_delim("\t")
           .to_s
       end
@@ -80,8 +80,8 @@ module Mila
       # table[:total] # => [20, 35]
       # table.to_a    # => [[:id, :total], [1, 20], [2, 35]]
       # ```
-      def to_csv_table(headers: true, **options)
-        to_csv_stream(headers:, **options)
+      def to_csv_table(headers: true)
+        to_csv_stream(headers:)
           .to_table
       end
 
@@ -94,8 +94,8 @@ module Mila
       # stream.to_s                 # => "id,total\n1,20\n2,35\n"
       # stream.with_delim("|").to_s # => "id|total\n1|20\n2|35\n"
       # ```
-      def to_csv_stream(headers: true, **options)
-        Sink.for(self, headers:, **options)
+      def to_csv_stream(headers: true, col_sep: ",")
+        Sink.for(self, headers:, col_sep:)
       end
     end
   end

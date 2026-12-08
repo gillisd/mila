@@ -24,6 +24,10 @@ module Mila
       def test_set_to_csv
         assert_equal "name,size\na,1\n", Set.new(records).to_csv
       end
+
+      def test_to_csv_writes_a_flat_array_as_one_line
+        assert_equal "1,20\n", [1, 20].to_csv
+      end
     end
   end
 end

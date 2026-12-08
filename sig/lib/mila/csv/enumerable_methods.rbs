@@ -5,9 +5,9 @@ module Mila
 
       def to_csv: (?headers: headers, ?col_sep: String) -> String
 
-      def to_tsv: (?headers: headers, ?col_sep: String) -> String
+      def to_tsv: (?headers: headers) -> String
 
-      def to_csv_table: (?headers: headers, ?col_sep: String) -> ::CSV::Table[::CSV::Row]
+      def to_csv_table: (?headers: headers) -> ::CSV::Table[::CSV::Row]
 
       def to_csv_stream: (?headers: headers, ?col_sep: String) -> Sink
     end
