@@ -219,7 +219,7 @@ module Mila
       # refund.amount = 5 # => raises Mila::Lockable::LockedWriterError
       # ```
       def lock_writers(*attributes, on: :lock_writers!, message: DEFAULT_ERROR_MESSAGE)
-        include Backstop.new(on)
+        include Backstop.new(on) unless method_defined?(on) || private_method_defined?(on)
         prepend Latch.new(on, writer_lock: WriterLock.new(attributes, message:))
       end
 
