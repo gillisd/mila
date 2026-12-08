@@ -32,6 +32,10 @@ module Mila
           with_subject { assert_equal "plain text\n", it.read }
         end
 
+        def test_read_continues_through_the_open_file
+          with_subject { assert_equal ["pla", "in t"], [it.read(3), it.read(4)] }
+        end
+
         def test_delegates_file_methods
           with_subject { refute_predicate it, :closed? }
         end

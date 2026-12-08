@@ -4,6 +4,7 @@ module Mila
   module Testing
     class FixturesTest < ::Minitest::Test
       include Fixtures
+      include ::Support::Rescue
 
       def tmpdir
         @tmpdir ||= Pathname(Dir.mktmpdir)
@@ -37,11 +38,24 @@ module Mila
         assert_equal "plain text\n", load_fixture("note.txt")
       end
 
-      def test_load_fixture_as_hash
-        tmpdir.join("data.txt").write('{"id": 1}')
-        fixture = stub(:fixtures_dir, tmpdir) { load_fixture("data.txt", format: :hash) }
+      def test_load_fixture_reads_gzipped_json_as_json
+        assert_equal({ id: 1 }, load_fixture("order.json.gz"))
+      end
 
-        assert_equal({ id: 1 }, fixture)
+      def test_load_fixture_names_a_fixture_that_is_not_json
+        assert_match(/\Abroken\.json: /, error_from { load_fixture("broken.json") }.message)
+      end
+
+      def test_load_fixture_reads_any_file_as_json
+        assert_equal({ id: 1 }, load_fixture("order.txt", format: :json))
+      end
+
+      def test_including_fixtures_before_configuring_names_the_missing_setting
+        message = Mila::Testing.stub(:configuration, Configuration.new) do
+          error_from { Class.new { include Mila::Testing::Fixtures } }.message
+        end
+
+        assert_equal "configure Mila::Testing with a root_dir before including Mila::Testing::Fixtures", message
       end
 
       def configured_for(dir, &)

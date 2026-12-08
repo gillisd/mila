@@ -5,6 +5,12 @@ module Mila
         def initialize: (File file) -> void
 
         def pathname: () -> Pathname
+
+        def extname: () -> String
+
+        def basename: (?String suffix) -> Pathname
+
+        def dirname: () -> Pathname
       end
     end
   end

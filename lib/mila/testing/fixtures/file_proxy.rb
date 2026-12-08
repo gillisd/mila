@@ -1,7 +1,7 @@
 module Mila
   module Testing
     module Fixtures
-      # FileProxy is an open fixture file that also answers the methods of its `Pathname`.
+      # FileProxy is an open fixture file that also answers `extname`, `basename` and `dirname`.
       #
       # ```
       # with_fixture("order.json") do |file|
@@ -25,7 +25,7 @@ module Mila
           __getobj__.path.to_pathname
         end
 
-        def_delegators :pathname, *(Pathname.public_instance_methods - Object.methods).grep_v(/\A_/)
+        def_delegators :pathname, :extname, :basename, :dirname
       end
     end
   end

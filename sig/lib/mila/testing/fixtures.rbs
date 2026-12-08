@@ -3,9 +3,11 @@ module Mila
     module Fixtures
       READERS: Hash[String, Symbol]
 
-      type format = :auto | :string | :hash
+      type format = :auto | :string | :json
 
       def self.included: (Module base) -> void
+
+      def self.configured_fixtures_dir: () -> Pathname
 
       def fixtures_dir: () -> Pathname
 
@@ -15,13 +17,21 @@ module Mila
 
       private
 
+      def handle_auto: (FileProxy io) -> untyped
+
       def handle_text: (FileProxy io) -> String
 
       def handle_jsonl: (FileProxy io) -> Array[untyped]
 
       def handle_json: (FileProxy io) -> untyped
 
-      def handle_gzip: (FileProxy io) -> String
+      def handle_gzip: (FileProxy io) -> untyped
+
+      def unzipped: (FileProxy io) -> FileProxy
+
+      def parse_json: (String text) -> untyped
+
+      def naming_json_failures: [T] (String | Pathname label) { () -> T } -> T
     end
   end
 end

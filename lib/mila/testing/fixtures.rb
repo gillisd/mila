@@ -40,9 +40,16 @@ module Mila
 
       def self.included(base) # :nodoc:
         super
-        dir = Ractor.make_shareable(Testing.configuration.fixtures_dir, copy: true)
+        dir = Ractor.make_shareable(configured_fixtures_dir, copy: true)
         base.include(Module.new { define_method(:fixtures_dir, &Ractor.shareable_proc { dir }) })
       end
+
+      def self.configured_fixtures_dir # :nodoc:
+        Testing.configuration.fixtures_dir
+      rescue Error
+        raise Error, "configure Mila::Testing with a root_dir before including #{name}"
+      end
+      private_class_method :configured_fixtures_dir
 
       # Returns the content of a fixture, read according to its file extension.
       #
@@ -50,19 +57,21 @@ module Mila
       # load_fixture("order.json")   # => {id: 1, total: 20}
       # load_fixture("orders.jsonl") # => [{id: 1}, {id: 2}]
       # load_fixture("page.html.gz") # => "<html>...</html>"
+      # load_fixture("order.json.gz") # => {id: 1}
       # load_fixture("note.txt")     # => "plain text\n"
       # load_fixture("ORDER.JSON")   # => {id: 1, total: 20}
       #
       # load_fixture("order.json", format: :string) # => "{\"id\": 1, \"total\": 20}\n"
-      # load_fixture("order.txt", format: :hash)    # => {id: 1, total: 20}
+      # load_fixture("order.txt", format: :json)    # => {id: 1, total: 20}
       # load_fixture("order.json", format: :xml)    # => raises ArgumentError
+      # load_fixture("broken.json")                 # => raises JSON::ParserError: broken.json: unexpected end of input at line 1 column 7
       # ```
       def load_fixture(name, format: :auto)
         with_fixture(name) do
           case format
           in :string then it.read
-          in :hash then handle_json(it)
-          in :auto then send(READERS.fetch(it.extname.downcase, :handle_text), it)
+          in :json then handle_json(it)
+          in :auto then handle_auto(it)
           else raise ArgumentError, "Unsupported output format: #{format}"
           end
         end
@@ -85,6 +94,10 @@ module Mila
 
       private
 
+      def handle_auto(io)
+        send(READERS.fetch(io.extname.downcase, :handle_text), io)
+      end
+
       def handle_text(io)
         io.read
       end
@@ -92,15 +105,33 @@ module Mila
       def handle_jsonl(io)
         io
           .each_line
-          .map { ::JSON.parse(it, symbolize_names: true) }
+          .with_index(1)
+          .map { |line, number| naming_json_failures("#{io.basename}:#{number}") { parse_json(line) } }
       end
 
       def handle_json(io)
-        ::JSON.parse(io.read, symbolize_names: true)
+        naming_json_failures(io.basename) { parse_json(io.read) }
       end
 
       def handle_gzip(io)
-        Zlib::GzipReader.wrap(io, &:read)
+        handle_auto(unzipped(io))
+      end
+
+      def unzipped(io)
+        inner_path = io.pathname.sub_ext("").to_s
+        file = StringIO.new(Zlib::GzipReader.wrap(io, &:read))
+        file.define_singleton_method(:path) { inner_path }
+        FileProxy.new(file)
+      end
+
+      def parse_json(text)
+        ::JSON.parse(text, symbolize_names: true)
+      end
+
+      def naming_json_failures(label)
+        yield
+      rescue ::JSON::ParserError => e
+        raise e.class, "#{label}: #{e.message}"
       end
     end
   end

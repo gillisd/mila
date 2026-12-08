@@ -17,7 +17,7 @@ module Mila
       end
 
       def test_self_parse_payload_json
-        load_fixture("keepacache.json", format: :hash) => { payload: }
+        load_fixture("keepacache.json", format: :json) => { payload: }
         response = Response.parse(payload.to_json)
 
         assert_equal 53_590, response.tokens_left
