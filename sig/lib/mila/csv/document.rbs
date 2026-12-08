@@ -32,11 +32,17 @@ module Mila
       def each_row: () { (Array[untyped]) -> void } -> void
                   | () -> Enumerator[Array[untyped], void]
 
-      def begin_with: (Record record) { (Array[untyped]) -> void } -> Array[Symbol]
+      def columns_after_yielding: (Record record) { (Array[untyped]) -> void } -> Array[Symbol]
 
       def columns_of: (Record record) -> Array[Symbol]
 
       def names_of: (Record record) -> Array[Symbol]
+
+      def names_taken_as_headers: (Record record) -> Array[Symbol]
+
+      def reject_empty: (Record record) -> void
+
+      def text_names?: (Record record) -> bool
 
       def header_row_for: (Array[Symbol] columns) -> Array[Symbol]
 

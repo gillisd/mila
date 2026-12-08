@@ -95,7 +95,7 @@ module Mila
       # # => "id,total\n1,20\n2,35\n,50\n"
       #
       # Mila::CSV::Document.for([[1, 20]]).to_s
-      # # => raises Mila::CSV::Error, "first row [1, 20] was taken as headers; pass headers: false to write it as data"
+      # # => raises Mila::CSV::Error, "first item [1, 20] was taken as headers; pass headers: false to write it as data"
       # ```
       def to_s
         ::CSV.generate(col_sep:) { |csv| each_row { csv << it } }
@@ -125,12 +125,12 @@ module Mila
           if columns
             yield record.values_at(*columns)
           else
-            columns = begin_with(record) { yield it }
+            columns = columns_after_yielding(record) { yield it }
           end
         end
       end
 
-      def begin_with(record)
+      def columns_after_yielding(record)
         columns = columns_of(record)
         yield header_row_for(columns) if headers
         yield record.values_at(*columns) unless taken_as_headers?(record)
@@ -138,17 +138,32 @@ module Mila
       end
 
       def columns_of(record)
-        raise Error, "first item #{record.item.inspect} has no fields to use as columns" if record.values.empty?
-        return [] if record.positional? && !taken_as_headers?(record)
+        reject_empty(record)
+        return names_taken_as_headers(record) if taken_as_headers?(record)
+        return [] if record.positional?
 
-        names_of(record)
+        record.header_values
       end
 
       def names_of(record)
-        return record.header_values unless record.positional?
-        return record.header_values if record.item.all? { it in String | Symbol }
+        reject_empty(record)
+        return record.header_values if text_names?(record)
 
-        raise Error, "first row #{record.item.inspect} was taken as headers; pass headers: false to write it as data"
+        raise Error, "first item #{record.item.inspect} has values that are not text, so it has no header values"
+      end
+
+      def names_taken_as_headers(record)
+        return record.header_values if text_names?(record)
+
+        raise Error, "first item #{record.item.inspect} was taken as headers; pass headers: false to write it as data"
+      end
+
+      def reject_empty(record)
+        raise Error, "first item #{record.item.inspect} has no fields to use as columns" if record.values.empty?
+      end
+
+      def text_names?(record)
+        !record.positional? || record.item.all? { it in String | Symbol }
       end
 
       def header_row_for(columns)

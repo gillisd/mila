@@ -38,7 +38,7 @@ module Mila
       # [[:id, :total], [1, 20], [2, 35]].to_csv  # => "id,total\n1,20\n2,35\n"
       # [[1, 20], [2, 35]].to_csv(headers: false) # => "1,20\n2,35\n"
       # [[1, 20], [2, 35]].to_csv
-      # # => raises Mila::CSV::Error, "first row [1, 20] was taken as headers; pass headers: false to write it as data"
+      # # => raises Mila::CSV::Error, "first item [1, 20] was taken as headers; pass headers: false to write it as data"
       #
       # Point = Struct.new(:x, :y)
       #
@@ -77,8 +77,9 @@ module Mila
           .to_table
       end
 
-      # Returns the Document for the collection, which can be written more than one way. Each write reads the
-      # collection again, so a collection that can only be read once is written once.
+      # Returns the Document for the collection, which can be written more than one way. Each write, and
+      # Document#header_values, reads the collection again: on a collection that can only be read once,
+      # header_values takes the first item, and the next write loses it.
       #
       # ```
       # document = [{ id: 1, total: 20 }, { id: 2, total: 35 }].to_csv_document
