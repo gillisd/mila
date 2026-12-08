@@ -28,6 +28,8 @@ module Mila
 
       private
 
+      def first_record: () -> Record?
+
       def rows: () -> Enumerator::Lazy[Array[untyped], void]
 
       def csv_options: () -> Hash[Symbol, untyped]

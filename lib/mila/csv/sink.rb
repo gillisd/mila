@@ -48,14 +48,14 @@ module Mila
       # sink.with_headers.to_s          # => "id,total\n1,20\n"
       # ```
       def with_headers
-        first = Record.new(enum.peek)
+        first = first_record
+        return self unless first
+
         header_values = first.header_values
         raise ArgumentError, "Header extraction successful but no headers found" if header_values.empty?
 
-        records = first.header? ? enum.lazy.drop(1) : enum.lazy
+        records = enum.lazy.drop(first.header? ? 1 : 0)
         with(headers: true, header_values:, enum: records.map { Record.new(it).values_at(*header_values) })
-      rescue StopIteration
-        self
       end
 
       # Returns a sink that separates columns with `char`.
@@ -106,6 +106,10 @@ module Mila
       end
 
       private
+
+      def first_record
+        enum.first(1).map { Record.new(it) }.first
+      end
 
       def rows
         enum.lazy.map { Record.new(it).values }

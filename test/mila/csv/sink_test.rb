@@ -27,6 +27,16 @@ module Mila
         assert_equal [2, 3], Sink.for([{ a: 1, b: 2 }, { b: 3, a: 4 }]).to_table[:b]
       end
 
+      def test_to_s_of_a_lazy_enumerator
+        assert_equal "a\n1\n", Sink.for([{ a: 1 }].lazy).to_s
+      end
+
+      def test_with_headers_keeps_stop_iteration_from_the_source
+        source = Enumerator.new { raise StopIteration, "source ran out" }
+
+        assert_raises(StopIteration) { Sink.for(source) }
+      end
+
       def test_self_for_extracts_header_values
         assert_equal [:name, :size], subject.header_values
       end
