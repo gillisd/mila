@@ -34,7 +34,9 @@ module Mila
 
       def latch: (interned name) -> void
 
-      def own_method?: (interned name) -> bool
+      def defines_method?: (interned name) -> bool
+
+      def verify_writer: (interned attribute) -> void
 
       def latched: (interned name) -> Proc
     end

@@ -10,10 +10,14 @@ module Mila
       attr_accessor :color, :size, :age, :name, :description, :hue, :tint, :price, :finish
       attr_reader :label
 
+      def label=(value)
+        @label = value.to_s.upcase
+      end
+
       lock_writer :color, on: :lock_color!
       lock_writers :size, :age, on: :lock_dimensions!
       lock_writer :name, on: :lock_name!, message: "Custom error"
-      lock_writer :description, on: :lock_with_return!
+      lock_writer :description
       lock_writer :hue, on: :lock_shade!
       lock_writer :tint, on: :lock_shade!
       lock_writer :label
@@ -30,13 +34,17 @@ module Mila
 
       lock_writer :finish, on: :seal!
 
-      def lock_with_return!
+      def lock_color!; end
+
+      def lock_dimensions!; end
+
+      def lock_name!; end
+
+      def lock_shade!; end
+
+      def lock_writers!
         super
         "locked successfully"
-      end
-
-      def label=(value)
-        @label = value.to_s.upcase
       end
     end
 
@@ -44,6 +52,8 @@ module Mila
       attr_accessor :weight
 
       lock_writer :weight, on: :lock_weight!
+
+      def lock_weight!; end
 
       def lock_color!
         @custom_lock_called = true
@@ -155,11 +165,11 @@ module Mila
     end
 
     def test_lock_method_can_be_overridden
-      assert_equal "locked successfully", subject.lock_with_return!
+      assert_equal "locked successfully", subject.lock_writers!
     end
 
     def test_overridden_lock_method_still_locks
-      subject.lock_with_return!
+      subject.lock_writers!
 
       assert_raises(Lockable::LockedWriterError) { subject.description = "changed" }
     end
@@ -192,10 +202,6 @@ module Mila
       assert_equal "2 coats of oil", subject.finish
     end
 
-    def test_lock_method_without_a_body_returns_the_object
-      assert_same subject, subject.lock_color!
-    end
-
     def test_shared_lock_method_locks_the_first_declaration
       subject.lock_shade!
 
@@ -206,12 +212,6 @@ module Mila
       subject.lock_shade!
 
       assert_raises(Lockable::LockedWriterError) { subject.tint = 1 }
-    end
-
-    def test_lock_writer_defaults_the_lock_method
-      subject.lock_writer!
-
-      assert_raises(Lockable::LockedWriterError) { subject.label = "x" }
     end
 
     def test_custom_writer_works_before_lock

@@ -7,14 +7,14 @@ module Mila
   #
   #   attr_accessor :total
   #
-  #   lock_writer :total, on: :finalize!
+  #   lock_writer :total
   # end
   #
   # order = Order.new
   # order.total = 20
-  # order.finalize!
-  # order.total      # => 20
-  # order.total = 35 # => raises Mila::Lockable::LockedWriterError
+  # order.lock_writers! # => order
+  # order.total         # => 20
+  # order.total = 35    # => raises Mila::Lockable::LockedWriterError
   # ```
   #
   module Lockable
@@ -116,13 +116,13 @@ module Mila
       #
       #   attr_accessor :total
       #
-      #   lock_writer :total, on: :finalize!
+      #   lock_writer :total
       # end
       #
       # order = Order.new
       # order.total = 20
-      # order.finalize!
-      # order.total = 35 # => raises Mila::Lockable::LockedWriterError
+      # order.lock_writers! # => order
+      # order.total = 35    # => raises Mila::Lockable::LockedWriterError
       #
       # Order.new.total = 35 # => 35
       #
@@ -153,10 +153,20 @@ module Mila
       # end
       #
       # draft = Draft.new
-      # draft.lock_writer!
+      # draft.lock_writers!
       # draft.title = "Hello" # => raises Mila::Lockable::LockedWriterError: Published: title
+      #
+      # class Ticket
+      #   include Mila::Lockable
+      #
+      #   attr_accessor :seat
+      #
+      #   lock_writer :seat, on: :print!
+      # end
+      #
+      # Ticket.new.print! # => raises NoMethodError
       # ```
-      def lock_writer(attribute, on: :lock_writer!, message: DEFAULT_ERROR_MESSAGE)
+      def lock_writer(attribute, on: :lock_writers!, message: DEFAULT_ERROR_MESSAGE)
         lock_writers(attribute, on:, message:)
       end
 
@@ -169,11 +179,13 @@ module Mila
       #   attr_accessor :currency, :note
       #
       #   lock_writers :currency, :note, on: :ship!, message: "Shipped orders are final"
+      #
+      #   def ship! = "shipped"
       # end
       #
       # order = Order.new
       # order.currency = "USD"
-      # order.ship!
+      # order.ship!            # => "shipped"
       # order.currency         # => "USD"
       # order.note = "Fragile" # => raises Mila::Lockable::LockedWriterError: Shipped orders are final: note
       #
@@ -188,11 +200,21 @@ module Mila
       # refund = Refund.new
       # refund.lock_writers!
       # refund.amount = 5 # => raises Mila::Lockable::LockedWriterError
+      #
+      # class Payout
+      #   include Mila::Lockable
+      #
+      #   attr_accessor :amount
+      #
+      #   lock_writers :amont # => raises ArgumentError: Cannot lock amont=: Payout defines no such writer
+      # end
       # ```
       def lock_writers(*attributes, on: :lock_writers!, message: DEFAULT_ERROR_MESSAGE)
-        include Backstop.new(on) unless method_defined?(on) || private_method_defined?(on)
+        attributes.each { verify_writer(it) }
+        include Backstop.new(on) if on == :lock_writers! && writer_locks_on(on).empty?
         latch on unless writer_locks.key?(on)
-        (writer_locks[on] ||= []) << WriterLock.new(attributes, message:)
+        locks = [*writer_locks.fetch(on, []), WriterLock.new(attributes, message:)].freeze
+        @writer_locks = writer_locks.merge(on => locks).freeze
       end
 
       # Returns the writer locks declared in the class, by the name of the method that applies them.
@@ -204,13 +226,16 @@ module Mila
       #   attr_accessor :currency, :note
       #
       #   lock_writers :currency, :note, on: :ship!
+      #
+      #   def ship! = "shipped"
       # end
       #
-      # Order.writer_locks.keys        # => [:ship!]
+      # Order.writer_locks.keys         # => [:ship!]
       # Order.writer_locks[:ship!].one? # => true
+      # Order.writer_locks.frozen?      # => true
       # ```
       def writer_locks
-        @writer_locks ||= {}
+        @writer_locks ||= {}.freeze
       end
 
       # Returns the writer locks that the method called `name` applies, inherited ones included.
@@ -242,7 +267,7 @@ module Mila
         @latching = true
         visibility = [:private, :protected].find { send(:"#{it}_method_defined?", name) } || :public
         body = latched(name)
-        remove_method(name) if own_method?(name)
+        remove_method(name) if defines_method?(name)
         define_method(name, &body)
         alias_method name, name
         send(visibility, name)
@@ -250,12 +275,19 @@ module Mila
         @latching = false
       end
 
-      def own_method?(name)
+      def defines_method?(name)
         method_defined?(name, false) || private_method_defined?(name, false)
       end
 
+      def verify_writer(attribute)
+        writer = :"#{attribute}="
+        return if method_defined?(writer) || private_method_defined?(writer)
+
+        raise ArgumentError, "Cannot lock #{writer}: #{self} defines no such writer"
+      end
+
       def latched(name)
-        own = instance_method(name) if own_method?(name)
+        own = instance_method(name) if defines_method?(name)
         proc do |*args, **options, &block|
           result = own ? own.bind_call(self, *args, **options, &block) : super(*args, **options, &block)
           singleton_class.prepend(*self.class.writer_locks_on(name)) unless frozen?

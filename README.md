@@ -39,16 +39,24 @@ same methods to every enumerable without `using`.
 class Order
   include Mila::Lockable
 
-  attr_accessor :total
+  attr_accessor :total, :note
 
-  lock_writer :total, on: :finalize!
+  lock_writer :total
+  lock_writer :note, on: :ship!
+
+  def ship! = "shipped"
 end
 
 order = Order.new
 order.total = 20
-order.finalize!
-order.total = 35 # raises Mila::Lockable::LockedWriterError
+order.lock_writers! # => order
+order.total = 35    # raises Mila::Lockable::LockedWriterError
+order.ship!         # => "shipped"
+order.note = "Late" # raises Mila::Lockable::LockedWriterError
 ```
+
+`lock_writers!` is provided; a custom `on:` names a method the class defines. Locking an attribute
+before its writer is defined raises `ArgumentError`.
 
 ### Shell
 
