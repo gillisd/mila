@@ -3,6 +3,8 @@ require_relative "../../test_helper"
 module Mila
   module Refinements
     class StringTest < ::Minitest::Test
+      include Support::Rescue
+
       using Refinements::String
 
       def test_camelize
@@ -83,6 +85,10 @@ module Mila
 
       def test_increment_version_single_component
         assert_equal "1", "0".increment_version
+      end
+
+      def test_increment_version_rejects_a_non_numeric_last_component
+        assert_kind_of(ArgumentError, error_from { "1.2.beta".increment_version })
       end
 
       def test_increment_version_many_components

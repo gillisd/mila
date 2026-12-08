@@ -50,9 +50,11 @@ module Mila
           # ```
           # Time.at_kts(8_378_640).utc # => 2026-12-06 12:00:00 UTC
           # Time.at_kts("0").utc       # => 2011-01-01 00:00:00 UTC
+          # Time.at_kts(nil)             # raises TypeError
+          # Time.at_kts("x")             # raises ArgumentError
           # ```
           def at_kts(int)
-            Mila::Keepa::Helper.at_kts(int.to_i)
+            Mila::Keepa::Helper.at_kts(Integer(int))
           end
         end
       end

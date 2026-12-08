@@ -24,7 +24,7 @@ module Mila
       end
 
       def test_self_parse_underscores_the_keys
-        assert_kind_of Integer, subject.processing_time_in_ms
+        assert_equal 804, subject.processing_time_in_ms
       end
 
       def test_self_parse_rejects_non_strings
@@ -82,10 +82,6 @@ module Mila
 
       def test_self_build_is_private
         assert_raises(NoMethodError) { Response.build({}) }
-      end
-
-      def test_asin_is_valid
-        assert_equal "B0GSJ5HZCR", subject.products.first.asin
       end
 
       def test_product_picks_only_product

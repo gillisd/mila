@@ -30,6 +30,5 @@ end
 Zeitwerk::Loader.new.tap do
   it.push_dir Mila::Testing.configuration.support_dir, namespace: Support
   it.ignore("**/*_test.rb")
-  it.collapse(Mila::Testing.configuration.lib_dir / "mila/concerns/**/*")
   it.setup
 end

@@ -51,7 +51,7 @@ module Mila
   #
   # ```
   # Mila::LOADER.tag        # => "mila"
-  # Mila::LOADER.eager_load # => nil
+  # Mila::LOADER.eager_load
   # ```
   LOADER = Zeitwerk::Loader.for_gem(warn_on_extra_files: false).tap do
     it.inflector.inflect INFLECTIONS

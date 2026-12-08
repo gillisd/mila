@@ -81,10 +81,11 @@ module Mila
       # "0.0.1".increment_version # => "0.0.2"
       # "1.2.9".increment_version # => "1.2.10"
       # "2".increment_version     # => "3"
+      # "1.2.beta".increment_version # raises ArgumentError
       # ```
       def increment_version
         components = split(".")
-        components[-1] = (components[-1].to_i + 1).to_s
+        components[-1] = (Integer(components[-1]) + 1).to_s
         components.join(".")
       end
     end

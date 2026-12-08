@@ -5,6 +5,8 @@ module Mila
   module Refinements
     module KeepaTest
       class TimeTest < ::Minitest::Test
+        include Support::Rescue
+
         using Keepa
 
         def subject
@@ -18,9 +20,19 @@ module Mila
         def test_self_at_kts
           assert_equal subject, Time.at_kts(4_891_940)
         end
+
+        def test_self_at_kts_rejects_nil
+          assert_kind_of(TypeError, error_from { Time.at_kts(nil) })
+        end
+
+        def test_self_at_kts_rejects_text
+          assert_kind_of(ArgumentError, error_from { Time.at_kts("x") })
+        end
       end
 
       class DateTimeTest < ::Minitest::Test
+        include Support::Rescue
+
         using Keepa
 
         def subject
@@ -33,6 +45,14 @@ module Mila
 
         def test_self_at_kts
           assert_equal subject, DateTime.at_kts(4_891_940)
+        end
+
+        def test_self_at_kts_rejects_nil
+          assert_kind_of(TypeError, error_from { DateTime.at_kts(nil) })
+        end
+
+        def test_self_at_kts_rejects_text
+          assert_kind_of(ArgumentError, error_from { DateTime.at_kts("x") })
         end
       end
     end

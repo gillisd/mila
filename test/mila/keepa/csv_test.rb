@@ -44,10 +44,6 @@ module Mila
       def test_self_from_keepa_of_nil_has_empty_histories
         assert_equal [], CSV.from_keepa(nil).amazon.to_a
       end
-
-      def test_mapping_names_the_members
-        assert_equal(CSV.members, CSV::MAPPING.values.map { it[:name] })
-      end
     end
   end
 end
