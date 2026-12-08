@@ -91,6 +91,10 @@ module Mila
         assert_kind_of(ArgumentError, error_from { "1.2.beta".increment_version })
       end
 
+      def test_increment_version_reads_zero_padded_components_as_decimal
+        assert_equal "1.2.11", "1.2.010".increment_version
+      end
+
       def test_increment_version_many_components
         assert_equal "1.2.3.4.5.6", "1.2.3.4.5.5".increment_version
       end

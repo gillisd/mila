@@ -21,6 +21,10 @@ module Mila
           assert_equal subject, Time.at_kts(4_891_940)
         end
 
+        def test_self_at_kts_reads_zero_padded_text_as_decimal
+          assert_equal Time.at_kts(10), Time.at_kts("0010")
+        end
+
         def test_self_at_kts_rejects_nil
           assert_kind_of(TypeError, error_from { Time.at_kts(nil) })
         end
@@ -45,6 +49,10 @@ module Mila
 
         def test_self_at_kts
           assert_equal subject, DateTime.at_kts(4_891_940)
+        end
+
+        def test_self_at_kts_reads_zero_padded_text_as_decimal
+          assert_equal DateTime.at_kts(10), DateTime.at_kts("0010")
         end
 
         def test_self_at_kts_rejects_nil

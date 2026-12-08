@@ -78,14 +78,15 @@ module Mila
       # Returns the version with its last component incremented.
       #
       # ```
-      # "0.0.1".increment_version # => "0.0.2"
-      # "1.2.9".increment_version # => "1.2.10"
-      # "2".increment_version     # => "3"
+      # "0.0.1".increment_version    # => "0.0.2"
+      # "1.2.9".increment_version    # => "1.2.10"
+      # "2".increment_version        # => "3"
+      # "1.2.010".increment_version  # => "1.2.11"
       # "1.2.beta".increment_version # raises ArgumentError
       # ```
       def increment_version
         components = split(".")
-        components[-1] = (Integer(components[-1]) + 1).to_s
+        components[-1] = (Integer(components[-1], 10) + 1).to_s
         components.join(".")
       end
     end
