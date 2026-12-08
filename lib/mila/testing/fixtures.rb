@@ -64,7 +64,7 @@ module Mila
       # load_fixture("order.json", format: :string) # => "{\"id\": 1, \"total\": 20}\n"
       # load_fixture("order.txt", format: :json)    # => {id: 1, total: 20}
       # load_fixture("order.json", format: :xml)    # => raises ArgumentError
-      # load_fixture("broken.json")                 # => raises JSON::ParserError: broken.json: unexpected end of input at line 1 column 7
+      # load_fixture("broken.json")                 # => raises JSON::ParserError: "broken.json: .."
       # ```
       def load_fixture(name, format: :auto)
         with_fixture(name) do
