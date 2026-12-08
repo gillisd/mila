@@ -33,6 +33,20 @@ module Mila
       lock_writer :wall, on: :hang!
     end
 
+    class Sketch
+      include Mila::Lockable
+
+      attr_accessor :line
+
+      lock_writer :line, on: :ink!
+
+      private
+
+      def ink!
+        "inked"
+      end
+    end
+
     def portrait
       @portrait ||= Portrait.new
     end
@@ -55,6 +69,27 @@ module Mila
 
     def test_private_lock_method_still_runs
       assert_equal "hung", portrait.send(:hang!)
+    end
+
+    def test_private_lock_method_stays_private
+      refute_respond_to portrait, :hang!
+    end
+
+    def test_private_lock_method_locks
+      portrait.send(:hang!)
+
+      assert_raises(Lockable::LockedWriterError) { portrait.wall = "north" }
+    end
+
+    def test_own_private_lock_method_stays_private
+      refute_respond_to Sketch.new, :ink!
+    end
+
+    def test_own_private_lock_method_locks
+      sketch = Sketch.new
+      sketch.send(:ink!)
+
+      assert_raises(Lockable::LockedWriterError) { sketch.line = 1 }
     end
   end
 end

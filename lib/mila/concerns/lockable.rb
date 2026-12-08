@@ -84,11 +84,24 @@ module Mila
       # ```
       def initialize(name, writer_lock:)
         super()
+        @name = name
         define_method(name) do |*args, **options, &block|
           result = defined?(super) ? super(*args, **options, &block) : self
           singleton_class.prepend writer_lock
           result
         end
+      end
+
+      def prepend_features(base) # :nodoc:
+        owner = base.ancestors.grep_v(Latch).find { it.method_defined?(@name, false) || private_in?(it) }
+        owner && private_in?(owner) ? private(@name) : public(@name)
+        super
+      end
+
+      private
+
+      def private_in?(owner)
+        owner.private_method_defined?(@name, false)
       end
     end
 
