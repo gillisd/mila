@@ -51,6 +51,7 @@ module Mila
       # load_fixture("orders.jsonl") # => [{id: 1}, {id: 2}]
       # load_fixture("page.html.gz") # => "<html>...</html>"
       # load_fixture("note.txt")     # => "plain text\n"
+      # load_fixture("ORDER.JSON")   # => {id: 1, total: 20}
       #
       # load_fixture("order.json", format: :string) # => "{\"id\": 1, \"total\": 20}\n"
       # load_fixture("order.txt", format: :hash)    # => {id: 1, total: 20}
@@ -61,7 +62,7 @@ module Mila
           case format
           in :string then it.read
           in :hash then handle_json(it)
-          in :auto then send(READERS.fetch(it.extname, :handle_text), it)
+          in :auto then send(READERS.fetch(it.extname.downcase, :handle_text), it)
           else raise ArgumentError, "Unsupported output format: #{format}"
           end
         end

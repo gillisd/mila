@@ -114,6 +114,13 @@ module Mila
         assert_includes load_in_ractor("json_2.html.gz"), "<!DOCTYPE html>"
       end
 
+      def test_load_fixture_reads_an_upper_case_extension
+        tmpdir.join("DATA.JSON").write('{"id": 1}')
+        fixture = stub(:fixtures_dir, tmpdir) { load_fixture("DATA.JSON") }
+
+        assert_equal({ id: 1 }, fixture)
+      end
+
       def test_load_fixture_rejects_unknown_formats
         assert_raises(ArgumentError) { load_fixture("note.txt", format: :yaml) }
       end
