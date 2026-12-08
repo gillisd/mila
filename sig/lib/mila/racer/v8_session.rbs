@@ -1,8 +1,6 @@
 module Mila
   module Racer
     class V8Session
-      @queue: Thread::Queue
-
       @thread: Thread
 
       @body: JS::Body::Inline?

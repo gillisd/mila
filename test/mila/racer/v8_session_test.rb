@@ -3,6 +3,8 @@ require_relative "../../test_helper"
 module Mila
   module Racer
     class V8SessionTest < ::Minitest::Test
+      include Support::Rescue
+
       def subject
         @subject ||= V8Session.new.tap do
           it.eval_inline do
@@ -25,6 +27,19 @@ module Mila
         session = V8Session.new
 
         assert_same session.context, session.context
+      end
+
+      def test_context_raises_when_v8_fails_to_start
+        MiniRacer::Context.stub(:new, ->(*) { raise MiniRacer::Error, "no v8" }) do
+          assert_raises(MiniRacer::Error) { V8Session.new.context }
+        end
+      end
+
+      def test_eval_inline_accepts_a_body_after_a_failed_one
+        session = V8Session.new
+        error_from { session.eval_inline { "function (" } }
+
+        assert_equal(3, session.eval_inline { "1 + 2" })
       end
 
       def test_eval_inline_returns_the_result

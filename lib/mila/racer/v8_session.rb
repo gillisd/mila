@@ -22,8 +22,8 @@ module Mila
       # session = Mila::Racer::V8Session.new
       # ```
       def initialize
-        @queue = Queue.new
-        @thread = Thread.new { @queue << MiniRacer::Context.new }
+        @thread = Thread.new { MiniRacer::Context.new }
+        @thread.report_on_exception = false
         @body = nil
       end
 
@@ -33,7 +33,7 @@ module Mila
       # session.context.eval("add(2, 3)") # => 5
       # ```
       def context
-        @context ||= @queue.pop
+        @context ||= @thread.value
       end
 
       # Evaluates the JavaScript the block returns and returns its value.
@@ -50,8 +50,8 @@ module Mila
       def eval_inline(&)
         raise ArgumentError, "Cannot add source to a session with a body" if @body
 
-        @body = JS::Body::Inline.new.tap { it.open(&) }
-        context.eval(@body.load)
+        body = JS::Body::Inline.new.tap { it.open(&) }
+        context.eval(body.load).tap { @body = body }
       end
 
       # Calls a JavaScript function and returns its result.
