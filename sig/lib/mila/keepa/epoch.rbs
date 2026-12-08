@@ -2,12 +2,12 @@ module Mila
   module Keepa
     type timelike = Date | DateTime | Time
 
-    module Helper
-      KEEPA_EPOCH: 21564000
+    module Epoch
+      UNIX_MINUTE: 21564000
 
       def self?.to_kts: (timelike timelike) -> Integer
 
-      def self?.at_kts: (Integer keepa_timestamp) -> Time
+      def self?.at_kts: (Integer | String kts) -> Time
     end
   end
 end

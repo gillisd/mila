@@ -34,7 +34,7 @@ module Mila
           # Time.utc(2011, 1, 1).to_kts      # => 0
           # ```
           def to_kts
-            Mila::Keepa::Helper.to_kts(self)
+            Mila::Keepa::Epoch.to_kts(self)
           end
         end
 
@@ -54,8 +54,8 @@ module Mila
           # Time.at_kts(nil)           # raises TypeError
           # Time.at_kts("x")           # raises ArgumentError
           # ```
-          def at_kts(int)
-            Mila::Keepa::Helper.at_kts(int.is_a?(::String) ? Integer(int, 10) : Integer(int))
+          def at_kts(kts)
+            Mila::Keepa::Epoch.at_kts(kts)
           end
         end
       end

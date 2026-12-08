@@ -1,6 +1,6 @@
 module Mila
   module Keepa
-    class Double < Data
+    class Sample < Data
       extend Data::_DataClass
 
       include Timestamped

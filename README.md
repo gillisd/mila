@@ -96,10 +96,10 @@ end
 using Mila::Refinements::Keepa
 
 response = Mila::Keepa::Client.new.fetch_product_response("B0GSJ5HZCR")
-csv = Mila::Keepa::CSV.from_keepa(response.product.csv)
+history = Mila::Keepa::ProductHistory.from_keepa(response.product.csv)
 
-csv.amazon.map(&:value)
-csv.bsr.first.timestamp
+history.amazon.map(&:value)
+history.sales_rank.first.timestamp
 Time.now.to_kts
 ```
 

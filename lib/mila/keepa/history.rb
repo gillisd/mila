@@ -8,7 +8,7 @@ module Mila
     # history.count                 # => 2
     # history.map(&:value)          # => [1999, 1899]
     # history.min_by(&:value).value # => 1899
-    # history.first                 # => #<data Mila::Keepa::Double kts=8373840, value=1999>
+    # history.first                 # => #<data Mila::Keepa::Sample kts=8373840, value=1999>
     # ```
     #
     class History < Data.define(:records)
@@ -20,14 +20,14 @@ module Mila
       # Mila::Keepa::History.from_keepa([8_373_840, 1999, 8_373_900, 1899]).map(&:value) # => [1999, 1899]
       # Mila::Keepa::History.from_keepa(nil).to_a                                        # => []
       #
-      # history = Mila::Keepa::History.from_keepa([8_373_840, 1999, 499], type: Mila::Keepa::Triple)
+      # history = Mila::Keepa::History.from_keepa([8_373_840, 1999, 499], type: Mila::Keepa::ShippedSample)
       #
-      # history.first # => #<data Mila::Keepa::Triple kts=8373840, value=1999, aux_value=499>
+      # history.first # => #<data Mila::Keepa::ShippedSample kts=8373840, value=1999, shipping=499>
       #
       # Mila::Keepa::History.from_keepa([8_373_840, 1999, 8_373_900])
       # # => raises Mila::Keepa::Error: Keepa history of 3 numbers does not divide into records of 2
       # ```
-      def self.from_keepa(row, type: Double)
+      def self.from_keepa(row, type: Sample)
         row = Array(row)
         unless (row.size % type.slice_size).zero?
           raise Error, "Keepa history of #{row.size} numbers does not divide into records of #{type.slice_size}"

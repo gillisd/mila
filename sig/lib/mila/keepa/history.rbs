@@ -1,8 +1,8 @@
 module Mila
   module Keepa
-    type record = Double | Triple
+    type record = Sample | ShippedSample
 
-    type record_type = singleton(Double) | singleton(Triple)
+    type record_type = singleton(Sample) | singleton(ShippedSample)
 
     class History < Data
       extend Data::_DataClass

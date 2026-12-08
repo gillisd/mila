@@ -10,13 +10,13 @@ module Mila
       end
 
       def test_self_from_keepa
-        assert_equal [Double.new(1, 10), Double.new(2, 20)], subject.records
+        assert_equal [Sample.new(1, 10), Sample.new(2, 20)], subject.records
       end
 
       def test_self_from_keepa_with_type
-        history = History.from_keepa([1, 10, 100, 2, 20, 200], type: Triple)
+        history = History.from_keepa([1, 10, 100, 2, 20, 200], type: ShippedSample)
 
-        assert_equal [Triple.new(1, 10, 100), Triple.new(2, 20, 200)], history.records
+        assert_equal [ShippedSample.new(1, 10, 100), ShippedSample.new(2, 20, 200)], history.records
       end
 
       def test_self_from_keepa_of_untracked_value
@@ -37,7 +37,7 @@ module Mila
       end
 
       def test_is_enumerable
-        assert_equal Double.new(2, 20), subject.max_by(&:value)
+        assert_equal Sample.new(2, 20), subject.max_by(&:value)
       end
     end
   end

@@ -1,15 +1,15 @@
 module Mila
   module Keepa
-    class Triple < Data
+    class ShippedSample < Data
       extend Data::_DataClass
 
       include Timestamped
 
       attr_reader kts: Integer
       attr_reader value: Integer
-      attr_reader aux_value: Integer
+      attr_reader shipping: Integer
 
-      def initialize: (kts: Integer, value: Integer, aux_value: Integer) -> void
+      def initialize: (kts: Integer, value: Integer, shipping: Integer) -> void
 
       def self.slice_size: () -> Integer
     end

@@ -14,10 +14,10 @@ module Mila
       # Returns the `Time` the value was recorded at.
       #
       # ```
-      # Mila::Keepa::Double.new(8_373_840, 1999).timestamp.utc # => 2026-12-03 04:00:00 UTC
+      # Mila::Keepa::Sample.new(8_373_840, 1999).timestamp.utc # => 2026-12-03 04:00:00 UTC
       # ```
       def timestamp
-        Helper.at_kts(kts)
+        Epoch.at_kts(kts)
       end
     end
   end
