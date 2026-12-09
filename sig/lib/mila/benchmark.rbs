@@ -4,9 +4,9 @@ module Mila
 
     def benchmark: [T] (?String label) { () -> T } -> T
 
-    def compare: () { (ReporterProxy reporter) -> void } -> Array[untyped]
+    def compare: () { (Ledger reporter) -> void } -> Array[untyped]
 
-    def compare_ips: (?name: String, ?time: Numeric, ?warmup: Numeric, ?quiet: bool) { (ReporterProxy reporter) -> void } -> untyped
+    def compare_ips: (?name: String, ?time: Numeric, ?warmup: Numeric, ?quiet: bool) { (Lineup reporter) -> void } -> untyped
 
     private
 

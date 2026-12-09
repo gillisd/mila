@@ -35,12 +35,11 @@ module Mila
     # # trial 2  0.000009   0.000000   0.000009 (  0.000010)
     # ```
     def compare(&block)
-      results = []
       puts build_header(block)
       report = ::Benchmark::Report.new(1, ::Benchmark::FORMAT)
-      yield ReporterProxy.new(report, results:)
+      ledger = Ledger.new(report).tap { yield it }
       print_report(report)
-      results
+      ledger.results
     end
 
     # Prints a comparison of the iterations per second of every reported trial.
@@ -63,7 +62,7 @@ module Mila
       puts "Benchmarking #{name}" unless name.empty?
       require "benchmark/ips"
       ::Benchmark.ips(time:, warmup:, quiet:) do
-        yield ReporterProxy.new(it)
+        yield Lineup.new(it)
         it.compare!
       end
     end

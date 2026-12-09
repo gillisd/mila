@@ -1,23 +1,15 @@
 module Mila
   module Benchmark
-    class ReporterProxy < SimpleDelegator
+    class Lineup < SimpleDelegator
       interface _Reporter
         def report: (String name) { () -> untyped } -> untyped
       end
 
-      OWN_FRAMES: Regexp
-
       @count: Integer
 
-      @results: Array[untyped]?
-
-      def initialize: (_Reporter obj, ?results: Array[untyped]?) -> void
+      def initialize: (_Reporter reporter) -> void
 
       def report: (?String name) { () -> untyped } -> untyped
-
-      private
-
-      def record: [T] () { () -> T } -> T
     end
   end
 end

@@ -2,20 +2,18 @@ require_relative "../../test_helper"
 
 module Mila
   module Benchmark
-    class ReporterProxyTest < ::Minitest::Test
+    class LedgerTest < ::Minitest::Test
       include Support::Rescue
 
       class Stopwatch
-        attr_reader :names, :blocks
+        attr_reader :names
 
         def initialize
           @names = []
-          @blocks = []
         end
 
-        def report(name, &block)
+        def report(name)
           @names << name
-          @blocks << block
           yield
         end
       end
@@ -24,12 +22,8 @@ module Mila
         @reporter ||= Stopwatch.new
       end
 
-      def results
-        @results ||= []
-      end
-
       def subject
-        @subject ||= ReporterProxy.new(reporter, results:)
+        @subject ||= Ledger.new(reporter)
       end
 
       def test_report_passes_the_name_on
@@ -45,19 +39,15 @@ module Mila
         assert_equal ["trial 1", "trial 2"], reporter.names
       end
 
-      def test_report_collects_the_results
+      def test_report_keeps_the_results
         subject.report { 1 }
         subject.report { 2 }
 
-        assert_equal [1, 2], results
+        assert_equal [1, 2], subject.results
       end
 
       def test_report_returns_what_the_reporter_returns
         assert_equal(1, subject.report { 1 })
-      end
-
-      def test_report_without_results
-        assert_equal(1, ReporterProxy.new(reporter).report { 1 })
       end
 
       def test_report_keeps_the_frames_of_other_libraries
@@ -67,14 +57,7 @@ module Mila
         assert_equal ["/app/lib/milady/song.rb"], error.backtrace
       end
 
-      def test_report_without_results_hands_the_block_over_as_it_is
-        block = proc { 1 }
-        ReporterProxy.new(reporter).report("named", &block)
-
-        assert_same block, reporter.blocks.last
-      end
-
-      def test_report_keeps_mila_frames_outside_the_proxy
+      def test_report_keeps_mila_frames_outside_the_benchmark
         error = error_from { subject.report { Mila::CSV::Record.new(nil).values } }
 
         assert(error.backtrace.any? { it.include?("lib/mila/csv/record.rb") })
