@@ -1,6 +1,18 @@
 module Mila
   module CoreExtension
-    module HashMethods
+    interface _TransformableHash
+      def transform_keys: () { (untyped key) -> untyped } -> ::Hash[untyped, untyped]
+
+      def transform_keys!: () { (untyped key) -> untyped } -> self
+
+      def dup: () -> self
+
+      def replace: (::Hash[untyped, untyped] other) -> self
+
+      def class: () -> Class
+    end
+
+    module HashMethods : _TransformableHash
       def stringify_keys: () -> ::Hash[String, untyped]
 
       def stringify_keys!: () -> self
@@ -13,7 +25,7 @@ module Mila
 
       def deep_merge!: (::Hash[untyped, untyped] other) ?{ (untyped key, untyped own_value, untyped other_value) -> untyped } -> self
 
-      def deep_dup: () -> ::Hash[untyped, untyped]
+      def deep_dup: () -> self
 
       def reverse_merge: (::Hash[untyped, untyped] other) -> ::Hash[untyped, untyped]
 
@@ -31,7 +43,7 @@ module Mila
 
       def deep_symbolize_keys!: () -> self
 
-      def deep_stringify_keys: () -> ::Hash[untyped, untyped]
+      def deep_stringify_keys: () -> ::Hash[String, untyped]
 
       def deep_stringify_keys!: () -> self
 

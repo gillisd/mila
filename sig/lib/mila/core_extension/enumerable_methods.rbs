@@ -1,6 +1,10 @@
 module Mila
   module CoreExtension
-    module EnumerableMethods : _Each[untyped]
+    interface _Mappable
+      def map: [U] () { (untyped element) -> U } -> Array[U]
+    end
+
+    module EnumerableMethods : _Mappable
       def pluck: (*untyped keys) -> Array[untyped]
     end
   end
