@@ -1,5 +1,7 @@
 module Support
   module HashFixtures
+    class SubclassedHash < ::Hash; end
+
     def setup
       assign_flat
       assign_nested

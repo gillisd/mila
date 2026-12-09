@@ -2,29 +2,30 @@ module Mila
   module CoreExtension
     module HashMethods
       # DeepWalk descends through an object that may be a hash, an array or a leaf, into every nested hash
-      # and array, for the `deep_` methods of HashMethods.
+      # and array, for the `deep_` methods of HashMethods. Every hash it rebuilds keeps its own class, default
+      # and default proc.
       #
       # ```
-      # DeepWalk.transform_keys({ a: [{ b: 1 }] }, into: Hash, &:to_s) # => {"a" => [{"b" => 1}]}
-      # DeepWalk.transform_values({ a: [1, 2] }) { it * 10 }           # => {a: [10, 20]}
+      # DeepWalk.transform_keys({ a: [{ b: 1 }] }, &:to_s)    # => {"a" => [{"b" => 1}]}
+      # DeepWalk.transform_values({ a: [1, 2] }) { it * 10 } # => {a: [10, 20]}
       # ```
       #
       module DeepWalk
-        # Returns a copy of the object with every hash key converted by the block, rebuilding each hash as an
-        # instance of `into`.
+        # Returns a copy of the object with every hash key converted by the block.
         #
         # ```
-        # DeepWalk.transform_keys({ a: { b: 1 } }, into: Hash, &:to_s) # => {"a" => {"b" => 1}}
+        # DeepWalk.transform_keys({ a: { b: 1 } }, &:to_s) # => {"a" => {"b" => 1}}
         # ```
-        def self.transform_keys(object, into:, &block)
+        def self.transform_keys(object, &)
           case object
-          when ::Hash then rebuild_hash(object, into:, &block)
-          when ::Array then object.map { transform_keys(it, into:, &block) }
+          when ::Hash then rebuild(object) { |key, value| [yield(key), transform_keys(value, &)] }
+          when ::Array then object.map { transform_keys(it, &) }
           else object
           end
         end
 
-        # Converts every hash key inside the object with the block, in place.
+        # Converts every hash key inside the object with the block, in place. Where two keys convert to the
+        # same key, the later one wins, as with `transform_keys`.
         #
         # ```
         # hash = { a: [{ b: 1 }] }
@@ -33,7 +34,7 @@ module Mila
         # ```
         def self.transform_keys!(object, &)
           case object
-          when ::Hash then rekey_hash!(object, &)
+          when ::Hash then object.replace(rebuild(object) { |key, value| [yield(key), transform_keys!(value, &)] })
           when ::Array then object.map! { transform_keys!(it, &) }
           else object
           end
@@ -46,7 +47,7 @@ module Mila
         # ```
         def self.transform_values(object, &)
           case object
-          when ::Hash then object.transform_values { transform_values(it, &) }
+          when ::Hash then rebuild(object) { |key, value| [key, transform_values(value, &)] }
           when ::Array then object.map { transform_values(it, &) }
           else yield(object)
           end
@@ -67,24 +68,20 @@ module Mila
           end
         end
 
-        # Yields the key, value, path and parent of every entry below the object, parents first. `path` is the
-        # path of the object itself.
+        # Yields the key, value, path and parent of every entry below the object, parents first. A value the
+        # block puts in `parent[key]` is the one walked next.
         #
         # ```
         # DeepWalk.traverse({ a: [1] }) { |key, value, path, parent| p [key, value, path] }
         # # [:a, [1], [:a]]
         # # [0, 1, [:a, 0]]
         # ```
-        def self.traverse(object, path: [], &block)
-          list_entries(object).each do |key, value|
-            entry_path = path + [key]
-            yield key, value, entry_path, object
-            traverse(value, path: entry_path, &block)
-          end
+        def self.traverse(object, &)
+          walk(object, path: [], &)
         end
 
-        # Returns an enumerator over the entries `traverse` yields for the object. Unlike `enum_for`, it reaches
-        # the walk without calling a refined method.
+        # Returns an enumerator over the entries `traverse` yields for the object, because
+        # `enum_for(:deep_traverse)` cannot see refinements.
         #
         # ```
         # DeepWalk.enumerate({ a: [1] }).map { |_, _, path, _| path } # => [[:a], [:a, 0]]
@@ -95,28 +92,29 @@ module Mila
           end
         end
 
-        def self.list_entries(object)
+        def self.walk(object, path:, &block)
+          list_keys(object).each do
+            entry_path = path + [it]
+            yield it, object[it], entry_path, object
+            walk(object[it], path: entry_path, &block)
+          end
+        end
+
+        def self.list_keys(object)
           case object
-          when ::Hash then object.to_a
-          when ::Array then object.each_with_index.map { |value, index| [index, value] }
+          when ::Hash then object.keys
+          when ::Array then object.each_index.to_a
           else []
           end
         end
 
-        def self.rebuild_hash(hash, into:, &block)
-          hash.each_with_object(into.new) do |(key, value), result|
-            result[yield(key)] = transform_keys(value, into:, &block)
+        def self.rebuild(hash)
+          hash.each_with_object(hash.dup.clear) do |(key, value), result|
+            new_key, new_value = yield(key, value)
+            result[new_key] = new_value
           end
         end
-
-        def self.rekey_hash!(hash, &)
-          hash.keys.each do
-            value = hash.delete(it)
-            hash[yield(it)] = transform_keys!(value, &)
-          end
-          hash
-        end
-        private_class_method :list_entries, :rebuild_hash, :rekey_hash!
+        private_class_method :walk, :list_keys, :rebuild
       end
     end
   end

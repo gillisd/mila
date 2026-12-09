@@ -73,6 +73,32 @@ module Mila
         def test_deep_traverse_on_an_empty_hash_yields_nothing
           assert_empty({}.deep_traverse.to_a)
         end
+
+        def test_deep_traverse_walks_a_value_replaced_through_the_parent
+          hash = { a: { b: 1 } }
+          paths = []
+          hash.deep_traverse do |key, _value, path, parent|
+            paths << path
+            parent[key] = { c: 2 } if key == :a
+          end
+
+          assert_equal [[:a], [:a, :c]], paths
+        end
+
+        def test_deep_traverse_yields_the_replaced_value
+          hash = { a: { b: 1 } }
+          values = []
+          hash.deep_traverse do |key, value, _path, parent|
+            values << value
+            parent[key] = { c: 2 } if key == :a
+          end
+
+          assert_equal [{ b: 1 }, 2], values
+        end
+
+        def test_deep_traverse_does_not_descend_into_empty_containers
+          assert_equal([[:a], [:b]], { a: {}, b: [] }.deep_traverse.map { |_key, _value, path, _parent| path })
+        end
       end
     end
   end

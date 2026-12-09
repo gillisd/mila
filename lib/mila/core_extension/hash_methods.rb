@@ -115,7 +115,7 @@ module Mila
       # { person: { name: "Rob" } }.deep_transform_keys { it.to_s.upcase } # => {"PERSON" => {"NAME" => "Rob"}}
       # ```
       def deep_transform_keys(&)
-        DeepWalk.transform_keys(self, into: self.class, &)
+        DeepWalk.transform_keys(self, &)
       end
 
       # Converts every key with the block in place, nested ones included, and returns the hash.
@@ -194,8 +194,8 @@ module Mila
 
       # Yields the key, value, path and parent of every entry of the hash and of every hash and array inside
       # it, depth first and parents first. The key of an array entry is its index, and each path is a new array.
-      # Assigning `parent[key]` in the block is allowed; adding or removing keys is not. Returns the hash, or an
-      # enumerator without a block.
+      # A value the block puts in `parent[key]` is the one walked next; adding or removing keys is not supported.
+      # Returns the hash, or an enumerator without a block.
       #
       # ```
       # { person: { tags: ["a"] } }.deep_traverse { |key, value, path, parent| p [key, value, path] }
@@ -204,6 +204,10 @@ module Mila
       # # [0, "a", [:person, :tags, 0]]
       #
       # { a: { b: 1 } }.deep_traverse.map { |_, _, path, _| path } # => [[:a], [:a, :b]]
+      #
+      # hash = { a: { b: 1 } }
+      # hash.deep_traverse { |key, _, _, parent| parent[key] = { c: 2 } if key == :a }
+      # hash # => {a: {c: 2}}, after walking [:a] and [:a, :c]
       # ```
       def deep_traverse(&block)
         return DeepWalk.enumerate(self) unless block

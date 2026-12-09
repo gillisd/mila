@@ -79,6 +79,37 @@ module Mila
 
           assert_equal({ "a" => { b: { "c" => 3 } } }, @nested_mixed)
         end
+
+        def test_deep_transform_keys_keeps_the_later_of_colliding_keys
+          assert_equal({ b: 1, c: 2 }, { a: 1, b: 2 }.deep_transform_keys { it == :a ? :b : :c })
+        end
+
+        def test_deep_transform_keys_bang_keeps_the_later_of_colliding_keys
+          assert_equal({ b: 1, c: 2 }, { a: 1, b: 2 }.deep_transform_keys! { it == :a ? :b : :c })
+        end
+
+        def test_deep_transform_keys_keeps_the_subclass
+          assert_instance_of SubclassedHash, SubclassedHash[a: 1].deep_transform_keys(&:to_s)
+        end
+
+        def test_deep_transform_keys_keeps_the_default
+          assert_equal 5, Hash.new(5).merge!(a: 1).deep_transform_keys(&:to_s)[:missing]
+        end
+
+        def test_deep_transform_keys_bang_keeps_nested_hashes
+          hash = { a: { b: 1 } }
+          inner = hash[:a]
+          hash.deep_transform_keys!(&:to_s)
+
+          assert_same inner, hash["a"]
+        end
+
+        def test_deep_transform_keys_does_not_mutate_arrays
+          copy = @mixed_array_of_hashes.deep_dup
+          copy.deep_transform_keys { it.to_s.upcase }
+
+          assert_equal @mixed_array_of_hashes, copy
+        end
       end
     end
   end

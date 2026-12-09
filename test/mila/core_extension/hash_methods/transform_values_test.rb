@@ -57,6 +57,25 @@ module Mila
 
           assert_equal({ "a" => { b: { "c" => 3 } } }, @nested_mixed)
         end
+
+        def test_deep_transform_values_keeps_the_subclass
+          assert_instance_of SubclassedHash, SubclassedHash[a: 1].deep_transform_values(&:to_s)
+        end
+
+        def test_deep_transform_values_keeps_nested_subclasses
+          assert_instance_of SubclassedHash, { a: SubclassedHash[b: 1] }.deep_transform_values(&:to_s)[:a]
+        end
+
+        def test_deep_transform_values_leaves_empty_containers
+          assert_equal({ a: {}, b: [] }, { a: {}, b: [] }.deep_transform_values { :x })
+        end
+
+        def test_deep_transform_values_does_not_mutate_arrays
+          copy = @string_array_of_hashes.deep_dup
+          copy.deep_transform_values(&:to_s)
+
+          assert_equal @string_array_of_hashes, copy
+        end
       end
     end
   end
