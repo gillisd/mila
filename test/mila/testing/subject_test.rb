@@ -4,6 +4,7 @@ module Mila
   module Testing
     class SubjectTest < ::Minitest::Test
       include Testing::Subject
+      include ::Support::Rescue
 
       subject { Object.new }
 
@@ -44,6 +45,18 @@ module Mila
 
       def test_subject_is_per_instance
         refute_same subject, self.class.new(name).subject
+      end
+
+      def test_subject_without_a_block_raises_where_it_is_declared
+        declaration = lambda do
+          Class.new(::Minitest::Test) do
+            include Testing::Subject
+
+            subject
+          end
+        end
+
+        assert_equal "subject needs a block", error_from(&declaration).message
       end
     end
   end

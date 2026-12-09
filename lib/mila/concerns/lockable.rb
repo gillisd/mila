@@ -240,7 +240,7 @@ module Mila
       # Shipment.new # => raises ArgumentError: Shipment locks writers on finalise!, which Shipment never defines
       # ```
       def lock_writers(*attributes, on: :lock_writers!, message: DEFAULT_ERROR_MESSAGE)
-        verify_writers(attributes)
+        verify_declaration(attributes, message:)
         include Backstop.new(on) if on == :lock_writers! && find_writer_locks(on).empty?
         latch on unless writer_locks.key?(on)
         locks = [*writer_locks.fetch(on, []), WriterLock.new(attributes, message:)].freeze
@@ -379,8 +379,9 @@ module Mila
         mod.method_defined?(name, false) || mod.private_method_defined?(name, false)
       end
 
-      def verify_writers(attributes)
+      def verify_declaration(attributes, message:)
         raise ArgumentError, "lock_writers needs at least one attribute" if attributes.empty?
+        raise ArgumentError, "message must be a String, not #{message.inspect}" unless message.is_a?(String)
 
         attributes.each { verify_writer(it) }
       end

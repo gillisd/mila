@@ -68,6 +68,15 @@ module Mila
       def test_call_unknown_function
         assert_raises(MiniRacer::RuntimeError) { subject.call(:missing) }
       end
+
+      def test_eval_inline_without_a_block
+        assert_kind_of(ArgumentError, error_from { V8Session.new.eval_inline })
+      end
+
+      def test_eval_inline_names_a_block_that_returns_no_source
+        assert_equal "eval_inline needs JavaScript source, not nil",
+                     error_from { V8Session.new.eval_inline { nil } }.message
+      end
     end
   end
 end

@@ -167,6 +167,10 @@ module Mila
         assert_match(/\Acorrupt\.txt\.gz: /, error_from { load_fixture("corrupt.txt.gz") }.message)
       end
 
+      def test_load_fixture_names_a_name_that_is_not_a_path
+        assert_equal "fixture name must be a String or Pathname, not nil", error_from { load_fixture(nil) }.message
+      end
+
       def test_load_fixture_rejects_unknown_formats
         assert_raises(ArgumentError) { load_fixture("note.txt", format: :yaml) }
       end

@@ -1,3 +1,4 @@
+require "open3"
 require_relative "../../test_helper"
 
 module Mila
@@ -140,6 +141,18 @@ module Mila
         twice_configured.stub(:tests, Class.new) { twice_configured.apply }
 
         assert_kind_of(Mila::Error, error_from { twice_configured.framework = :rspec })
+      end
+
+      def test_test_dir_writer_rejects_nil
+        assert_equal "test_dir must be a path, not nil", error_from { subject.test_dir = nil }.message
+      end
+
+      def test_apply_names_a_framework_that_is_not_loaded
+        script = 'Mila::Testing.configure { it.test_dir = "/project/test"; it.include_helper :fixture }'
+        lib_dir = Testing.configuration.lib_dir.to_s
+        _, errors, = Open3.capture3(RbConfig.ruby, "-I", lib_dir, "-r", "mila", "-e", script)
+
+        assert_includes errors, "minitest is not loaded; require it before configuring Mila::Testing"
       end
 
       private

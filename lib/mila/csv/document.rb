@@ -32,13 +32,10 @@ module Mila
       end
 
       def initialize(source:, headers:, options:) # :nodoc:
-        unless headers in true | false | Array
-          raise ArgumentError, "headers must be true, false or an Array, not #{headers.inspect}"
-        end
-        if headers.is_a?(Array) && !headers.all? { it in String | Symbol }
-          raise ArgumentError, "headers must name columns with Strings or Symbols, not #{headers.inspect}"
-        end
+        raise ArgumentError, "source must be Enumerable, not #{source.inspect}" unless source.respond_to?(:each)
 
+        verify_col_sep(options.fetch(:col_sep, ","))
+        verify_headers(headers)
         super
       end
 
@@ -149,9 +146,29 @@ module Mila
 
       private
 
-      def each_row(named: headers != false)
+      def verify_col_sep(separator)
+        return if separator.is_a?(String) && !separator.empty?
+
+        raise ArgumentError, "col_sep must be a non-empty String, not #{separator.inspect}"
+      end
+
+      def verify_headers(headers)
+        unless headers in true | false | Array
+          raise ArgumentError, "headers must be true, false or an Array, not #{headers.inspect}"
+        end
+        return unless headers.is_a?(Array) && !headers.all? { it in String | Symbol }
+
+        raise ArgumentError, "headers must name columns with Strings or Symbols, not #{headers.inspect}"
+      end
+
+      def each_row(named: headers != false, &)
         return enum_for(__method__, named:) unless block_given?
 
+        columns = yield_records(named:, &)
+        yield given_header_values if columns.nil? && named && headers.is_a?(Array)
+      end
+
+      def yield_records(named:)
         columns = nil
         source.each do
           record = Record.new(it)
@@ -161,6 +178,7 @@ module Mila
             columns = yield_first_item(record, named:) { yield it }
           end
         end
+        columns
       end
 
       def yield_first_item(record, named:)

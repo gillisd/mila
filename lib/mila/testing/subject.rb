@@ -51,12 +51,14 @@ module Mila
         #   end
         # end
         # ```
-        def subject(&block) # rubocop:disable Naming/BlockForwarding
+        def subject(&block)
+          raise ArgumentError, "subject needs a block" unless block
+
           reader = Module.new do
             define_method(:subject) do
               return @subject if defined?(@subject)
 
-              @subject = instance_exec(&block) # rubocop:disable Naming/BlockForwarding
+              @subject = instance_exec(&block)
             end
           end
           include reader

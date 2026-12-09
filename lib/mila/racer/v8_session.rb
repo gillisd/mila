@@ -43,9 +43,12 @@ module Mila
       # ```
       def eval_inline
         raise ArgumentError, "Cannot add source to a session with a body" if @source
+        raise ArgumentError, "eval_inline needs a block that returns JavaScript source" unless block_given?
 
-        source = -yield
-        context.eval(source).tap { @source = source }
+        source = yield
+        raise ArgumentError, "eval_inline needs JavaScript source, not #{source.inspect}" unless source.is_a?(String)
+
+        context.eval(-source).tap { @source = -source }
       end
 
       # Calls a JavaScript function and returns its result.

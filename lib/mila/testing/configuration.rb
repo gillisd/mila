@@ -77,7 +77,7 @@ module Mila
       # ```
       def test_dir=(dir)
         refuse_change_of(:test_dir)
-        @test_dir = Pathname(dir).expand_path
+        @test_dir = expand_path(dir, setting: :test_dir)
       end
 
       # Returns the directory that holds the test support files.
@@ -137,7 +137,7 @@ module Mila
       # ```
       def fixtures_dir=(dir)
         refuse_change_of(:fixtures_dir)
-        @fixtures_dir = Pathname(dir).expand_path
+        @fixtures_dir = expand_path(dir, setting: :fixtures_dir)
       end
 
       # Sets the test framework of the project.
@@ -192,6 +192,12 @@ module Mila
 
       private
 
+      def expand_path(dir, setting:)
+        raise ArgumentError, "#{setting} must be a path, not #{dir.inspect}" unless dir in String | Pathname
+
+        Pathname(dir).expand_path
+      end
+
       def refuse_change_of(setting)
         return if @applied.empty?
 
@@ -204,6 +210,8 @@ module Mila
 
       def tests
         FRAMEWORKS.fetch(framework).call
+      rescue NameError
+        raise Error, "#{framework} is not loaded; require it before configuring Mila::Testing"
       end
     end
   end

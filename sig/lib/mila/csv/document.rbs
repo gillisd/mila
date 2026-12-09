@@ -32,6 +32,12 @@ module Mila
       private
 
       def each_row: (?named: bool) { (Array[untyped]) -> void } -> void
+
+      def yield_records: (named: bool) { (Array[untyped]) -> void } -> Array[Symbol]?
+
+      def verify_col_sep: (untyped separator) -> void
+
+      def verify_headers: (untyped headers) -> void
                   | (?named: bool) -> Enumerator[Array[untyped], void]
 
       def yield_first_item: (Record record, named: bool) { (Array[untyped]) -> void } -> Array[Symbol]

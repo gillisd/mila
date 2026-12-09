@@ -106,6 +106,10 @@ module Mila
       assert_kind_of(ArgumentError, error_from { child.new })
     end
 
+    def test_lock_writers_rejects_a_message_that_is_not_text
+      assert_equal "message must be a String, not nil", error_from { klass.lock_writers :total, message: nil }.message
+    end
+
     def test_new_checks_the_triggers_once
       klass.lock_writer :total
       klass.new

@@ -60,7 +60,7 @@ module Mila
 
       def defined_in?: (Module mod, name: interned) -> bool
 
-      def verify_writers: (Array[interned] attributes) -> void
+      def verify_declaration: (Array[interned] attributes, message: String) -> void
 
       def verify_writer: (interned attribute) -> void
 

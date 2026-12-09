@@ -89,6 +89,8 @@ module Mila
     # Mila::Shell.capture("false")                                 # => raises Mila::Shell::CommandError
     # ```
     def capture(cmd, *args, stdin_data: "")
+      raise ArgumentError, "capture needs a command" if cmd.to_s.empty?
+
       command = [cmd, *args].join(" ")
       stdout, stderr, status = Open3.capture3(cmd.to_s, *args.map(&:to_s), stdin_data: stdin_data.to_s)
 

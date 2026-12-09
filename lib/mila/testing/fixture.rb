@@ -96,6 +96,10 @@ module Mila
       # with_fixture("order.json", workdir: Pathname("test/data")) { it.read }
       # ```
       def with_fixture(name, workdir: fixtures_dir)
+        unless name in String | Pathname
+          raise ArgumentError, "fixture name must be a String or Pathname, not #{name.inspect}"
+        end
+
         workdir.join(name).open do
           yield FileProxy.new(it)
         end

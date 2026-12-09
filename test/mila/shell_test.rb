@@ -83,5 +83,9 @@ module Mila
     def test_capture_is_private_when_included
       assert_includes Terminal.private_instance_methods, :capture
     end
+
+    def test_self_capture_rejects_an_empty_command
+      assert_equal "capture needs a command", error_from { Shell.capture("") }.message
+    end
   end
 end

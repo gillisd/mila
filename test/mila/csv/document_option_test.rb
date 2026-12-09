@@ -27,6 +27,18 @@ module Mila
 
         assert_kind_of(Mila::CSV::Error, error_from { Document.for(rows).to_s })
       end
+
+      def test_with_col_sep_rejects_an_empty_separator
+        assert_equal 'col_sep must be a non-empty String, not ""', error_from { subject.with_col_sep("") }.message
+      end
+
+      def test_self_for_rejects_a_source_that_is_not_enumerable
+        assert_equal "source must be Enumerable, not nil", error_from { Document.for(nil) }.message
+      end
+
+      def test_to_s_of_an_empty_source_writes_the_given_headers
+        assert_equal "a,b\n", Document.for([], headers: [:a, :b]).to_s
+      end
     end
   end
 end
