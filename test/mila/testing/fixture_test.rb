@@ -50,6 +50,10 @@ module Mila
         assert_match(/\Abroken\.jsonl:2: /, error_from { load_fixture("broken.jsonl") }.message)
       end
 
+      def test_load_fixture_names_the_line_of_a_gzipped_jsonl_fixture_that_is_not_json
+        assert_match(/\Abroken\.jsonl:2: /, error_from { load_fixture("broken.jsonl.gz") }.message)
+      end
+
       def test_load_fixture_reads_any_file_as_json
         assert_equal({ id: 1 }, load_fixture("order.txt", format: :json))
       end

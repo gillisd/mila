@@ -35,7 +35,7 @@ module Mila
     #   c.include_helper :fixture
     # end
     #
-    # Mila::Testing.configuration.fixtures_dir         # => #<Pathname:/project/test/data>
+    # Mila::Testing.configuration.fixtures_dir        # => #<Pathname:/project/test/data>
     # Minitest::Test.include?(Mila::Testing::Fixture) # => true
     # ```
     def self.configure

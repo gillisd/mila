@@ -6,6 +6,8 @@ module Mila
 
         def pathname: () -> Pathname
 
+        def content: () -> String
+
         def extname: () -> String
 
         def basename: (?String suffix) -> Pathname

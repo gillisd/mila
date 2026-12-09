@@ -99,7 +99,7 @@ module Mila
       end
 
       def handle_text(io)
-        io.read
+        io.content
       end
 
       def handle_jsonl(io)
@@ -110,7 +110,7 @@ module Mila
       end
 
       def handle_json(io)
-        naming_json_failures(io.basename) { parse_json(io.read) }
+        naming_json_failures(io.basename) { parse_json(io.content) }
       end
 
       def handle_gzip(io)
@@ -118,7 +118,7 @@ module Mila
       end
 
       def unzip(io)
-        Unzipped.new(io.pathname.sub_ext(""), Zlib::GzipReader.wrap(io, &:read))
+        InflatedFile.new(pathname: io.pathname.sub_ext(""), content: Zlib::GzipReader.wrap(io, &:read))
       end
 
       def parse_json(text)

@@ -6,13 +6,15 @@ module Mila
       type format = :auto | :string | :json
 
       interface _Source
-        def read: () -> String
+        def content: () -> String
         def each_line: () -> Enumerator[String, void]
         def extname: () -> String
         def basename: () -> Pathname
       end
 
       def self.included: (Module base) -> void
+
+      private def self.configured_fixtures_dir: () -> Pathname
 
       def fixtures_dir: () -> Pathname
 
@@ -30,9 +32,9 @@ module Mila
 
       def handle_json: (_Source io) -> untyped
 
-      def handle_gzip: (_Source io) -> untyped
+      def handle_gzip: (FileProxy io) -> untyped
 
-      def unzip: (FileProxy io) -> Unzipped
+      def unzip: (FileProxy io) -> InflatedFile
 
       def parse_json: (String text) -> untyped
 

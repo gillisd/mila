@@ -25,6 +25,15 @@ module Mila
           __getobj__.path.to_pathname
         end
 
+        # Returns what is in the file.
+        #
+        # ```
+        # with_fixture("order.json") { it.content } # => "{\"id\": 1, \"total\": 20}\n"
+        # ```
+        def content
+          read
+        end
+
         def_delegators :pathname, :extname, :basename, :dirname
       end
     end

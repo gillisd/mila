@@ -1,12 +1,12 @@
 module Mila
   module Testing
     module Fixture
-      class Unzipped
+      class InflatedFile
         attr_reader pathname: Pathname
 
-        attr_reader read: String
+        attr_reader content: String
 
-        def self.new: (Pathname pathname, String read) -> instance
+        def self.new: (pathname: Pathname, content: String) -> instance
 
         def extname: () -> String
 
