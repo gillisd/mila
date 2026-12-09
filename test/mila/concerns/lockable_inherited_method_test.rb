@@ -178,6 +178,8 @@ module Mila
 
           def ship! = "shipped"
         end
+
+        Order.new.ship!
       RUBY
 
       lib_dir = Testing.configuration.lib_dir.to_s

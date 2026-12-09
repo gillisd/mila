@@ -93,7 +93,7 @@ module Mila
     end
 
     def self.included(base) # :nodoc:
-      base.extend ClassMethods
+      base.singleton_class.prepend ClassMethods
     end
 
     # ClassMethods are the class methods of the classes that include Lockable.
@@ -164,7 +164,7 @@ module Mila
       #   lock_writer :seat, on: :print!
       # end
       #
-      # Ticket.new.print! # => raises NoMethodError: Ticket#print! is a lock trigger that Ticket never defines
+      # Ticket.new # => raises ArgumentError: Ticket locks writers on print!, which Ticket never defines
       # ```
       def lock_writer(attribute, on: :lock_writers!, message: DEFAULT_ERROR_MESSAGE)
         lock_writers(attribute, on:, message:)
@@ -219,10 +219,7 @@ module Mila
       #   def finalize! = "final"
       # end
       #
-      # shipment = Shipment.new
-      # shipment.finalize! # => "final"
-      # shipment.total = 5 # => 5
-      # shipment.finalise! # => raises NoMethodError: Shipment#finalise! is a lock trigger that Shipment never defines
+      # Shipment.new # => raises ArgumentError: Shipment locks writers on finalise!, which Shipment never defines
       # ```
       def lock_writers(*attributes, on: :lock_writers!, message: DEFAULT_ERROR_MESSAGE)
         verify_writers(attributes)
@@ -271,9 +268,40 @@ module Mila
           .flat_map { it.writer_locks.fetch(name, []) }
       end
 
+      # Returns a new instance, once every method named by `on` in the class's declarations is defined.
+      # The first call checks them; later calls trust that check.
+      #
+      # ```
+      # class Order
+      #   include Mila::Lockable
+      #
+      #   attr_accessor :total
+      #
+      #   lock_writer :total, on: :ship!
+      # end
+      #
+      # Order.new # => raises ArgumentError: Order locks writers on ship!, which Order never defines
+      #
+      # class Order
+      #   def ship! = "shipped"
+      # end
+      #
+      # Order.new.ship! # => "shipped"
+      # ```
+      def new(...)
+        verify_triggers unless @triggers_verified
+        super
+      end
+
       def method_added(method_name) # :nodoc:
         super
         latch method_name if !@latching && writer_locks_on(method_name).any?
+      end
+
+      protected
+
+      def latched_hollow?(name)
+        hollow_latches.include?(name)
       end
 
       private
@@ -281,6 +309,7 @@ module Mila
       def latch(name)
         @latching = true
         visibility = [:private, :protected].find { send(:"#{it}_method_defined?", name) } || :public
+        record_latch(name)
         body = latched(name)
         remove_method(name) if defines_method?(name)
         define_method(name, &body)
@@ -292,6 +321,36 @@ module Mila
 
       def defines_method?(name)
         method_defined?(name, false) || private_method_defined?(name, false)
+      end
+
+      def record_latch(name)
+        others = hollow_latches - [name]
+        @hollow_latches = (defines_method?(name) ? others : [*others, name]).freeze
+      end
+
+      def hollow_latches
+        @hollow_latches ||= [].freeze
+      end
+
+      def verify_triggers
+        ancestors
+          .grep(ClassMethods)
+          .flat_map { it.writer_locks.keys }
+          .uniq
+          .each { verify_trigger(it) }
+        @triggers_verified = true
+      end
+
+      def verify_trigger(name)
+        return if ancestors.any? { defined_in?(it, name:) }
+
+        raise ArgumentError, "#{self} locks writers on #{name}, which #{self} never defines"
+      end
+
+      def defined_in?(mod, name:)
+        return false if mod.is_a?(ClassMethods) && mod.latched_hollow?(name)
+
+        mod.method_defined?(name, false) || mod.private_method_defined?(name, false)
       end
 
       def verify_writers(attributes)
@@ -310,10 +369,6 @@ module Mila
       def latched(name)
         own = instance_method(name) if defines_method?(name)
         proc do |*args, **options, &block|
-          unless own || defined?(super)
-            raise NoMethodError, "#{self.class}##{name} is a lock trigger that #{self.class} never defines"
-          end
-
           result = own ? own.bind_call(self, *args, **options, &block) : super(*args, **options, &block)
           singleton_class.prepend(*self.class.writer_locks_on(name)) unless frozen?
           result

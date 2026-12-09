@@ -56,8 +56,22 @@ order.note = "Late" # raises Mila::Lockable::LockedWriterError
 ```
 
 `lock_writers!` is provided; a custom `on:` names a method the class defines. Locking an attribute
-before its writer is defined raises `ArgumentError`. A misspelled `on:` locks nothing: the real method
-stays unwrapped, and calling the misspelled name raises `NoMethodError`.
+before its writer is defined raises `ArgumentError`, and so does the first `new` of a class whose `on:`
+names a method it never defines:
+
+```ruby
+class Shipment
+  include Mila::Lockable
+
+  attr_accessor :total
+
+  lock_writer :total, on: :finalise!
+
+  def finalize! = "final"
+end
+
+Shipment.new # raises ArgumentError: Shipment locks writers on finalise!, which Shipment never defines
+```
 
 ### Shell
 

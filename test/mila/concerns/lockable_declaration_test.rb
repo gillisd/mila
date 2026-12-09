@@ -22,17 +22,62 @@ module Mila
                    error_from { klass.lock_writers :totl, on: :ship! }.message
     end
 
-    def test_a_custom_trigger_the_class_never_defines_is_not_callable
+    def test_new_names_a_custom_trigger_the_class_never_defines
       klass.lock_writers :total, on: :ship!
 
-      assert_kind_of(NoMethodError, error_from { klass.new.ship! })
+      assert_equal "#{klass} locks writers on ship!, which #{klass} never defines", error_from { klass.new }.message
     end
 
-    def test_an_undefined_custom_trigger_names_itself_when_called
-      klass.lock_writers :total, on: :ship!
+    def test_new_names_a_misspelled_trigger_next_to_the_real_method
+      klass.lock_writers :total, on: :finalise!
+      klass.define_method(:finalize!) { "final" }
 
-      assert_equal "#{klass}#ship! is a lock trigger that #{klass} never defines",
-                   error_from { klass.new.ship! }.message
+      assert_equal "#{klass} locks writers on finalise!, which #{klass} never defines",
+                   error_from { klass.new }.message
+    end
+
+    def test_new_of_a_subclass_names_an_inherited_trigger_it_never_defines
+      klass.lock_writers :total, on: :ship!
+      subclass = Class.new(klass)
+
+      assert_equal "#{subclass} locks writers on ship!, which #{subclass} never defines",
+                   error_from { subclass.new }.message
+    end
+
+    def test_new_of_a_subclass_accepts_a_trigger_the_subclass_defines
+      klass.lock_writers :total, on: :ship!
+      subclass = Class.new(klass) { def ship! = "shipped" }
+
+      assert_instance_of subclass, subclass.new
+    end
+
+    def test_new_accepts_a_trigger_from_a_module_included_later
+      klass.lock_writers :total, on: :frame!
+      klass.include(Module.new { def frame! = "framed" })
+
+      assert_instance_of klass, klass.new
+    end
+
+    def test_new_accepts_a_private_trigger
+      klass.lock_writers :total, on: :seal!
+      klass.define_method(:seal!) { "sealed" }
+      klass.send(:private, :seal!)
+
+      assert_instance_of klass, klass.new
+    end
+
+    def test_new_of_a_struct_names_a_custom_trigger_it_never_defines
+      struct = Struct.new(:total) { include Mila::Lockable }
+      struct.lock_writers :total, on: :ship!
+
+      assert_equal "#{struct} locks writers on ship!, which #{struct} never defines", error_from { struct.new }.message
+    end
+
+    def test_new_checks_the_triggers_once
+      klass.lock_writer :total
+      klass.new
+
+      assert_instance_of klass, klass.stub(:ancestors, -> { raise "checked again" }) { klass.new }
     end
 
     def test_lock_writers_rejects_a_declaration_without_attributes

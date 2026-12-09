@@ -18,11 +18,17 @@ module Mila
     module ClassMethods : Module
       def lock_writer: (interned attribute, ?on: interned, ?message: String) -> void
 
+      def new: (*untyped, **untyped) ?{ (*untyped) -> untyped } -> untyped
+
       def method_added: (Symbol method_name) -> void
 
       @writer_locks: Hash[interned, Array[WriterLock]]?
 
       @latching: bool?
+
+      @hollow_latches: Array[interned]?
+
+      @triggers_verified: bool?
 
       def lock_writers: (*interned attributes, ?on: interned, ?message: String) -> void
 
@@ -30,11 +36,23 @@ module Mila
 
       def writer_locks_on: (interned name) -> Array[WriterLock]
 
+      def latched_hollow?: (interned name) -> bool
+
       private
 
       def latch: (interned name) -> void
 
       def defines_method?: (interned name) -> bool
+
+      def record_latch: (interned name) -> void
+
+      def hollow_latches: () -> Array[interned]
+
+      def verify_triggers: () -> void
+
+      def verify_trigger: (interned name) -> void
+
+      def defined_in?: (Module mod, name: interned) -> bool
 
       def verify_writers: (Array[interned] attributes) -> void
 
