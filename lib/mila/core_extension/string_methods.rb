@@ -19,14 +19,15 @@ module Mila
     # ```
     #
     module StringMethods
-      # Returns the string in upper camel case.
+      # Returns the string in upper camel case, or in lower camel case when `first_letter` is `:lower`.
       #
       # ```
-      # "price_history".camelize # => "PriceHistory"
-      # "price".camelize         # => "Price"
+      # "price_history".camelize                     # => "PriceHistory"
+      # "price_history".camelize(first_letter: :lower) # => "priceHistory"
+      # "mila/shell".camelize                        # => "Mila::Shell"
       # ```
-      def camelize
-        split("_").map(&:capitalize).join
+      def camelize(first_letter: :upper)
+        Inflection.camelize(self, first_letter:)
       end
 
       # Returns the string in snake case.
@@ -36,11 +37,10 @@ module Mila
       # "tokensLeft".underscore   # => "tokens_left"
       # "HTTPClient".underscore   # => "http_client"
       # "Token2Count".underscore  # => "token2_count"
+      # "Mila::Shell".underscore  # => "mila/shell"
       # ```
       def underscore
-        gsub(/([A-Z\d]+)([A-Z][a-z])/, '\1_\2')
-          .gsub(/([a-z\d])([A-Z])/, '\1_\2')
-          .downcase
+        Inflection.underscore(self)
       end
 
       # Replaces underscores with dashes.
