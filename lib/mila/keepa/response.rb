@@ -49,8 +49,10 @@ module Mila
         raise ArgumentError, "#{string.inspect} must be a string" unless string.is_a?(String)
 
         case extract_payload(string)
-        in { error: } if error then raise ReportedError, describe_error(error, string)
-        in { products: Array } => payload then build payload
+        in { error: } if error then raise ReportedError, describe_error(error, answer: string)
+        in { products: Array => products } => payload if products.all?(Flexor) then build payload
+        in { products: Array => products }
+          raise Error, "Keepa answered with a product that is not an object: #{products.grep_v(Flexor).first.inspect}"
         else raise Error, "Keepa answered without products: #{string[0, 100]}"
         end
       end
@@ -73,22 +75,21 @@ module Mila
         new(**members.to_h { [it, fields[it]] })
       end
 
-      def self.describe_error(error, string)
+      def self.describe_error(error, answer:)
         text = case error
                in { message: String => message } then message
                in String then error
                else ""
                end
-        text.empty? ? "Keepa answered with an error: #{string[0, 100]}" : text
+        text.empty? ? "Keepa answered with an error: #{answer[0, 100]}" : text
       end
 
       private_class_method :extract_payload, :build, :describe_error
 
       def initialize(products:, **)
-        raise Error, "Keepa answered with products that are not a list: #{products.inspect}" unless products in Array
-
-        stray = products.index { !it.is_a?(Flexor) }
-        raise Error, "Keepa answered with a product that is not an object: #{products[stray].inspect}" if stray
+        unless products.is_a?(Array) && products.all?(Flexor)
+          raise ArgumentError, "products must be an Array of Keepa products, not #{products.inspect}"
+        end
 
         super
       end

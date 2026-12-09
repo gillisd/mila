@@ -87,6 +87,25 @@ module Mila
       assert_equal "#{klass} locks writers on ship!, which #{klass} never defines", error_from { klass.new }.message
     end
 
+    def test_brackets_of_a_data_class_name_a_custom_trigger_it_never_defines
+      data = Data.define(:total) do
+        include Mila::Lockable
+
+        attr_writer :note
+      end
+      data.lock_writers :note, on: :ship!
+
+      assert_equal "#{data} locks writers on ship!, which #{data} never defines", error_from { data[1] }.message
+    end
+
+    def test_new_of_a_subclass_names_a_trigger_its_parent_declares_later
+      child = Class.new(klass)
+      child.new
+      klass.lock_writers :total, on: :ship!
+
+      assert_kind_of(ArgumentError, error_from { child.new })
+    end
+
     def test_new_checks_the_triggers_once
       klass.lock_writer :total
       klass.new

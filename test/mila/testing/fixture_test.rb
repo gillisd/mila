@@ -163,6 +163,10 @@ module Mila
         assert_match(/\Aplain\.txt\.gz: /, error_from { load_fixture("plain.txt.gz") }.message)
       end
 
+      def test_load_fixture_names_a_gz_fixture_with_corrupt_data
+        assert_match(/\Acorrupt\.txt\.gz: /, error_from { load_fixture("corrupt.txt.gz") }.message)
+      end
+
       def test_load_fixture_rejects_unknown_formats
         assert_raises(ArgumentError) { load_fixture("note.txt", format: :yaml) }
       end

@@ -70,7 +70,7 @@ module Mila
       end
 
       def test_products_must_be_a_list
-        assert_kind_of(Keepa::Error, error_from { subject.with(products: nil) })
+        assert_kind_of(ArgumentError, error_from { subject.with(products: nil) })
       end
 
       def test_self_parse_ignores_a_null_error

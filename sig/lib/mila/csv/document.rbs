@@ -44,7 +44,11 @@ module Mila
 
       def reject_empty: (Record record) -> void
 
-      def text_names?: (Record record) -> bool
+      def holds_text_names?: (Record record) -> bool
+
+      def select_values: (Record record, columns: Array[Symbol]) -> Array[untyped]
+
+      def select_positional_values: (Record record, columns: Array[Symbol]) -> Array[untyped]
 
       def build_header_row: (Record record) -> Array[Symbol]
 

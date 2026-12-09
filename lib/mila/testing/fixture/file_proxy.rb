@@ -35,7 +35,7 @@ module Mila
         # with_fixture("note.txt") { [it.content, it.content] } # => ["plain text\n", "plain text\n"]
         # ```
         def content
-          @content ||= read
+          @content ||= __getobj__.tap(&:rewind).read
         end
 
         def_delegators :pathname, :extname, :basename, :dirname

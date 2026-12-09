@@ -80,9 +80,9 @@ Mila::Shell.capture("git", "rev-parse", "HEAD") # => "3db2d77...\n"
 Mila::Shell.capture("wc", "-l", stdin_data: text)
 ```
 
-Only stdout is returned. A command that cannot be run, or exits unsuccessfully, raises
-`Mila::Shell::CommandError` naming the command and its status, followed by its stderr. When a command ran
-and failed, its `stdout` holds what it printed.
+Only stdout is returned. A command that exits unsuccessfully raises `Mila::Shell::CommandError` naming the
+command and its status, followed by its stderr, and its `stdout` holds what the command printed. A command
+that cannot be run raises it naming the command and why.
 
 ### Benchmark
 

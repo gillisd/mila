@@ -134,7 +134,7 @@ module Mila
 
       def unzip(io)
         InflatedFile.new(pathname: io.pathname.sub_ext(""), content: Zlib::GzipReader.wrap(io, &:read))
-      rescue Zlib::GzipFile::Error => e
+      rescue Zlib::Error => e
         raise e.class, "#{io.basename}: #{e.message}"
       end
 

@@ -16,6 +16,10 @@ module Mila
           with_subject { assert_equal ["plain text\n"] * 2, [it.content, it.content] }
         end
 
+        def test_content_reads_the_whole_file_after_a_read
+          with_subject { assert_equal "plain text\n", it.tap(&:read).content }
+        end
+
         def test_pathname
           with_subject { assert_equal path, it.pathname }
         end

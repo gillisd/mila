@@ -156,7 +156,7 @@ module Mila
         source.each do
           record = Record.new(it)
           if columns
-            yield select_values(record, columns)
+            yield select_values(record, columns:)
           else
             columns = yield_first_item(record, named:) { yield it }
           end
@@ -180,29 +180,41 @@ module Mila
 
       def find_names(record)
         reject_empty(record)
-        return record.header_values if text_names?(record)
+        return record.header_values if holds_text_names?(record)
 
         raise Error, "first item #{record.item.inspect} has values that are not text, so it has no header values"
       end
 
       def read_header_row(record)
-        return record.header_values if text_names?(record)
+        return record.header_values if holds_text_names?(record)
 
         raise Error, "first item #{record.item.inspect} was taken as headers; pass headers: false to write it as data"
       end
 
-      def select_values(record, columns)
-        extra = record.positional? ? [] : record.header_values - columns
+      def select_values(record, columns:)
+        return select_positional_values(record, columns:) if record.positional?
+
+        counts = record.header_values.tally
+        extra = counts.flat_map { |name, count| [name] * (count - columns.count(name)).clamp(0, count) }
         return record.values_at(*columns) if extra.empty?
 
         raise Error, "item #{record.item.inspect} has fields #{extra.inspect} that the first item has no column for"
+      end
+
+      def select_positional_values(record, columns:)
+        values = record.values
+        return values if columns.empty? || values.size <= columns.size
+
+        noun = columns.size == 1 ? "column" : "columns"
+        raise Error, "item #{record.item.inspect} has #{values.size} values " \
+                     "but the first item has #{columns.size} #{noun}"
       end
 
       def reject_empty(record)
         raise Error, "first item #{record.item.inspect} has no fields to use as columns" if record.values.empty?
       end
 
-      def text_names?(record)
+      def holds_text_names?(record)
         !record.positional? || record.item.all? { it in String | Symbol }
       end
 
