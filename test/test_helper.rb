@@ -1,20 +1,34 @@
-# frozen_string_literal: true
+ENV["MT_NO_PLUGINS"] = "1" unless ENV["RM_INFO"]
 
-# ENV['MT_NO_PLUGINS'] = '1'
-$LOAD_PATH.unshift File.expand_path('../lib', __dir__.to_s)
+require "bundler/setup"
+require "minitest/autorun"
+require "minitest/mock"
+require "zeitwerk"
 
-require 'bundler/setup'
-require 'pathname'
-require 'zeitwerk'
-require 'minitest/autorun'
+autoload :Forwardable, "forwardable"
+autoload :SimpleDelegator, "delegate"
+autoload :DelegateClass, "delegate"
+autoload :Digest, "digest"
+autoload :SecureRandom, "securerandom"
+autoload :FileUtils, "fileutils"
 
-loader = Zeitwerk::Loader.new
-loader.push_dir('test')
-loader.ignore('**/*_test.rb')
-loader.setup
+unless ENV["RM_INFO"]
+  require "minitest/reporters"
+  Minitest::Reporters.use! [Minitest::Reporters::DefaultReporter.new(color: true)]
+end
 
-test_dir = Pathname(__dir__.to_s)
-lib_dir = test_dir.join('..', 'lib')
-$LOAD_PATH.unshift(test_dir.realpath.to_s)
-$LOAD_PATH.unshift(lib_dir.realpath.to_s)
-require 'mila'
+require_relative "../lib/mila"
+
+Mila::Testing.configure do
+  it.test_dir = __dir__
+  it.include_helper :fixture
+end
+
+module Support
+end
+
+Zeitwerk::Loader.new.tap do
+  it.push_dir Mila::Testing.configuration.support_dir, namespace: Support
+  it.ignore("**/*_test.rb")
+  it.setup
+end

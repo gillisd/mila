@@ -1,0 +1,21 @@
+module Mila
+  module Racer
+    class V8Session
+      @thread: Thread
+
+      @source: String?
+
+      @context: MiniRacer::Context?
+
+      def initialize: () -> void
+
+      def eval_inline: () { () -> String } -> untyped
+
+      def call: (interned function_name, *untyped args) -> untyped
+
+      private
+
+      def context: () -> MiniRacer::Context
+    end
+  end
+end

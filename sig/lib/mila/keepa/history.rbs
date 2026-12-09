@@ -1,0 +1,24 @@
+module Mila
+  module Keepa
+    type record = Sample | ShippedSample
+
+    type record_type = singleton(Sample) | singleton(ShippedSample)
+
+    class History < Data
+      extend Data::_DataClass
+
+      include Enumerable[record]
+
+      attr_reader samples: Array[record]
+
+      def initialize: (samples: Array[record]) -> void
+
+      def self.from_keepa: (Array[Integer]? row, ?sample_class: record_type) -> History
+
+      def self.check_row: (untyped row, sample_class: record_type) -> Array[Integer]
+
+      def each: () { (record) -> void } -> Array[record]
+              | () -> Enumerator[record, Array[record]]
+    end
+  end
+end

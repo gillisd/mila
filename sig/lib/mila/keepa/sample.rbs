@@ -1,0 +1,16 @@
+module Mila
+  module Keepa
+    class Sample < Data
+      extend Data::_DataClass
+
+      include Timestamped
+
+      attr_reader keepa_minute: Integer
+      attr_reader value: Integer
+
+      def initialize: (keepa_minute: Integer, value: Integer) -> void
+
+      def self.slice_size: () -> Integer
+    end
+  end
+end

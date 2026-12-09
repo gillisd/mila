@@ -1,0 +1,7 @@
+module Mila
+  module CSV
+    module ArrayMethods : ::Array[untyped], EnumerableMethods
+      def to_csv: (?headers: headers, **untyped options) -> String
+    end
+  end
+end

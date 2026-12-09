@@ -1,0 +1,6 @@
+module Mila
+  module Keepa
+    class ReportedError < Error
+    end
+  end
+end

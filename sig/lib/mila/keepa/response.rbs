@@ -1,0 +1,214 @@
+module Mila
+  module Keepa
+    class Response < Data
+      extend Data::_DataClass
+
+      include _ResponseMethods
+
+      type csv = Array[Array[Integer]?]
+
+      interface _Product
+        def asin: () -> String
+
+        def author: () -> String
+
+        def availability_amazon: () -> int
+
+        def availability_amazon_delay: () -> Array[untyped]
+
+        def binding: () -> String
+
+        def brand: () -> String
+
+        def buy_box_eligible_offer_counts: () -> Array[untyped]
+
+        def buy_box_seller_id_history: () -> Array[untyped]
+
+        def categories: () -> Array[untyped]
+
+        def category_tree: () -> Array[untyped]
+
+        def color: () -> String
+
+        def competitive_price_threshold: () -> int
+
+        def contributors: () -> Array[untyped]
+
+        def coupon: () -> nil
+
+        def csv: () -> csv
+
+        def deals: () -> Array[untyped]
+
+        def description: () -> String
+
+        def domain_id: () -> int
+
+        def ean_list: () -> Array[string]
+
+        def ebay_listing_ids: () -> nil
+
+        def edition: () -> String
+
+        def fba_fees: () -> untyped
+
+        def features: () -> nil
+
+        def format: () -> String
+
+        def frequently_bought_together: () -> nil
+
+        def g: () -> int
+
+        def gtin_list: () -> Array[string]
+
+        def has_reviews: () -> bool
+
+        def images: () -> Array[untyped]
+
+        def is_adult_product: () -> bool
+
+        def is_eligible_for_super_saver_shipping: () -> bool
+
+        def is_eligible_for_trade_in: () -> bool
+
+        def is_heat_sensitive: () -> bool
+
+        def is_redirect_asin: () -> untyped
+
+        def is_sns: () -> untyped
+
+        def item_height: () -> int
+
+        def item_length: () -> int
+
+        def item_type_keyword: () -> String
+
+        def item_weight: () -> int
+
+        def item_width: () -> int
+
+        def languages: () -> Array[untyped]
+
+        def last_ebay_update: () -> int
+
+        def last_price_change: () -> int
+
+        def last_rating_update: () -> int
+
+        def last_update: () -> int
+
+        def launchpad: () -> bool
+
+        def listed_since: () -> int
+
+        def live_offers_order: () -> nil
+
+        def manufacturer: () -> String
+
+        def model: () -> nil
+
+        def number_of_items: () -> int
+
+        def number_of_pages: () -> int
+
+        def offers_successful: () -> bool
+
+        def package_height: () -> int
+
+        def package_length: () -> int
+
+        def package_quantity: () -> int
+
+        def package_weight: () -> int
+
+        def package_width: () -> int
+
+        def parent_asin: () -> nil
+
+        def part_number: () -> nil
+
+        def product_group: () -> nil
+
+        def product_type: () -> int
+
+        def promotions: () -> nil
+
+        def publication_date: () -> int
+
+        def referral_fee_percent: () -> int
+
+        def referral_fee_percentage: () -> float
+
+        def release_date: () -> int
+
+        def root_category: () -> int
+
+        def sales_rank_display_group: () -> String
+
+        def sales_rank_reference: () -> int
+
+        def sales_rank_reference_history: () -> Array[untyped]
+
+        def sales_ranks: () -> untyped
+
+        def size: () -> int
+
+        def stats: () -> untyped
+
+        def title: () -> String
+
+        def tracking_since: () -> int
+
+        def type: () -> String
+
+        def upc_list: () -> nil
+
+        def url_slug: () -> String
+
+        def variable_closing_fee: () -> int
+
+        def variations: () -> nil
+
+        def website_display_group: () -> String
+
+        def website_display_group_name: () -> String
+      end
+
+      interface _ResponseMethods
+        def products: -> Array[_Product]
+
+        def processing_time_in_ms: () -> int
+
+        def refill_in: () -> int
+
+        def refill_rate: () -> int
+
+        def timestamp_ms: () -> int
+
+        def token_flow_reduction: () -> float
+
+        def tokens_consumed: () -> int
+
+        def tokens_left: () -> int
+      end
+
+      def self.parse: (string string) -> Keepa::Response
+
+      def initialize: (
+          products: Array[_Product],
+          processing_time_in_ms: int,
+          refill_in: int,
+          refill_rate: int,
+          timestamp_ms: int,
+          token_flow_reduction: float,
+          tokens_consumed: int,
+          tokens_left: int,
+        ) -> void
+
+      def product: -> Response::_Product
+
+      def asin: -> string
+    end
+  end
+end

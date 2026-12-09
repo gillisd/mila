@@ -1,0 +1,33 @@
+module Mila
+  module Minitest
+    module Retryable : ::Minitest::Test
+      @retry: Retry?
+
+      def self.included: (Module base) -> void
+
+      module ClassMethods : Module
+        @retry_specifications: Array[RetrySpecification]?
+
+        @pending_retry_count: Integer?
+
+        def retry_specifications: () -> Array[RetrySpecification]
+
+        def retry_up_to: (Integer count) -> Integer
+
+        def method_added: (Symbol method_name) -> void
+
+        def find_retry_specification: (RetrySpecification::_Named test) -> RetrySpecification?
+
+        private
+
+        def reject_dangling_retries: () -> void
+      end
+
+      def retry_specification: () -> RetrySpecification?
+
+      def before_setup: () -> void
+
+      def after_teardown: () -> void
+    end
+  end
+end

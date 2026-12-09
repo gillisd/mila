@@ -1,0 +1,19 @@
+module Mila
+  module CoreExtension
+    module PathnameMethods
+      module InstanceMethods
+        def to_pathname: () -> self
+      end
+
+      module ClassMethods
+        def home: () -> Pathname
+      end
+    end
+  end
+end
+
+class Pathname
+  include Mila::CoreExtension::PathnameMethods::InstanceMethods
+
+  extend Mila::CoreExtension::PathnameMethods::ClassMethods
+end

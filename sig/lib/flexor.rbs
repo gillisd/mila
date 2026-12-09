@@ -1,0 +1,15 @@
+module Flexor
+  type parseable = String | Hash[Symbol | string, untyped]
+
+  def self.[]: (parseable) -> instance
+
+  def to_h: -> Hash[Symbol, untyped]
+
+  def merge: (instance other) -> instance
+
+  def keys: -> Array[Symbol]
+
+  def []: (Symbol key) -> untyped
+
+  def []=: [T] (Symbol key, T value) -> T
+end

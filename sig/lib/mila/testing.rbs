@@ -1,0 +1,9 @@
+module Mila
+  module Testing
+    self.@configuration: Configuration?
+
+    def self.configuration: () -> Configuration
+
+    def self.configure: () { (Configuration configuration) -> void } -> Configuration
+  end
+end

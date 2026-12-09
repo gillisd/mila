@@ -1,0 +1,19 @@
+module Mila
+  module Testing
+    module Fixture
+      class InflatedFile
+        attr_reader pathname: Pathname
+
+        attr_reader content: String
+
+        def self.new: (pathname: Pathname, content: String) -> instance
+
+        def extname: () -> String
+
+        def basename: (?String suffix) -> Pathname
+
+        def each_line: () ?{ (String line) -> void } -> Enumerator[String, void]
+      end
+    end
+  end
+end

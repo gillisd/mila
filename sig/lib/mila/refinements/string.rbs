@@ -1,0 +1,6 @@
+module Mila
+  module Refinements
+    module String
+    end
+  end
+end

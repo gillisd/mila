@@ -1,0 +1,68 @@
+module Mila
+  module CSV
+    type headers = bool | Array[interned]
+
+    type io = IO | StringIO
+
+    class Document < Data
+      extend Data::_DataClass
+
+      attr_reader source: ::Enumerable[untyped]
+      attr_reader headers: headers
+      attr_reader options: Hash[Symbol, untyped]
+
+      def initialize: (source: ::Enumerable[untyped], headers: headers, options: Hash[Symbol, untyped]) -> void
+
+      def self.for: (::Enumerable[untyped] enum, ?headers: headers, **untyped options) -> instance
+
+      def col_sep: () -> String
+
+      def with_headers: () -> instance
+
+      def header_values: () -> Array[Symbol]
+
+      def with_col_sep: (String char) -> instance
+
+      def write: (io io) -> ::CSV
+
+      def to_table: () -> ::CSV::Table[::CSV::Row]
+
+      def to_s: () -> String
+
+      private
+
+      def each_row: (?named: bool) { (Array[untyped]) -> void } -> void
+
+      def yield_records: (named: bool) { (Array[untyped]) -> void } -> Array[Symbol]?
+
+      def verify_col_sep: (untyped separator) -> void
+
+      def verify_headers: (untyped headers) -> void
+                  | (?named: bool) -> Enumerator[Array[untyped], void]
+
+      def yield_first_item: (Record record, named: bool) { (Array[untyped]) -> void } -> Array[Symbol]
+
+      def find_columns: (Record record) -> Array[Symbol]
+
+      def find_names: (Record record) -> Array[Symbol]
+
+      def read_header_row: (Record record) -> Array[Symbol]
+
+      def reject_empty: (Record record) -> void
+
+      def holds_text_names?: (Record record) -> bool
+
+      def select_values: (Record record, columns: Array[Symbol]) -> Array[untyped]
+
+      def select_positional_values: (Record record, columns: Array[Symbol]) -> Array[untyped]
+
+      def build_header_row: (Record record) -> Array[Symbol]
+
+      def reject_misfit_headers: (Record record) -> void
+
+      def given_header_values: () -> Array[Symbol]
+
+      def taken_as_headers?: (Record record) -> bool
+    end
+  end
+end

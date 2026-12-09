@@ -1,0 +1,13 @@
+module Mila
+  module Minitest
+    module MockRefutation : ::Minitest::Assertions
+      interface _Verifiable
+        def verify: () -> bool
+      end
+
+      def self.included: (Module base) -> void
+
+      def refute_mock: (_Verifiable mock, ?String? msg) -> bool
+    end
+  end
+end

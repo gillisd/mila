@@ -1,0 +1,13 @@
+module Mila
+  module Keepa
+    type timelike = Date | DateTime | Time
+
+    module Epoch
+      START_UNIX_MINUTE: 21564000
+
+      def self?.to_keepa_minute: (timelike timelike) -> Integer
+
+      def self?.at_keepa_minute: (Integer | String keepa_minute) -> Time
+    end
+  end
+end

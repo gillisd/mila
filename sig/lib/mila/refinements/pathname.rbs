@@ -1,0 +1,6 @@
+module Mila
+  module Refinements
+    module Pathname
+    end
+  end
+end

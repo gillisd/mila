@@ -1,0 +1,24 @@
+---
+sources:
+- type: git
+  name: ruby/gem_rbs_collection
+  remote: https://github.com/ruby/gem_rbs_collection.git
+  revision: main
+  repo_dir: gems
+path: ".gem_rbs_collection"
+gems:
+- name: erb
+- name: io-console
+- name: json
+- name: pp
+- name: prettyprint
+- name: prism
+- name: tsort
+- name: json
+- name: forwardable
+- name: open3
+- name: pstore
+- name: drb
+- name: rinda
+- name: socket
+- name: delegate

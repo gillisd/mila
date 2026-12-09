@@ -1,0 +1,15 @@
+module Mila
+  module Benchmark
+    class Lineup < SimpleDelegator
+      interface _Reporter
+        def report: (String name) { () -> untyped } -> untyped
+      end
+
+      @count: Integer
+
+      def initialize: (_Reporter reporter) -> void
+
+      def report: (?String name) { () -> untyped } -> untyped
+    end
+  end
+end

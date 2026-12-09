@@ -1,0 +1,11 @@
+module Mila
+  module Testing
+    module Subject
+      def self.included: (Module base) -> void
+
+      module ClassMethods : Module
+        def subject: () { () -> untyped } -> void
+      end
+    end
+  end
+end

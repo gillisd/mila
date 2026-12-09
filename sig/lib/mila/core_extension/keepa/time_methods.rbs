@@ -1,0 +1,21 @@
+module Mila
+  module CoreExtension
+    module Keepa
+      module TimeMethods
+        module InstanceMethods
+          def to_keepa_minute: () -> Integer
+        end
+
+        module ClassMethods
+          def at_keepa_minute: (Integer | String keepa_minute) -> Time
+        end
+      end
+    end
+  end
+end
+
+class Time
+  include Mila::CoreExtension::Keepa::TimeMethods::InstanceMethods
+
+  extend Mila::CoreExtension::Keepa::TimeMethods::ClassMethods
+end

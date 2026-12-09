@@ -1,0 +1,16 @@
+require_relative "test_helper"
+
+class ZeitwerkTest < Minitest::Test
+  def run_ruby(script, from: Dir.pwd)
+    lib_dir = Mila::Testing.configuration.lib_dir
+    Mila::Shell.capture(RbConfig.ruby, "-C", from, "-I", lib_dir, "-r", "mila", "-e", script)
+  end
+
+  def test_eager_loading
+    assert_equal "loaded", run_ruby('Mila::LOADER.eager_load(force: true); print "loaded"')
+  end
+
+  def test_loads_concerns_from_another_directory
+    assert_equal "Mila::Lockable", run_ruby("print Mila::Lockable", from: Dir.tmpdir)
+  end
+end

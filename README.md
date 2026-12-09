@@ -1,38 +1,206 @@
 # Mila
 
-TODO: Delete this and the text below, and describe your gem
-
-Welcome to your new gem! In this directory, you'll find the files you need to be able to package up your Ruby library into a gem. Put your Ruby code in the file `lib/mila`. To experiment with that code, run `bin/console` for an interactive prompt.
+libgrabbag
 
 ## Installation
 
-TODO: Replace `UPDATE_WITH_YOUR_GEM_NAME_IMMEDIATELY_AFTER_RELEASE_TO_RUBYGEMS_ORG` with your gem name right after releasing it to RubyGems.org. Please do not do it earlier due to security reasons. Alternatively, replace this section with instructions to install your gem from git if you don't plan to release to RubyGems.org.
-
 Install the gem and add to the application's Gemfile by executing:
 
-```bash
-bundle add UPDATE_WITH_YOUR_GEM_NAME_IMMEDIATELY_AFTER_RELEASE_TO_RUBYGEMS_ORG
-```
+    $ bundle add mila
 
 If bundler is not being used to manage dependencies, install the gem by executing:
 
-```bash
-gem install UPDATE_WITH_YOUR_GEM_NAME_IMMEDIATELY_AFTER_RELEASE_TO_RUBYGEMS_ORG
-```
+    $ gem install mila
 
 ## Usage
 
-TODO: Write usage instructions here
+Everything is autoloaded, so `require "mila"` is all that is needed. Core extensions are refinements and only
+apply where they are activated with `using`.
+
+### CSV
+
+```ruby
+using Mila::CSV::Refinements::Enumerable
+
+orders = [{ id: 1, total: 20 }, { id: 2, total: 35 }]
+
+orders.to_csv                    # => "id,total\n1,20\n2,35\n"
+orders.to_tsv(headers: false)    # => "1\t20\n2\t35\n"
+orders.to_csv_table              # => #<CSV::Table>
+orders.write_csv($stdout, headers: [:order, :amount])
+```
+
+Hashes, arrays, structs, data objects and CSV rows can all be written. Call `Mila::CSV.extend_core!` to add the
+same methods to every enumerable without `using`.
+
+### Lockable
+
+```ruby
+class Order
+  include Mila::Lockable
+
+  attr_accessor :total, :note
+
+  lock_writer :total
+  lock_writer :note, on: :ship!
+
+  def ship! = "shipped"
+end
+
+order = Order.new
+order.total = 20
+order.lock_writers! # => order
+order.total = 35    # raises Mila::Lockable::LockedWriterError
+order.ship!         # => "shipped"
+order.note = "Late" # raises Mila::Lockable::LockedWriterError
+```
+
+`lock_writers!` is provided; a custom `on:` names a method the class defines. Locking an attribute
+before its writer is defined raises `ArgumentError`, and so does building an instance (`new`, or `[]` for a
+Struct or Data class) of a class whose `on:` names a method it never defines:
+
+```ruby
+class Shipment
+  include Mila::Lockable
+
+  attr_accessor :total
+
+  lock_writer :total, on: :finalise!
+
+  def finalize! = "final"
+end
+
+Shipment.new # raises ArgumentError: Shipment locks writers on finalise!, which Shipment never defines
+```
+
+### Shell
+
+```ruby
+Mila::Shell.capture("git", "rev-parse", "HEAD") # => "3db2d77...\n"
+Mila::Shell.capture("wc", "-l", stdin_data: text)
+```
+
+Only stdout is returned. A command that exits unsuccessfully raises `Mila::Shell::CommandError` naming the
+command and its status, followed by its stderr, and its `stdout` and `stderr` hold what the command
+printed. A command that cannot be run raises it naming the command and why.
+
+### Benchmark
+
+```ruby
+Mila::Benchmark.benchmark("parse") { JSON.parse(json) }
+# parse  0.000052   0.000003   0.000055 (  0.000051)
+
+Mila::Benchmark.compare do |x|
+  x.report("json") { JSON.parse(json) }
+  x.report("v8") { session.call(:parse, json) }
+end
+# Benchmarking example.rb:4
+#           user     system      total        real
+# json  0.000052   0.000003   0.000055 (  0.000051)
+# v8    0.000210   0.000012   0.000222 (  0.000230)
+
+Mila::Benchmark.compare_ips(name: "parsing", time: 3) do
+  it.report("json") { JSON.parse(json) }
+  it.report("v8") { session.call(:parse, json) }
+end
+```
+
+### Keepa
+
+```ruby
+using Mila::Refinements::Keepa
+
+response = Mila::Keepa::Client.new.fetch_product_response("B0GSJ5HZCR")
+history = Mila::Keepa::ProductHistory.from_keepa(response.product.csv)
+
+history.amazon.map(&:value)
+history.sales_rank.first.timestamp
+Time.now.to_keepa_minute
+```
+
+`Mila::Keepa::Client` needs the `keepaclient` command line tool.
+
+### Racer
+
+```ruby
+session = Mila::Racer::V8Session.new
+session.eval_inline { "function add(a, b) { return a + b }" }
+session.call(:add, 1, 2) # => 3
+```
+
+Needs the `mini_racer` gem, which mila does not depend on.
+
+### Retryable tests
+
+```ruby
+class CheckoutTest < Minitest::Test
+  include Mila::Minitest::Retryable
+
+  retry_up_to 3
+  def test_flaky_integration
+    # ...
+  end
+end
+```
+
+A failing test is run again until it passes or its retries are used up, in which case the failures of the first
+run are reported.
+
+### Mock refutation
+
+```ruby
+class CheckoutTest < Minitest::Test
+  include Mila::Minitest::MockRefutation
+
+  def test_declined_card_is_not_charged
+    gateway = Minitest::Mock.new
+    gateway.expect(:charge, true, [20])
+
+    Checkout.new(gateway).pay(20, card: declined_card)
+
+    refute_mock gateway
+  end
+end
+```
+
+`refute_mock` is the counterpart of `assert_mock`: it fails when every expectation of the mock was met. In `Minitest::Spec` tests, with `minitest/spec` loaded before the include, it is also `_(mock).wont_verify`.
+
+### Test support
+
+```ruby
+# test/test_helper.rb or spec/spec_helper.rb
+Mila::Testing.configure do |c|
+  c.test_dir = __dir__
+  c.fixtures_dir = c.test_dir / "data" # defaults to support/fixtures under test_dir
+  c.framework = :minitest              # or :rspec
+  c.include_helper :fixture
+end
+
+class ImportTest < Minitest::Test
+  def test_import
+    payload = load_fixture("orders.json")
+    # ...
+  end
+end
+```
+
+Without `include_helper :fixture`, include `Mila::Testing::Fixture` in the tests that need it. A class that
+includes it keeps its own copy of the configured directory. Gzip is inflated first; then JSON and JSON lines
+are parsed, based on the file extension or on `format:`. `include_helper :subject` is for Minitest only and
+raises `ArgumentError` under `:rspec`, which has its own `subject`.
+
+### Refinements
+
+| Refinement | Adds |
+| --- | --- |
+| `Mila::Refinements::String` | `camelize`, `underscore`, `dasherize`, `titleize`, `to_pathname`, `parse_json`, `increment_version` |
+| `Mila::Refinements::Pathname` | `Pathname#to_pathname`, `Pathname.home` |
+| `Mila::Refinements::JSON` | `JSON.parse_symbolized`, which parses with symbolized names |
+| `Mila::Refinements::Keepa` | `to_keepa_minute` and `at_keepa_minute` on `Time` and `DateTime` |
 
 ## Development
 
-After checking out the repo, run `bin/setup` to install dependencies. Then, run `rake test` to run the tests. You can also run `bin/console` for an interactive prompt that will allow you to experiment.
-
-To install this gem onto your local machine, run `bundle exec rake install`. To release a new version, update the version number in `version.rb`, and then run `bundle exec rake release`, which will create a git tag for the version, push git commits and the created tag, and push the `.gem` file to [rubygems.org](https://rubygems.org).
-
-## Contributing
-
-Bug reports and pull requests are welcome on GitHub at https://github.com/[USERNAME]/mila.
+After checking out the repo, run `bin/setup` to install dependencies. Then, run `rake` to run the tests, RuboCop and the RBS validation.
 
 ## License
 

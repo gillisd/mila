@@ -1,0 +1,6 @@
+module Mila
+  module CSV
+    class Error < Mila::Error
+    end
+  end
+end

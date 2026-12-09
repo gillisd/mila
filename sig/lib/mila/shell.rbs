@@ -1,0 +1,18 @@
+module Mila
+  module Shell
+    class CommandError < Error
+      attr_reader command: String?
+      attr_reader status: Process::Status?
+      attr_reader stdout: String?
+
+      attr_reader stderr: String?
+
+      def self.from_status: (Process::Status status, command: String, stderr: String, stdout: String) -> CommandError
+      def self.from_spawn: (SystemCallError error, command: String) -> CommandError
+
+      def initialize: (?String? message, ?command: String?, ?status: Process::Status?, ?stdout: String?, ?stderr: String?) -> void
+    end
+
+    def self?.capture: (_ToS cmd, *_ToS args, ?stdin_data: _ToS) -> String
+  end
+end

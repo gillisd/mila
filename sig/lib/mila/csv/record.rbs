@@ -1,0 +1,31 @@
+module Mila
+  module CSV
+    class Record < Data
+      extend Data::_DataClass
+
+      HEADER_SOURCES: Array[Symbol]
+
+      VALUE_SOURCES: Array[Symbol]
+
+      attr_reader item: untyped
+
+      def initialize: (item: untyped) -> void
+
+      def positional?: () -> bool
+
+      def structured?: () -> bool
+
+      def header_values: () -> Array[Symbol]
+
+      def values: () -> Array[untyped]
+
+      def values_at: (*Symbol names) -> Array[untyped]
+
+      private
+
+      def check_names: (Array[untyped] names) -> Array[interned]
+
+      def unsupported_item_message: () -> String
+    end
+  end
+end

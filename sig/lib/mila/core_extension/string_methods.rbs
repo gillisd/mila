@@ -1,0 +1,23 @@
+module Mila
+  module CoreExtension
+    module StringMethods
+      def camelize: () -> String
+
+      def underscore: () -> String
+
+      def dasherize: () -> String
+
+      def titleize: () -> String
+
+      def to_pathname: () -> Pathname
+
+      def parse_json: () -> untyped
+
+      def increment_version: () -> String
+    end
+  end
+end
+
+class String
+  include Mila::CoreExtension::StringMethods
+end

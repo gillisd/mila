@@ -1,0 +1,55 @@
+module Mila
+  module Testing
+    class Configuration
+      type framework = :minitest | :rspec
+
+      interface _Tests
+        def include: (*Module helpers) -> untyped
+      end
+
+      FRAMEWORKS: Hash[framework, ^() -> _Tests]
+
+      HELPERS: Hash[Symbol, Module]
+
+      @test_dir: Pathname?
+
+      @fixtures_dir: Pathname?
+
+      @helpers: Array[Module]
+
+      @applied: Array[Module]
+
+      attr_reader framework: framework
+
+      def initialize: () -> void
+
+      def test_dir: () -> Pathname
+
+      def test_dir=: (path dir) -> Pathname
+
+      def support_dir: () -> Pathname
+
+      def project_dir: () -> Pathname
+
+      def lib_dir: () -> Pathname
+
+      def fixtures_dir: () -> Pathname
+
+      def fixtures_dir=: (path dir) -> Pathname
+
+      def framework=: (framework name) -> framework
+
+      def include_helper: (Symbol name) -> Array[Module]
+
+      def apply: () -> void
+
+      private
+
+      def refuse_change_of: (Symbol setting) -> void
+
+      def reject_subject_under: (framework name) -> void
+
+      def tests: () -> _Tests
+    end
+  end
+end

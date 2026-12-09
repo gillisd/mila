@@ -1,0 +1,17 @@
+module Mila
+  module Benchmark
+    extend Benchmark
+
+    def benchmark: [T] (?String label) { () -> T } -> T
+
+    def compare: () { (Ledger reporter) -> void } -> Array[untyped]
+
+    def compare_ips: (?name: String, ?time: Numeric, ?warmup: Numeric, ?quiet: bool) { (Lineup reporter) -> void } -> untyped
+
+    private
+
+    def print_report: (::Benchmark::Report report) -> void
+
+    def build_header: (Proc block) -> String
+  end
+end

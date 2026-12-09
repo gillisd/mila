@@ -1,0 +1,18 @@
+module Mila
+  module Keepa
+    class ProductHistory < Data
+      extend Data::_DataClass
+
+      SERIES: Hash[Symbol, Integer]
+
+      attr_reader amazon: History
+      attr_reader new_offer: History
+      attr_reader used_offer: History
+      attr_reader sales_rank: History
+
+      def initialize: (amazon: History, new_offer: History, used_offer: History, sales_rank: History) -> void
+
+      def self.from_keepa: (Response::csv? arr) -> ProductHistory
+    end
+  end
+end
