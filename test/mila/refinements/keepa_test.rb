@@ -26,7 +26,7 @@ module Mila
         end
 
         def test_self_at_kts_rejects_nil
-          assert_kind_of(TypeError, error_from { Time.at_kts(nil) })
+          assert_kind_of(ArgumentError, error_from { Time.at_kts(nil) })
         end
 
         def test_self_at_kts_rejects_text
@@ -56,7 +56,7 @@ module Mila
         end
 
         def test_self_at_kts_rejects_nil
-          assert_kind_of(TypeError, error_from { DateTime.at_kts(nil) })
+          assert_kind_of(ArgumentError, error_from { DateTime.at_kts(nil) })
         end
 
         def test_self_at_kts_rejects_text

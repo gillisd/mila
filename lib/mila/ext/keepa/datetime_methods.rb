@@ -42,7 +42,7 @@ module Mila
           # DateTime.at_kts(8_378_640).new_offset # => #<DateTime: 2026-12-06T12:00:00+00:00 ...>
           # DateTime.at_kts("0").new_offset       # => #<DateTime: 2011-01-01T00:00:00+00:00 ...>
           # DateTime.at_kts("0010").new_offset    # => #<DateTime: 2011-01-01T00:10:00+00:00 ...>
-          # DateTime.at_kts(nil)                  # raises TypeError
+          # DateTime.at_kts(nil)                  # raises ArgumentError
           # DateTime.at_kts("x")                  # raises ArgumentError
           # ```
           def at_kts(kts)

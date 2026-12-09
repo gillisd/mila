@@ -34,6 +34,8 @@ module Mila
       # history.sales_rank.first.timestamp.utc # => 2026-12-03 04:00:00 UTC
       # ```
       def self.from_keepa(arr)
+        raise Error, "Keepa csv must be a list of histories, not #{arr.inspect}" unless arr in nil | ::Array
+
         SERIES
           .transform_values { History.from_keepa(Array(arr)[it]) }
           .then { new(**it) }

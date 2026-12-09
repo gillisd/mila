@@ -4,6 +4,7 @@ module Mila
   module Keepa
     class ProductHistoryTest < ::Minitest::Test
       include ::Mila::Testing::Subject
+      include Support::Rescue
 
       subject do
         fixture = load_fixture "keepacache.json", format: :string
@@ -39,6 +40,11 @@ module Mila
 
       def test_self_from_keepa_of_untracked_values
         assert_empty ProductHistory.from_keepa([]).amazon.records
+      end
+
+      def test_self_from_keepa_names_csv_that_is_not_a_list
+        assert_equal 'Keepa csv must be a list of histories, not "abc"',
+                     error_from { ProductHistory.from_keepa("abc") }.message
       end
 
       def test_self_from_keepa_of_nil_has_empty_histories

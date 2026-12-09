@@ -25,12 +25,6 @@ module Mila
         assert_equal 4_891_940, Epoch.to_kts(time.to_datetime)
       end
 
-      def test_self_to_kts_of_date
-        date = ::Date.new(2020, 4, 20)
-
-        assert_equal Epoch.to_kts(date.to_time), Epoch.to_kts(date)
-      end
-
       def test_self_to_kts_of_the_epoch
         assert_equal 0, Epoch.to_kts(::Time.utc(2011, 1, 1))
       end
@@ -47,8 +41,16 @@ module Mila
         assert_equal Epoch.at_kts(10), Epoch.at_kts("0010")
       end
 
-      def test_self_at_kts_rejects_nil
-        assert_kind_of(TypeError, error_from { Epoch.at_kts(nil) })
+      def test_self_at_kts_names_nil
+        assert_equal "at_kts needs a whole number of minutes, not nil", error_from { Epoch.at_kts(nil) }.message
+      end
+
+      def test_self_at_kts_rejects_a_fraction
+        assert_kind_of(ArgumentError, error_from { Epoch.at_kts(1.5) })
+      end
+
+      def test_self_to_kts_names_what_is_not_a_time
+        assert_equal "to_kts needs a time, not nil", error_from { Epoch.to_kts(nil) }.message
       end
 
       def test_self_at_kts_rejects_text

@@ -15,6 +15,8 @@ module Mila
 
       def self.from_keepa: (Array[Integer]? row, ?type: record_type) -> History
 
+      def self.check_row: (untyped row, type: record_type) -> Array[Integer]
+
       def each: () { (record) -> void } -> Array[record]
               | () -> Enumerator[record, Array[record]]
     end

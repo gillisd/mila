@@ -28,16 +28,23 @@ module Mila
       # # => raises Mila::Keepa::Error: Keepa history of 3 numbers does not divide into records of 2
       # ```
       def self.from_keepa(row, type: Sample)
-        row = Array(row)
-        unless (row.size % type.slice_size).zero?
-          raise Error, "Keepa history of #{row.size} numbers does not divide into records of #{type.slice_size}"
-        end
-
-        row
+        check_row(row, type:)
           .each_slice(type.slice_size)
           .map { type.new(*it) }
           .then { new(records: it) }
       end
+
+      def self.check_row(row, type:)
+        raise ArgumentError, "type must give a slice_size, not #{type.inspect}" unless type.respond_to?(:slice_size)
+        raise Error, "Keepa history must be a list of numbers, not #{row.inspect}" unless row in nil | ::Array
+
+        numbers = Array(row)
+        return numbers if (numbers.size % type.slice_size).zero?
+
+        raise Error, "Keepa history of #{numbers.size} numbers does not divide into records of #{type.slice_size}"
+      end
+
+      private_class_method :check_row
 
       # Calls the block with every record, in the order Keepa sent them.
       #

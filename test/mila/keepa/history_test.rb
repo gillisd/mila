@@ -28,6 +28,15 @@ module Mila
                      error_from { History.from_keepa([8_373_840, 1999, 8_373_900]) }.message
       end
 
+      def test_self_from_keepa_names_a_row_that_is_not_a_list
+        assert_equal 'Keepa history must be a list of numbers, not "abc"',
+                     error_from { History.from_keepa("abc") }.message
+      end
+
+      def test_self_from_keepa_rejects_a_type_without_a_slice_size
+        assert_kind_of(ArgumentError, error_from { History.from_keepa([1, 2], type: nil) })
+      end
+
       def test_each
         assert_equal [10, 20], subject.map(&:value)
       end

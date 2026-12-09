@@ -27,6 +27,8 @@ module Mila
       # Mila::Keepa::Epoch.to_kts(Time.utc(2011, 1, 1))          # => 0
       # ```
       def to_kts(timelike)
+        raise ArgumentError, "to_kts needs a time, not #{timelike.inspect}" unless timelike.respond_to?(:to_time)
+
         (timelike.to_time.to_i / 60) - UNIX_MINUTE
       end
 
@@ -35,11 +37,15 @@ module Mila
       # ```
       # Mila::Keepa::Epoch.at_kts(8_378_640).utc # => 2026-12-06 12:00:00 UTC
       # Mila::Keepa::Epoch.at_kts("0010").utc    # => 2011-01-01 00:10:00 UTC
-      # Mila::Keepa::Epoch.at_kts(nil)           # raises TypeError
+      # Mila::Keepa::Epoch.at_kts(nil)           # raises ArgumentError
       # Mila::Keepa::Epoch.at_kts("x")           # raises ArgumentError
       # ```
       def at_kts(kts)
-        minutes = kts.is_a?(::String) ? Integer(kts, 10) : Integer(kts)
+        minutes = case kts
+                  in ::Integer then kts
+                  in ::String if kts.match?(/\A-?\d+\z/) then Integer(kts, 10)
+                  else raise ArgumentError, "at_kts needs a whole number of minutes, not #{kts.inspect}"
+                  end
         Time.at((minutes + UNIX_MINUTE) * 60)
       end
     end
