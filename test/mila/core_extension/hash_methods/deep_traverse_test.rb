@@ -99,6 +99,23 @@ module Mila
         def test_deep_traverse_does_not_descend_into_empty_containers
           assert_equal([[:a], [:b]], { a: {}, b: [] }.deep_traverse.map { |_key, _value, path, _parent| path })
         end
+
+        def test_deep_traverse_skips_an_entry_the_block_removes
+          hash = Hash.new { |inner, key| inner[key] = { auto: true } }.merge!(a: 1, b: 2)
+          hash.deep_traverse { |key, _value, _path, parent| parent.delete(:b) if key == :a }
+
+          assert_equal({ a: 1 }, hash)
+        end
+
+        def test_deep_traverse_skips_an_array_entry_the_block_removes
+          paths = []
+          { list: [1, 2] }.deep_traverse do |_key, value, path, parent|
+            paths << path
+            parent.pop if value == 1
+          end
+
+          assert_equal [[:list], [:list, 0]], paths
+        end
       end
     end
   end

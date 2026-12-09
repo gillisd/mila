@@ -126,7 +126,8 @@ module Mila
         DeepWalk.transform_keys(self, &)
       end
 
-      # Converts every key with the block in place, nested ones included, and returns the hash.
+      # Converts every key with the block in place, nested ones included, and returns the hash. Nothing changes
+      # when the block raises or a nested hash is frozen.
       #
       # ```
       # hash = { person: { name: "Rob" } }
@@ -152,7 +153,8 @@ module Mila
         DeepWalk.transform_values(self, &)
       end
 
-      # Converts every leaf value with the block in place, nested ones included, and returns the hash.
+      # Converts every leaf value with the block in place, nested ones included, and returns the hash. Nothing
+      # changes when the block raises or a nested hash or array is frozen.
       #
       # ```
       # hash = { person: { name: "Rob" } }

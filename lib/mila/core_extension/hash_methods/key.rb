@@ -40,6 +40,7 @@ module Mila
         # Key.camelize("first_name", first_letter: :lower) # => "firstName"
         # ```
         def self.camelize(key, first_letter: :upper)
+          Inflection.verify_first_letter(first_letter)
           convert(key) { Inflection.camelize(it, first_letter:) }
         end
 

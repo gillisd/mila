@@ -85,6 +85,28 @@ module Mila
         def test_deep_transform_values_bang_needs_a_block
           assert_kind_of(ArgumentError, error_from { @symbols.deep_transform_values! })
         end
+
+        def test_deep_transform_values_bang_changes_nothing_when_the_block_raises
+          hash = { a: 1, b: { c: 2 } }
+          error_from { hash.deep_transform_values! { it == 2 ? raise(KeyError) : it * 10 } }
+
+          assert_equal({ a: 1, b: { c: 2 } }, hash)
+        end
+
+        def test_deep_transform_values_bang_changes_nothing_when_a_nested_hash_is_frozen
+          hash = { a: 1, b: { c: 1 }.freeze }
+          error_from { hash.deep_transform_values!(&:succ) }
+
+          assert_equal 1, hash[:a]
+        end
+
+        def test_deep_transform_values_bang_keeps_nested_hashes
+          hash = { a: { b: 1 } }
+          inner = hash[:a]
+          hash.deep_transform_values!(&:succ)
+
+          assert_same inner, hash[:a]
+        end
       end
     end
   end

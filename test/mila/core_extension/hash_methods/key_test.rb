@@ -4,6 +4,8 @@ module Mila
   module CoreExtension
     module HashMethods
       class KeyTest < ::Minitest::Test
+        include Support::Rescue
+
         def test_underscore_keeps_a_symbol_a_symbol
           assert_equal :first_name, Key.underscore(:firstName)
         end
@@ -54,6 +56,10 @@ module Mila
 
         def test_symbolize_leaves_an_array_alone
           assert_equal [], Key.symbolize([])
+        end
+
+        def test_camelize_rejects_a_bad_first_letter_for_any_key
+          assert_kind_of(ArgumentError, error_from { Key.camelize(1, first_letter: :bad) })
         end
       end
     end

@@ -2,8 +2,8 @@ module Mila
   module CoreExtension
     module HashMethods
       # DeepWalk descends through an object that may be a hash, an array or a leaf, into every nested hash
-      # and array, for the `deep_` methods of HashMethods. Every hash it rebuilds keeps its own class, default
-      # and default proc.
+      # and array, for the `deep_` methods of HashMethods. Every hash it builds keeps the class, default and
+      # default proc of the hash it came from.
       #
       # ```
       # DeepWalk.transform_keys({ a: [{ b: 1 }] }, &:to_s)    # => {"a" => [{"b" => 1}]}
@@ -11,33 +11,37 @@ module Mila
       # ```
       #
       module DeepWalk
-        # Returns a copy of the object with every hash key converted by the block.
+        # Returns a copy of the object with every hash key converted by the block. Like `Hash#transform_keys`,
+        # the copies compare keys by equality even where the original compares them by identity.
         #
         # ```
         # DeepWalk.transform_keys({ a: { b: 1 } }, &:to_s) # => {"a" => {"b" => 1}}
         # ```
         def self.transform_keys(object, &)
           case object
-          when ::Hash then rebuild(object) { |key, value| [yield(key), transform_keys(value, &)] }
+          when ::Hash
+            object.each_with_object(build_empty(object)) do |(key, value), copy|
+              copy[yield(key)] = transform_keys(value, &)
+            end
           when ::Array then object.map { transform_keys(it, &) }
           else object
           end
         end
 
-        # Converts every hash key inside the object with the block, in place. Where two keys convert to the
-        # same key, the later one wins, as with `transform_keys`.
+        # Converts every hash key inside the object with the block, in place, and returns the object. The block
+        # runs for every key before any hash changes, so nothing changes when it raises or a hash is frozen.
+        # Where two keys convert to the same key, the later one wins, as with `transform_keys`.
         #
         # ```
         # hash = { a: [{ b: 1 }] }
         # DeepWalk.transform_keys!(hash, &:to_s)
         # hash # => {"a" => [{"b" => 1}]}
         # ```
-        def self.transform_keys!(object, &)
-          case object
-          when ::Hash then object.replace(rebuild(object) { |key, value| [yield(key), transform_keys!(value, &)] })
-          when ::Array then object.map! { transform_keys!(it, &) }
-          else object
-          end
+        def self.transform_keys!(object)
+          renamed = list_hashes(object).to_h { [it, it.keys.map { yield(it) }] }.compare_by_identity
+          verify_unfrozen(renamed.keys)
+          renamed.each { |hash, keys| rename_keys(hash, keys:) }
+          object
         end
 
         # Returns a copy of the object with every leaf value converted by the block.
@@ -47,13 +51,15 @@ module Mila
         # ```
         def self.transform_values(object, &)
           case object
-          when ::Hash then rebuild(object) { |key, value| [key, transform_values(value, &)] }
+          when ::Hash then object.dup.transform_values! { transform_values(it, &) }
           when ::Array then object.map { transform_values(it, &) }
           else yield(object)
           end
         end
 
-        # Converts every leaf value inside the object with the block, in place.
+        # Converts every leaf value inside the object with the block, in place, and returns the object. The
+        # block runs for every value before anything changes, so nothing changes when it raises or a hash or
+        # array is frozen.
         #
         # ```
         # hash = { a: [1, { b: 2 }] }
@@ -61,15 +67,14 @@ module Mila
         # hash # => {a: [10, {b: 20}]}
         # ```
         def self.transform_values!(object, &)
-          case object
-          when ::Hash then object.transform_values! { transform_values!(it, &) }
-          when ::Array then object.map! { transform_values!(it, &) }
-          else yield(object)
-          end
+          converted = transform_values(object, &)
+          verify_unfrozen(list_containers(object))
+          copy_leaves(object, from: converted)
+          object
         end
 
         # Yields the key, value, path and parent of every entry below the object, parents first. A value the
-        # block puts in `parent[key]` is the one walked next.
+        # block puts in `parent[key]` is the one walked next, and an entry the block removes is skipped.
         #
         # ```
         # DeepWalk.traverse({ a: [1] }) { |key, value, path, parent| p [key, value, path] }
@@ -94,9 +99,10 @@ module Mila
 
         def self.walk(object, path:, &block)
           list_keys(object).each do
-            entry_path = path + [it]
-            yield it, object[it], entry_path, object
-            walk(object[it], path: entry_path, &block)
+            next unless holds?(object, it)
+
+            yield it, object[it], path + [it], object
+            walk(object[it], path: path + [it], &block) if holds?(object, it)
           end
         end
 
@@ -108,13 +114,53 @@ module Mila
           end
         end
 
-        def self.rebuild(hash)
-          hash.each_with_object(hash.dup.clear) do |(key, value), result|
-            new_key, new_value = yield(key, value)
-            result[new_key] = new_value
+        def self.holds?(container, key)
+          container.is_a?(::Hash) ? container.key?(key) : key < container.size
+        end
+
+        def self.list_containers(object)
+          return [] unless object.is_a?(::Hash) || object.is_a?(::Array)
+
+          [object] + list_keys(object).flat_map { list_containers(object[it]) }
+        end
+
+        def self.list_hashes(object)
+          list_containers(object).grep(::Hash)
+        end
+
+        def self.verify_unfrozen(containers)
+          frozen = containers.find(&:frozen?)
+          raise FrozenError.new("can't modify frozen #{frozen.class}: #{frozen.inspect}", receiver: frozen) if frozen
+        end
+
+        def self.rename_keys(hash, keys:)
+          values = hash.values
+          hash.clear
+          keys.zip(values).each { |key, value| hash[key] = value }
+        end
+
+        def self.copy_leaves(object, from:)
+          list_keys(object).each do
+            value = object[it]
+            if value.is_a?(::Hash) || value.is_a?(::Array)
+              copy_leaves(value, from: from[it])
+            else
+              object[it] = from[it]
+            end
           end
         end
-        private_class_method :walk, :list_keys, :rebuild
+
+        def self.build_empty(hash)
+          hash.class.allocate.tap do
+            if hash.default_proc
+              it.default_proc = hash.default_proc
+            else
+              it.default = hash.default
+            end
+          end
+        end
+        private_class_method :walk, :list_keys, :holds?, :list_containers, :list_hashes, :verify_unfrozen,
+                             :rename_keys, :copy_leaves, :build_empty
       end
     end
   end

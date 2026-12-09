@@ -125,6 +125,36 @@ module Mila
 
           assert_equal({ a: 1, b: 2 }, @symbols)
         end
+
+        def test_deep_transform_keys_compares_keys_by_equality
+          hash = { a: 1 }.compare_by_identity
+
+          assert_equal 1, hash.deep_stringify_keys["a"]
+        end
+
+        def test_deep_transform_keys_merges_keys_that_convert_alike_in_an_identity_hash
+          hash = { a: 1, b: 2 }.compare_by_identity
+
+          assert_equal({ "x" => 2 }, hash.deep_transform_keys { "x" })
+        end
+
+        def test_deep_transform_keys_bang_changes_nothing_when_the_block_raises
+          hash = { a: { b: 1 }, c: { d: 2 } }
+          error_from { hash.deep_transform_keys! { it == :d ? raise(KeyError) : it.to_s } }
+
+          assert_equal({ a: { b: 1 }, c: { d: 2 } }, hash)
+        end
+
+        def test_deep_transform_keys_bang_changes_no_nested_hash_of_a_frozen_hash
+          inner = { b: 1 }
+          error_from { { a: inner }.freeze.deep_transform_keys!(&:to_s) }
+
+          assert_equal({ b: 1 }, inner)
+        end
+
+        def test_deep_transform_keys_bang_raises_frozen_error_for_a_frozen_nested_hash
+          assert_kind_of(FrozenError, error_from { { a: { b: 1 }.freeze }.deep_transform_keys!(&:to_s) })
+        end
       end
     end
   end

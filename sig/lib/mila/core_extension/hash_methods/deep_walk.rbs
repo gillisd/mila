@@ -20,7 +20,19 @@ module Mila
 
         def self.list_keys: (untyped object) -> Array[untyped]
 
-        def self.rebuild: [H < ::Hash[untyped, untyped]] (H hash) { (untyped key, untyped value) -> [untyped, untyped] } -> H
+        def self.holds?: (::Hash[untyped, untyped] | Array[untyped] container, untyped key) -> bool
+
+        def self.list_containers: (untyped object) -> Array[::Hash[untyped, untyped] | Array[untyped]]
+
+        def self.list_hashes: (untyped object) -> Array[::Hash[untyped, untyped]]
+
+        def self.verify_unfrozen: (Array[::Hash[untyped, untyped] | Array[untyped]] containers) -> void
+
+        def self.rename_keys: (::Hash[untyped, untyped] hash, keys: Array[untyped]) -> void
+
+        def self.copy_leaves: (::Hash[untyped, untyped] | Array[untyped] object, from: untyped) -> void
+
+        def self.build_empty: [H < ::Hash[untyped, untyped]] (H hash) -> H
       end
     end
   end
