@@ -1,16 +1,16 @@
 module Mila
   module Testing
-    # Fixtures loads the files in the fixture directory of a project. A test class that includes
+    # Fixture loads the files in the fixture directory of a project. A test class that includes
     # it keeps its own copy of the directory configured at that moment.
     #
     # ```
     # # test/test_helper.rb
     # Mila::Testing.configure do |c|
-    #   c.root_dir = __dir__
+    #   c.test_dir = __dir__
     # end
     #
     # class ImportTest < Minitest::Test
-    #   include Mila::Testing::Fixtures
+    #   include Mila::Testing::Fixture
     #
     #   def test_import
     #     order = load_fixture("order.json") # reads test/support/fixtures/order.json
@@ -25,12 +25,12 @@ module Mila
     # ImportTest.new("test_import").fixtures_dir # => #<Pathname:/project/test/support/fixtures>
     # ```
     #
-    module Fixtures
+    module Fixture
       # The private method that reads a fixture, for each file extension that is not read as text.
       #
       # ```
-      # Mila::Testing::Fixtures::READERS[".jsonl"] # => :handle_jsonl
-      # Mila::Testing::Fixtures::READERS[".txt"]   # => nil
+      # Mila::Testing::Fixture::READERS[".jsonl"] # => :handle_jsonl
+      # Mila::Testing::Fixture::READERS[".txt"]   # => nil
       # ```
       READERS = {
         ".json" => :handle_json,
@@ -47,7 +47,7 @@ module Mila
       def self.configured_fixtures_dir # :nodoc:
         Testing.configuration.fixtures_dir
       rescue Error
-        raise Error, "configure Mila::Testing with a root_dir before including #{name}"
+        raise Error, "configure Mila::Testing with a test_dir before including #{name}"
       end
       private_class_method :configured_fixtures_dir
 
@@ -114,14 +114,11 @@ module Mila
       end
 
       def handle_gzip(io)
-        handle_auto(unzipped(io))
+        handle_auto(unzip(io))
       end
 
-      def unzipped(io)
-        inner_path = io.pathname.sub_ext("").to_s
-        file = StringIO.new(Zlib::GzipReader.wrap(io, &:read))
-        file.define_singleton_method(:path) { inner_path }
-        FileProxy.new(file)
+      def unzip(io)
+        Unzipped.new(io.pathname.sub_ext(""), Zlib::GzipReader.wrap(io, &:read))
       end
 
       def parse_json(text)

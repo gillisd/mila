@@ -2,19 +2,19 @@ require_relative "../../test_helper"
 
 module Mila
   module Testing
-    class SupportTest < ::Minitest::Test
-      include Testing::Support
+    class SubjectTest < ::Minitest::Test
+      include Testing::Subject
 
       subject { Object.new }
 
       class Greeting < ::Minitest::Test
-        include Testing::Support
+        include Testing::Subject
 
         subject { name.upcase }
       end
 
       class Absence < ::Minitest::Test
-        include Testing::Support
+        include Testing::Subject
 
         subject { tally.push(nil).last }
 

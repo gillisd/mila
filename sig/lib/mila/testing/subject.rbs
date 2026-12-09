@@ -1,6 +1,6 @@
 module Mila
   module Testing
-    module Support
+    module Subject
       def self.included: (Module base) -> void
 
       module ClassMethods : Module

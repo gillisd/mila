@@ -2,8 +2,8 @@ require_relative "../../test_helper"
 
 module Mila
   module Testing
-    class FixturesTest < ::Minitest::Test
-      include Fixtures
+    class FixtureTest < ::Minitest::Test
+      include Fixture
       include ::Support::Rescue
 
       def tmpdir
@@ -46,16 +46,20 @@ module Mila
         assert_match(/\Abroken\.json: /, error_from { load_fixture("broken.json") }.message)
       end
 
+      def test_load_fixture_names_the_line_of_a_jsonl_fixture_that_is_not_json
+        assert_match(/\Abroken\.jsonl:2: /, error_from { load_fixture("broken.jsonl") }.message)
+      end
+
       def test_load_fixture_reads_any_file_as_json
         assert_equal({ id: 1 }, load_fixture("order.txt", format: :json))
       end
 
       def test_including_fixtures_before_configuring_names_the_missing_setting
         message = Mila::Testing.stub(:configuration, Configuration.new) do
-          error_from { Class.new { include Mila::Testing::Fixtures } }.message
+          error_from { Class.new { include Mila::Testing::Fixture } }.message
         end
 
-        assert_equal "configure Mila::Testing with a root_dir before including Mila::Testing::Fixtures", message
+        assert_equal "configure Mila::Testing with a test_dir before including Mila::Testing::Fixture", message
       end
 
       def configured_for(dir, &)
@@ -63,7 +67,7 @@ module Mila
       end
 
       def reader_class_for(dir)
-        configured_for(dir) { Class.new { include Fixtures } }
+        configured_for(dir) { Class.new { include Fixture } }
       end
 
       def without_experimental_warnings
@@ -92,7 +96,7 @@ module Mila
 
       def test_including_class_does_not_freeze_the_configuration
         configuration = Configuration.new.tap { it.fixtures_dir = "/first" }
-        Testing.stub(:configuration, configuration) { Class.new { include Fixtures } }
+        Testing.stub(:configuration, configuration) { Class.new { include Fixture } }
 
         refute_predicate configuration.fixtures_dir, :frozen?
       end
@@ -144,7 +148,7 @@ module Mila
       end
 
       def test_with_fixture_yields_a_file_proxy
-        with_fixture("note.txt") { assert_instance_of Fixtures::FileProxy, it }
+        with_fixture("note.txt") { assert_instance_of Fixture::FileProxy, it }
       end
 
       def test_with_fixture_returns_the_block_result

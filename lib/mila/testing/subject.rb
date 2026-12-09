@@ -1,10 +1,10 @@
 module Mila
   module Testing
-    # Support gives tests a memoized `subject`.
+    # Subject gives tests a memoized `subject`.
     #
     # ```
     # class OrderTest < Minitest::Test
-    #   include Mila::Testing::Support
+    #   include Mila::Testing::Subject
     #
     #   subject { Order.new(total: 20) }
     #
@@ -14,16 +14,16 @@ module Mila
     # end
     # ```
     #
-    module Support
+    module Subject
       def self.included(base) # :nodoc:
         base.extend(ClassMethods)
       end
 
-      # ClassMethods are the class methods of the classes and modules that include Support.
+      # ClassMethods are the class methods of the classes and modules that include Subject.
       #
       # ```
       # class OrderTest < Minitest::Test
-      #   include Mila::Testing::Support
+      #   include Mila::Testing::Subject
       # end
       #
       # OrderTest.respond_to?(:subject) # => true
@@ -34,7 +34,7 @@ module Mila
         #
         # ```
         # class OrderTest < Minitest::Test
-        #   include Mila::Testing::Support
+        #   include Mila::Testing::Subject
         #
         #   subject { Order.new(total:) }
         #

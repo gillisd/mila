@@ -1,6 +1,6 @@
 module Mila
   module Testing
-    module Fixtures
+    module Fixture
       # FileProxy is an open fixture file that also answers `extname`, `basename` and `dirname`.
       #
       # ```

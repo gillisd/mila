@@ -1,6 +1,6 @@
 module Mila
   module Testing
-    module Fixtures
+    module Fixture
       class FileProxy < SimpleDelegator
         def initialize: (File file) -> void
 

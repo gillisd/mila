@@ -4,8 +4,8 @@ module Mila
   # ```
   # # test/test_helper.rb
   # Mila::Testing.configure do |c|
-  #   c.root_dir = __dir__
-  #   c.include_helper :fixtures
+  #   c.test_dir = __dir__
+  #   c.include_helper :fixture
   # end
   #
   # class ImportTest < Minitest::Test
@@ -29,14 +29,14 @@ module Mila
     #
     # ```
     # Mila::Testing.configure do |c|
-    #   c.root_dir = __dir__
-    #   c.fixtures_dir = c.root_dir / "data"
+    #   c.test_dir = __dir__
+    #   c.fixtures_dir = c.test_dir / "data"
     #   c.framework = :minitest
-    #   c.include_helper :fixtures
+    #   c.include_helper :fixture
     # end
     #
     # Mila::Testing.configuration.fixtures_dir         # => #<Pathname:/project/test/data>
-    # Minitest::Test.include?(Mila::Testing::Fixtures) # => true
+    # Minitest::Test.include?(Mila::Testing::Fixture) # => true
     # ```
     def self.configure
       yield configuration

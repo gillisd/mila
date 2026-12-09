@@ -1,0 +1,19 @@
+module Mila
+  module Testing
+    module Fixture
+      class Unzipped
+        attr_reader pathname: Pathname
+
+        attr_reader read: String
+
+        def self.new: (Pathname pathname, String read) -> instance
+
+        def extname: () -> String
+
+        def basename: (?String suffix) -> Pathname
+
+        def each_line: () ?{ (String line) -> void } -> Enumerator[String, void]
+      end
+    end
+  end
+end

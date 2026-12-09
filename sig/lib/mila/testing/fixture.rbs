@@ -1,0 +1,42 @@
+module Mila
+  module Testing
+    module Fixture
+      READERS: Hash[String, Symbol]
+
+      type format = :auto | :string | :json
+
+      interface _Source
+        def read: () -> String
+        def each_line: () -> Enumerator[String, void]
+        def extname: () -> String
+        def basename: () -> Pathname
+      end
+
+      def self.included: (Module base) -> void
+
+      def fixtures_dir: () -> Pathname
+
+      def load_fixture: (path name, ?format: format) -> untyped
+
+      def with_fixture: [T] (path name, ?workdir: Pathname) { (FileProxy fixture) -> T } -> T
+
+      private
+
+      def handle_auto: (_Source io) -> untyped
+
+      def handle_text: (_Source io) -> String
+
+      def handle_jsonl: (_Source io) -> Array[untyped]
+
+      def handle_json: (_Source io) -> untyped
+
+      def handle_gzip: (_Source io) -> untyped
+
+      def unzip: (FileProxy io) -> Unzipped
+
+      def parse_json: (String text) -> untyped
+
+      def naming_json_failures: [T] (String | Pathname label) { () -> T } -> T
+    end
+  end
+end

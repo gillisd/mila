@@ -11,19 +11,21 @@ module Mila
 
       HELPERS: Hash[Symbol, Module]
 
-      @root_dir: Pathname?
+      @test_dir: Pathname?
 
       @fixtures_dir: Pathname?
 
       @helpers: Array[Module]
 
+      @applied: Array[Module]
+
       attr_reader framework: framework
 
       def initialize: () -> void
 
-      def root_dir: () -> Pathname
+      def test_dir: () -> Pathname
 
-      def root_dir=: (path dir) -> Pathname
+      def test_dir=: (path dir) -> Pathname
 
       def support_dir: () -> Pathname
 

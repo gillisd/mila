@@ -20,8 +20,8 @@ end
 require_relative "../lib/mila"
 
 Mila::Testing.configure do
-  it.root_dir = __dir__
-  it.include_helper :fixtures
+  it.test_dir = __dir__
+  it.include_helper :fixture
 end
 
 module Support

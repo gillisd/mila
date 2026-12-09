@@ -4,12 +4,12 @@ module Mila
     #
     # ```
     # Mila::Testing.configure do |c|
-    #   c.root_dir = "/project/test"
+    #   c.test_dir = "/project/test"
     #   c.framework = :rspec
-    #   c.include_helper :fixtures
+    #   c.include_helper :fixture
     # end
     #
-    # Mila::Testing.configuration.root_dir     # => #<Pathname:/project/test>
+    # Mila::Testing.configuration.test_dir     # => #<Pathname:/project/test>
     # Mila::Testing.configuration.support_dir  # => #<Pathname:/project/test/support>
     # Mila::Testing.configuration.fixtures_dir # => #<Pathname:/project/test/support/fixtures>
     # Mila::Testing.configuration.project_dir  # => #<Pathname:/project>
@@ -32,9 +32,9 @@ module Mila
       # The modules that `include_helper` knows by name.
       #
       # ```
-      # Mila::Testing::Configuration::HELPERS # => {fixtures: Mila::Testing::Fixtures}
+      # Mila::Testing::Configuration::HELPERS # => {fixture: Mila::Testing::Fixture, subject: Mila::Testing::Subject}
       # ```
-      HELPERS = { fixtures: Fixtures }.freeze
+      HELPERS = { fixture: Fixture, subject: Subject }.freeze
 
       # Returns the test framework of the project.
       #
@@ -48,7 +48,7 @@ module Mila
       # ```
       # configuration = Mila::Testing::Configuration.new
       # configuration.framework # => :minitest
-      # configuration.root_dir  # => raises Mila::Error
+      # configuration.test_dir  # => raises Mila::Error
       # ```
       def initialize
         @framework = :minitest
@@ -59,50 +59,50 @@ module Mila
       # Returns the directory that holds the tests.
       #
       # ```
-      # configuration.root_dir = "test"
-      # configuration.root_dir          # => #<Pathname:/project/test>
-      # configuration.root_dir / "data" # => #<Pathname:/project/test/data>
+      # configuration.test_dir = "test"
+      # configuration.test_dir          # => #<Pathname:/project/test>
+      # configuration.test_dir / "data" # => #<Pathname:/project/test/data>
       #
-      # Mila::Testing::Configuration.new.root_dir # => raises Mila::Error: root_dir is not configured
+      # Mila::Testing::Configuration.new.test_dir # => raises Mila::Error: test_dir is not configured
       # ```
-      def root_dir
-        @root_dir || raise(Error, "root_dir is not configured")
+      def test_dir
+        @test_dir || raise(Error, "test_dir is not configured")
       end
 
       # Sets the directory that holds the tests.
       #
       # ```
-      # configuration.root_dir = __dir__
-      # configuration.root_dir # => #<Pathname:/project/test>
+      # configuration.test_dir = __dir__
+      # configuration.test_dir # => #<Pathname:/project/test>
       # ```
-      def root_dir=(dir)
-        @root_dir = Pathname(dir).expand_path
+      def test_dir=(dir)
+        @test_dir = Pathname(dir).expand_path
       end
 
       # Returns the directory that holds the test support files.
       #
       # ```
-      # configuration.root_dir = "/project/test"
+      # configuration.test_dir = "/project/test"
       # configuration.support_dir # => #<Pathname:/project/test/support>
       # ```
       def support_dir
-        root_dir / "support"
+        test_dir / "support"
       end
 
       # Returns the directory of the project, which holds the tests.
       #
       # ```
-      # configuration.root_dir = "/project/test"
+      # configuration.test_dir = "/project/test"
       # configuration.project_dir # => #<Pathname:/project>
       # ```
       def project_dir
-        root_dir.parent
+        test_dir.parent
       end
 
       # Returns the directory that holds the code of the project.
       #
       # ```
-      # configuration.root_dir = "/project/test"
+      # configuration.test_dir = "/project/test"
       # configuration.lib_dir                  # => #<Pathname:/project/lib>
       # configuration.lib_dir.join("order.rb") # => #<Pathname:/project/lib/order.rb>
       # ```
@@ -113,10 +113,10 @@ module Mila
       # Returns the directory that holds the fixtures.
       #
       # ```
-      # configuration.root_dir = "/project/test"
+      # configuration.test_dir = "/project/test"
       # configuration.fixtures_dir # => #<Pathname:/project/test/support/fixtures>
       #
-      # configuration.fixtures_dir = configuration.root_dir / "data"
+      # configuration.fixtures_dir = configuration.test_dir / "data"
       # configuration.fixtures_dir # => #<Pathname:/project/test/data>
       # ```
       def fixtures_dir
@@ -148,8 +148,8 @@ module Mila
       # Names a helper to include in every test.
       #
       # ```
-      # configuration.include_helper :fixtures
-      # configuration.include_helper :fixtures # => ignored, already given
+      # configuration.include_helper :fixture
+      # configuration.include_helper :fixture # => ignored, already given
       # configuration.include_helper :factories # => raises ArgumentError: Unknown helper: :factories
       # ```
       def include_helper(name)
@@ -160,12 +160,12 @@ module Mila
       # Includes the named helpers in every test of the framework, each helper once however often it is applied.
       #
       # ```
-      # configuration.include_helper :fixtures
+      # configuration.include_helper :fixture
       # configuration.apply
       #
       # configuration.apply # => includes nothing again
       #
-      # Minitest::Test.include?(Mila::Testing::Fixtures) # => true
+      # Minitest::Test.include?(Mila::Testing::Fixture) # => true
       # ```
       def apply
         pending = @helpers - @applied

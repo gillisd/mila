@@ -3,7 +3,7 @@ require_relative "../../test_helper"
 module Mila
   module Keepa
     class ProductHistoryTest < ::Minitest::Test
-      include ::Mila::Testing::Support
+      include ::Mila::Testing::Subject
 
       subject do
         fixture = load_fixture "keepacache.json", format: :string

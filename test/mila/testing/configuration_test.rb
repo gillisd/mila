@@ -23,46 +23,46 @@ module Mila
         assert_raises(ArgumentError) { subject.framework = :cucumber }
       end
 
-      def test_root_dir_is_a_pathname
-        subject.root_dir = "/project/test"
+      def test_dir_is_a_pathname
+        subject.test_dir = "/project/test"
 
-        assert_equal Pathname("/project/test"), subject.root_dir
+        assert_equal Pathname("/project/test"), subject.test_dir
       end
 
-      def test_root_dir_is_expanded
-        subject.root_dir = "test"
+      def test_dir_is_expanded
+        subject.test_dir = "test"
 
-        assert_equal Pathname.pwd / "test", subject.root_dir
+        assert_equal Pathname.pwd / "test", subject.test_dir
       end
 
-      def test_root_dir_raises_until_configured
-        assert_equal "root_dir is not configured", error_from { subject.root_dir }.message
+      def test_dir_raises_until_configured
+        assert_equal "test_dir is not configured", error_from { subject.test_dir }.message
       end
 
-      def test_root_dir_raises_a_mila_error_until_configured
-        assert_raises(Mila::Error) { subject.root_dir }
+      def test_dir_raises_a_mila_error_until_configured
+        assert_raises(Mila::Error) { subject.test_dir }
       end
 
       def test_support_dir
-        subject.root_dir = "/project/test"
+        subject.test_dir = "/project/test"
 
         assert_equal Pathname("/project/test/support"), subject.support_dir
       end
 
       def test_project_dir
-        subject.root_dir = "/project/test"
+        subject.test_dir = "/project/test"
 
         assert_equal Pathname("/project"), subject.project_dir
       end
 
       def test_lib_dir
-        subject.root_dir = "/project/test"
+        subject.test_dir = "/project/test"
 
         assert_equal Pathname("/project/lib"), subject.lib_dir
       end
 
       def test_fixtures_dir_defaults_to_support_fixtures
-        subject.root_dir = "/project/test"
+        subject.test_dir = "/project/test"
 
         assert_equal Pathname("/project/test/support/fixtures"), subject.fixtures_dir
       end
@@ -77,6 +77,10 @@ module Mila
         assert_raises(Mila::Error) { subject.fixtures_dir }
       end
 
+      def test_include_helper_knows_subject
+        assert_equal [:fixture, :subject], Configuration::HELPERS.keys
+      end
+
       def test_include_helper_rejects_unknown_helpers
         assert_raises(ArgumentError) { subject.include_helper :factories }
       end
@@ -84,7 +88,7 @@ module Mila
       def test_apply_includes_the_helpers_in_the_tests_of_the_framework
         tests = Class.new
         subject.fixtures_dir = "/project/data"
-        subject.include_helper :fixtures
+        subject.include_helper :fixture
         subject.stub(:tests, tests) { Testing.stub(:configuration, subject) { subject.apply } }
 
         assert_equal Pathname("/project/data"), tests.new.fixtures_dir
@@ -117,9 +121,9 @@ module Mila
 
       def twice_configured
         @twice_configured ||= Configuration.new.tap do
-          it.root_dir = "/a"
-          it.include_helper :fixtures
-          it.include_helper :fixtures
+          it.test_dir = "/a"
+          it.include_helper :fixture
+          it.include_helper :fixture
         end
       end
 

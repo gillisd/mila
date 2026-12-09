@@ -155,10 +155,10 @@ end
 ```ruby
 # test/test_helper.rb or spec/spec_helper.rb
 Mila::Testing.configure do |c|
-  c.root_dir = __dir__
-  c.fixtures_dir = c.root_dir / "data" # defaults to support/fixtures under root_dir
+  c.test_dir = __dir__
+  c.fixtures_dir = c.test_dir / "data" # defaults to support/fixtures under test_dir
   c.framework = :minitest              # or :rspec
-  c.include_helper :fixtures
+  c.include_helper :fixture
 end
 
 class ImportTest < Minitest::Test
@@ -169,7 +169,7 @@ class ImportTest < Minitest::Test
 end
 ```
 
-Without `include_helper :fixtures`, include `Mila::Testing::Fixtures` in the tests that need it. A class that
+Without `include_helper :fixture`, include `Mila::Testing::Fixture` in the tests that need it. A class that
 includes it keeps its own copy of the configured directory. JSON and JSON lines are parsed and gzip is inflated,
 based on the file extension.
 

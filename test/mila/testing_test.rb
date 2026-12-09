@@ -19,13 +19,13 @@ module Mila
     end
 
     def test_self_configure_yields_the_configuration
-      configure { it.root_dir = "/project/test" }
+      configure { it.test_dir = "/project/test" }
 
-      assert_equal Pathname("/project/test"), configuration.root_dir
+      assert_equal Pathname("/project/test"), configuration.test_dir
     end
 
     def test_self_configure_returns_the_configuration
-      assert_same(configuration, configure { it.root_dir = "/project/test" })
+      assert_same(configuration, configure { it.test_dir = "/project/test" })
     end
 
     def test_self_configure_gives_every_test_the_fixtures
@@ -36,9 +36,9 @@ module Mila
       script = <<~RUBY
         require "rspec/core"
         Mila::Testing.configure do |c|
-          c.root_dir = "/project/spec"
+          c.test_dir = "/project/spec"
           c.framework = :rspec
-          c.include_helper :fixtures
+          c.include_helper :fixture
         end
         print RSpec.describe("order").new.fixtures_dir
       RUBY

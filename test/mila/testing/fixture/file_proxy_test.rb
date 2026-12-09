@@ -2,7 +2,7 @@ require_relative "../../../test_helper"
 
 module Mila
   module Testing
-    module Fixtures
+    module Fixture
       class FileProxyTest < ::Minitest::Test
         def path
           Testing.configuration.fixtures_dir / "note.txt"
