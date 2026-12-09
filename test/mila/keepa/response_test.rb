@@ -118,7 +118,11 @@ module Mila
       def test_product_rejects_many_products
         response = subject.with(products: subject.products * 2)
 
-        assert_raises(Keepa::Error) { response.product }
+        assert_equal "Expected only one product but found 2", error_from { response.product }.message
+      end
+
+      def test_product_rejects_no_products
+        assert_equal "Expected only one product but found 0", error_from { subject.with(products: []).product }.message
       end
 
       def test_asin

@@ -179,7 +179,7 @@ module Mila
       end
 
       def test_self_retries_rejects_two_specifications_for_one_test
-        assert_raises(ArgumentError) do
+        declaration = lambda do
           self.class.build_test_class do
             include Retryable
 
@@ -187,17 +187,21 @@ module Mila
             retry_up_to 3
           end
         end
+
+        assert_equal "Cannot define more than one retry specification above a given method",
+                     error_from(&declaration).message
       end
 
       def test_self_retries_rejects_a_dangling_specification
         klass = retryable_class
         klass.retry_up_to 3
 
-        assert_kind_of(ArgumentError, error_from { klass.find_retry_specification(klass.new("test_x")) })
+        assert_equal "retry_up_to must precede a test, but #{klass} ends with one that precedes nothing",
+                     error_from { klass.find_retry_specification(klass.new("test_x")) }.message
       end
 
       def test_self_retries_rejects_a_method_that_is_not_a_test
-        assert_raises(ArgumentError) do
+        declaration = lambda do
           self.class.build_test_class do
             include Retryable
 
@@ -205,6 +209,8 @@ module Mila
             define_method(:helper) { 1 }
           end
         end
+
+        assert_equal "retry_up_to must precede a test, not helper", error_from(&declaration).message
       end
 
       def test_a_trailing_retries_of_a_parent_fails_its_subclass
@@ -212,7 +218,8 @@ module Mila
         parent.retry_up_to 2
         child = self.class.build_test_class_from(parent)
 
-        assert_kind_of(ArgumentError, error_from { child.new("test_x").retry_specification })
+        assert_equal "retry_up_to must precede a test, but #{parent} ends with one that precedes nothing",
+                     error_from { child.new("test_x").retry_specification }.message
       end
 
       def test_retry_up_to_names_a_count_that_is_not_an_integer
@@ -221,7 +228,7 @@ module Mila
       end
 
       def test_retry_up_to_rejects_zero
-        assert_kind_of(ArgumentError, error_from { retryable_class.retry_up_to 0 })
+        assert_equal "retry_up_to needs a positive Integer, not 0", error_from { retryable_class.retry_up_to 0 }.message
       end
 
       def test_a_trailing_retries_fails_the_first_test_that_looks_it_up

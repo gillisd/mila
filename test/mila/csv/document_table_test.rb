@@ -47,6 +47,19 @@ module Mila
       def test_to_table_rows
         assert_equal records, Document.for(records).to_table.map(&:to_h)
       end
+
+      def test_to_table_names_given_headers_that_do_not_fit
+        assert_equal "headers [:a] name 1 column but the first item has 2",
+                     error_from { Document.for([{ a: 1, b: 2 }], headers: [:a]).to_table }.message
+      end
+
+      def test_to_table_names_a_first_row_taken_as_headers_that_is_not_text
+        assert_kind_of(Mila::CSV::Error, error_from { Document.for([[1, 2], [3, 4]]).to_table })
+      end
+
+      def test_to_table_of_an_empty_source_with_given_headers
+        assert_equal [:a, :b], Document.for([], headers: [:a, :b]).to_table.headers
+      end
     end
   end
 end

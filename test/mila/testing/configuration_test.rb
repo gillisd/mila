@@ -113,6 +113,14 @@ module Mila
         assert_equal Pathname("/project/data"), tests.new.fixtures_dir
       end
 
+      def test_apply_includes_the_subject_helper
+        tests = Class.new
+        subject.include_helper :subject
+        subject.stub(:tests, tests) { subject.apply }
+
+        assert_includes tests.ancestors, Subject
+      end
+
       def test_apply_without_helpers_includes_nothing
         tests = Class.new
         subject.stub(:tests, tests) { subject.apply }

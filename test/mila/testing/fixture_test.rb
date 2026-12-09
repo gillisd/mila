@@ -171,6 +171,10 @@ module Mila
         assert_equal "fixture name must be a String or Pathname, not nil", error_from { load_fixture(nil) }.message
       end
 
+      def test_load_fixture_reads_an_upper_case_gz_extension
+        assert_equal({ id: 1 }, load_fixture("UPPER.JSON.GZ"))
+      end
+
       def test_load_fixture_rejects_unknown_formats
         assert_raises(ArgumentError) { load_fixture("note.txt", format: :yaml) }
       end

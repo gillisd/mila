@@ -67,7 +67,13 @@ module Mila
     def test_ips_prints_where_it_started
       out, = capture_io { run_ips }
 
-      assert_includes out, "Benchmarking #{__FILE__}"
+      assert_includes out, "Benchmarking #{__FILE__}:#{method(:run_ips).source_location.last + 1}"
+    end
+
+    def test_benchmark_prints_the_default_label
+      out, = capture_io { Benchmark.benchmark { 1 } }
+
+      assert_match(/\Abenchmark\s/, out)
     end
 
     def test_ips_prints_the_name
