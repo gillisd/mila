@@ -30,7 +30,7 @@ module Mila
       # ```
       #
       module ClassMethods
-        # Defines a `subject` method that returns what the block returns.
+        # Defines a `subject` method that returns what the block returns, running the block once per test.
         #
         # ```
         # class OrderTest < Minitest::Test

@@ -39,7 +39,7 @@ module Mila
           .then { new(records: it) }
       end
 
-      # Calls the block with every record, oldest first.
+      # Calls the block with every record, in the order Keepa sent them.
       #
       # ```
       # history.each { puts it.value }

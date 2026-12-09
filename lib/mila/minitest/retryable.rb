@@ -77,17 +77,21 @@ module Mila
         #   end
         # end
         #
-        # class CheckoutTest < Minitest::Test
+        # CheckoutTest.retry_up_to 0 # => raises ArgumentError: retry_up_to needs a positive Integer, not 0
+        #
+        # class RefundTest < Minitest::Test
         #   include Mila::Minitest::Retryable
         #
-        #   retry_up_to 0       # => raises ArgumentError: retry_up_to needs a positive Integer, not 0
-        #   retry_up_to 3.times # => raises ArgumentError: retry_up_to needs a positive Integer, not #<Enumerator: ...>
+        #   retry_up_to 3
+        #   retry_up_to 2
+        #   # => raises ArgumentError: Cannot define more than one retry specification above a given method
+        # end
+        #
+        # class GatewayTest < Minitest::Test
+        #   include Mila::Minitest::Retryable
         #
         #   retry_up_to 3
-        #   retry_up_to 2 # => raises ArgumentError
-        #
-        #   retry_up_to 3
-        #   def gateway     # => raises ArgumentError: retry_up_to must precede a test, not gateway
+        #   def gateway # => raises ArgumentError: retry_up_to must precede a test, not gateway
         #     Gateway.new
         #   end
         # end

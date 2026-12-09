@@ -49,6 +49,11 @@ module Mila
         # class CheckoutTest < Minitest::Test
         #   include Mila::Minitest::Retryable
         #
+        #   class << self
+        #     attr_accessor :runs
+        #   end
+        #   self.runs = 0
+        #
         #   retry_up_to 3
         #   def test_payment_gateway
         #     assert_predicate Gateway.charge(20), :success?

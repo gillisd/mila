@@ -81,8 +81,8 @@ Mila::Shell.capture("wc", "-l", stdin_data: text)
 ```
 
 Only stdout is returned. A command that cannot be run, or exits unsuccessfully, raises
-`Mila::Shell::CommandError` naming the command and its status, followed by its stderr. Its `stdout` holds
-what the command printed before it failed.
+`Mila::Shell::CommandError` naming the command and its status, followed by its stderr. When a command ran
+and failed, its `stdout` holds what it printed.
 
 ### Benchmark
 
