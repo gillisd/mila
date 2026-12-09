@@ -203,7 +203,8 @@ module Mila
 
       def select_positional_values(record, columns:)
         values = record.values
-        return values if columns.empty? || values.size <= columns.size
+        return values if columns.empty?
+        return values + Array.new(columns.size - values.size) if values.size <= columns.size
 
         noun = columns.size == 1 ? "column" : "columns"
         raise Error, "item #{record.item.inspect} has #{values.size} values " \
