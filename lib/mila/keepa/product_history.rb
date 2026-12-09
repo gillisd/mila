@@ -8,7 +8,7 @@ module Mila
     # )
     #
     # history.amazon.map(&:value)    # => [1999, 1899]
-    # history.new_offer.first        # => #<data Mila::Keepa::Sample kts=8373840, value=1899>
+    # history.new_offer.first        # => #<data Mila::Keepa::Sample keepa_minute=8373840, value=1899>
     # history.used_offer.to_a        # => []
     # history.sales_rank.first.value # => 1200
     #

@@ -3,11 +3,11 @@ module Mila
     module Keepa
       module TimeMethods
         module InstanceMethods
-          def to_kts: () -> Integer
+          def to_keepa_minute: () -> Integer
         end
 
         module ClassMethods
-          def at_kts: (Integer | String kts) -> Time
+          def at_keepa_minute: (Integer | String keepa_minute) -> Time
         end
       end
     end

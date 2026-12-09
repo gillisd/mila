@@ -8,7 +8,7 @@ module Mila
     # history.count                 # => 2
     # history.map(&:value)          # => [1999, 1899]
     # history.min_by(&:value).value # => 1899
-    # history.first                 # => #<data Mila::Keepa::Sample kts=8373840, value=1999>
+    # history.first                 # => #<data Mila::Keepa::Sample keepa_minute=8373840, value=1999>
     # ```
     #
     class History < Data.define(:samples)
@@ -22,7 +22,7 @@ module Mila
       #
       # history = Mila::Keepa::History.from_keepa([8_373_840, 1999, 499], sample_class: Mila::Keepa::ShippedSample)
       #
-      # history.first # => #<data Mila::Keepa::ShippedSample kts=8373840, value=1999, shipping=499>
+      # history.first # => #<data Mila::Keepa::ShippedSample keepa_minute=8373840, value=1999, shipping=499>
       #
       # Mila::Keepa::History.from_keepa([8_373_840, 1999, 8_373_900])
       # # => raises Mila::Keepa::Error: Keepa history of 3 numbers does not divide into records of 2

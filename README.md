@@ -115,7 +115,7 @@ history = Mila::Keepa::ProductHistory.from_keepa(response.product.csv)
 
 history.amazon.map(&:value)
 history.sales_rank.first.timestamp
-Time.now.to_kts
+Time.now.to_keepa_minute
 ```
 
 `Mila::Keepa::Client` needs the `keepaclient` command line tool.
@@ -196,7 +196,7 @@ raises `ArgumentError` under `:rspec`, which has its own `subject`.
 | `Mila::Refinements::String` | `camelize`, `underscore`, `dasherize`, `titleize`, `to_pathname`, `parse_json`, `increment_version` |
 | `Mila::Refinements::Pathname` | `Pathname#to_pathname`, `Pathname.home` |
 | `Mila::Refinements::JSON` | `JSON.hparse`, which parses with symbolized names |
-| `Mila::Refinements::Keepa` | `to_kts` and `at_kts` on `Time` and `DateTime` |
+| `Mila::Refinements::Keepa` | `to_keepa_minute` and `at_keepa_minute` on `Time` and `DateTime` |
 
 ## Development
 

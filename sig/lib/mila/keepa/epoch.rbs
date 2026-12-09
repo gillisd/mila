@@ -3,11 +3,11 @@ module Mila
     type timelike = Date | DateTime | Time
 
     module Epoch
-      UNIX_MINUTE: 21564000
+      START_UNIX_MINUTE: 21564000
 
-      def self?.to_kts: (timelike timelike) -> Integer
+      def self?.to_keepa_minute: (timelike timelike) -> Integer
 
-      def self?.at_kts: (Integer | String kts) -> Time
+      def self?.at_keepa_minute: (Integer | String keepa_minute) -> Time
     end
   end
 end

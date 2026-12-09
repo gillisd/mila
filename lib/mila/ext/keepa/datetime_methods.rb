@@ -6,47 +6,47 @@ module Mila
       # ```
       # using Mila::Refinements::Keepa
       #
-      # DateTime.new(2026, 12, 6, 12).to_kts  # => 8378640
-      # DateTime.at_kts(8_378_640).new_offset # => #<DateTime: 2026-12-06T12:00:00+00:00 ...>
+      # DateTime.new(2026, 12, 6, 12).to_keepa_minute  # => 8378640
+      # DateTime.at_keepa_minute(8_378_640).new_offset # => #<DateTime: 2026-12-06T12:00:00+00:00 ...>
       # ```
       #
       module DateTimeMethods
         # InstanceMethods are the methods added to every `DateTime`.
         #
         # ```
-        # DateTime.new(2026, 12, 6, 12).to_kts # => 8378640
+        # DateTime.new(2026, 12, 6, 12).to_keepa_minute # => 8378640
         # ```
         #
         module InstanceMethods
-          # Returns the Keepa timestamp of the date and time.
+          # Returns the Keepa minute of the date and time.
           #
           # ```
-          # DateTime.new(2026, 12, 6, 12).to_kts # => 8378640
-          # DateTime.new(2011, 1, 1).to_kts      # => 0
+          # DateTime.new(2026, 12, 6, 12).to_keepa_minute # => 8378640
+          # DateTime.new(2011, 1, 1).to_keepa_minute      # => 0
           # ```
-          def to_kts
-            Mila::Keepa::Epoch.to_kts(self)
+          def to_keepa_minute
+            Mila::Keepa::Epoch.to_keepa_minute(self)
           end
         end
 
         # ClassMethods are the methods added to `DateTime` itself.
         #
         # ```
-        # DateTime.at_kts(8_378_640).new_offset # => #<DateTime: 2026-12-06T12:00:00+00:00 ...>
+        # DateTime.at_keepa_minute(8_378_640).new_offset # => #<DateTime: 2026-12-06T12:00:00+00:00 ...>
         # ```
         #
         module ClassMethods
-          # Returns the `DateTime` of a Keepa timestamp.
+          # Returns the `DateTime` of a Keepa minute.
           #
           # ```
-          # DateTime.at_kts(8_378_640).new_offset # => #<DateTime: 2026-12-06T12:00:00+00:00 ...>
-          # DateTime.at_kts("0").new_offset       # => #<DateTime: 2011-01-01T00:00:00+00:00 ...>
-          # DateTime.at_kts("0010").new_offset    # => #<DateTime: 2011-01-01T00:10:00+00:00 ...>
-          # DateTime.at_kts(nil)                  # raises ArgumentError
-          # DateTime.at_kts("x")                  # raises ArgumentError
+          # DateTime.at_keepa_minute(8_378_640).new_offset # => #<DateTime: 2026-12-06T12:00:00+00:00 ...>
+          # DateTime.at_keepa_minute("0").new_offset       # => #<DateTime: 2011-01-01T00:00:00+00:00 ...>
+          # DateTime.at_keepa_minute("0010").new_offset    # => #<DateTime: 2011-01-01T00:10:00+00:00 ...>
+          # DateTime.at_keepa_minute(nil)                  # raises ArgumentError
+          # DateTime.at_keepa_minute("x")                  # raises ArgumentError
           # ```
-          def at_kts(kts)
-            Mila::Keepa::Epoch.at_kts(kts).to_datetime
+          def at_keepa_minute(keepa_minute)
+            Mila::Keepa::Epoch.at_keepa_minute(keepa_minute).to_datetime
           end
         end
       end

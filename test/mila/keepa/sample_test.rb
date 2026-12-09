@@ -12,7 +12,7 @@ module Mila
       end
 
       def test_kts
-        assert_equal 4_891_940, subject.kts
+        assert_equal 4_891_940, subject.keepa_minute
       end
 
       def test_value

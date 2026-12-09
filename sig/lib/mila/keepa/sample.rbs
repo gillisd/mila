@@ -5,10 +5,10 @@ module Mila
 
       include Timestamped
 
-      attr_reader kts: Integer
+      attr_reader keepa_minute: Integer
       attr_reader value: Integer
 
-      def initialize: (kts: Integer, value: Integer) -> void
+      def initialize: (keepa_minute: Integer, value: Integer) -> void
 
       def self.slice_size: () -> Integer
     end

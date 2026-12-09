@@ -1,7 +1,7 @@
 module Mila
   module Keepa
     interface _Recorded
-      def kts: () -> Integer
+      def keepa_minute: () -> Integer
     end
 
     module Timestamped : _Recorded
