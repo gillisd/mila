@@ -43,6 +43,22 @@ module Mila
         assert_empty "".underscore
       end
 
+      def test_camelize_lower
+        assert_equal "camelCaseString", "camel_case_string".camelize(first_letter: :lower)
+      end
+
+      def test_camelize_slash_to_module_separator
+        assert_equal "Mila::Shell", "mila/shell".camelize
+      end
+
+      def test_underscore_module_separator
+        assert_equal "mila/shell", "Mila::Shell".underscore
+      end
+
+      def test_underscore_dash
+        assert_equal "price_list", "price-list".underscore
+      end
+
       def test_dasherize
         assert_equal "multiple-underscores-replaced", "multiple_underscores_replaced".dasherize
       end

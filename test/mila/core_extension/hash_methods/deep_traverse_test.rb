@@ -1,0 +1,79 @@
+require_relative "../../../test_helper"
+
+module Mila
+  module CoreExtension
+    module HashMethods
+      class DeepTraverseTest < ::Minitest::Test
+        using Refinements::Hash
+
+        def setup
+          @hash = { person: { "name" => "Rob", tags: ["a", { b: 1 }] }, 3 => nil }
+        end
+
+        def test_deep_traverse_yields_key_value_and_path_parents_first
+          expected = [
+            [:person, @hash[:person], [:person]],
+            ["name", "Rob", [:person, "name"]],
+            [:tags, @hash[:person][:tags], [:person, :tags]],
+            [0, "a", [:person, :tags, 0]],
+            [1, { b: 1 }, [:person, :tags, 1]],
+            [:b, 1, [:person, :tags, 1, :b]],
+            [3, nil, [3]],
+          ]
+
+          assert_equal(expected, @hash.deep_traverse.map { |key, value, path, _parent| [key, value, path] })
+        end
+
+        def test_deep_traverse_yields_the_direct_parent
+          found = @hash.deep_traverse.map { |key, value, _path, parent| value.equal?(parent[key]) }
+
+          assert_equal [true] * 7, found
+        end
+
+        def test_deep_traverse_path_digs_to_the_value
+          found = @hash.deep_traverse.map { |_key, value, path, _parent| value.equal?(@hash.dig(*path)) }
+
+          assert_equal [true] * 7, found
+        end
+
+        def test_deep_traverse_yields_a_fresh_path_each_time
+          paths = @hash.deep_traverse.map { |_key, _value, path, _parent| path }
+
+          assert_equal paths.size, paths.uniq(&:object_id).size
+        end
+
+        def test_deep_traverse_returns_self_with_a_block
+          assert_same(@hash, @hash.deep_traverse { |*| nil })
+        end
+
+        def test_deep_traverse_returns_an_enumerator_without_a_block
+          assert_kind_of Enumerator, @hash.deep_traverse
+        end
+
+        def test_deep_traverse_enumerator_visits_every_entry
+          assert_equal 7, @hash.deep_traverse.count
+        end
+
+        def test_deep_traverse_allows_replacing_values_through_the_parent
+          @hash.deep_traverse do |key, value, _path, parent|
+            parent[key] = value.upcase if value.is_a?(String)
+          end
+
+          assert_equal "ROB", @hash[:person]["name"]
+        end
+
+        def test_deep_traverse_allows_replacing_array_values_through_the_parent
+          @hash.deep_traverse do |key, value, _path, parent|
+            parent[key] = value.upcase if value.is_a?(String)
+          end
+
+          assert_equal "A", @hash[:person][:tags][0]
+        end
+
+        def test_deep_traverse_on_an_empty_hash_yields_nothing
+          assert_empty({}.deep_traverse.to_a)
+        end
+      end
+    end
+  end
+end

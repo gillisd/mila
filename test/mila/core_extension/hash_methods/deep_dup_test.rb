@@ -1,0 +1,102 @@
+require_relative "../../../test_helper"
+
+module Mila
+  module CoreExtension
+    module HashMethods
+      class DeepDupTest < ::Minitest::Test
+        using Refinements::Hash
+
+        def test_hash_deep_dup_leaves_the_original_alone
+          hash = { a: { b: "b" } }
+          hash.deep_dup[:a][:c] = "c"
+
+          assert_nil hash[:a][:c]
+        end
+
+        def test_hash_deep_dup_is_writable
+          copy = { a: { b: "b" } }.deep_dup
+          copy[:a][:c] = "c"
+
+          assert_equal "c", copy[:a][:c]
+        end
+
+        def test_hash_deep_dup_with_array_inside
+          hash = { a: [1, 2] }
+          hash.deep_dup[:a][2] = "c"
+
+          assert_nil hash[:a][2]
+        end
+
+        def test_hash_deep_dup_with_array_inside_is_writable
+          copy = { a: [1, 2] }.deep_dup
+          copy[:a][2] = "c"
+
+          assert_equal "c", copy[:a][2]
+        end
+
+        def test_hash_deep_dup_with_hash_inside_array
+          hash = { a: [1, { a: 2, b: 3 }] }
+          hash.deep_dup[:a][1][:c] = 4
+
+          assert_nil hash[:a][1][:c]
+        end
+
+        def test_hash_deep_dup_with_hash_inside_array_is_writable
+          copy = { a: [1, { a: 2, b: 3 }] }.deep_dup
+          copy[:a][1][:c] = 4
+
+          assert_equal 4, copy[:a][1][:c]
+        end
+
+        def test_deep_dup_initialize
+          assert_equal 0, { a: Hash.new(0) }.deep_dup[:a][44]
+        end
+
+        def test_object_inside_hash_is_duped
+          object = Object.new
+          { o: object }.deep_dup[:o].instance_variable_set(:@a, 1)
+
+          refute object.instance_variable_defined?(:@a)
+        end
+
+        def test_object_inside_hash_dup_is_changed
+          copy = { o: Object.new }.deep_dup
+          copy[:o].instance_variable_set(:@a, 1)
+
+          assert copy[:o].instance_variable_defined?(:@a)
+        end
+
+        def test_deep_dup_with_hash_class_key
+          assert_equal 1, { Integer => 1 }.deep_dup.keys.length
+        end
+
+        def test_deep_dup_with_mutable_frozen_key
+          key = { array: [] }.freeze
+          hash = { key => :value }
+          copy = hash.deep_dup
+          copy.transform_keys { it[:array] << :array_element }
+
+          refute_equal hash.keys, copy.keys
+        end
+
+        def test_named_modules_arent_duped
+          hash = { class: Object, module: Kernel }
+
+          assert_equal hash, hash.deep_dup
+        end
+
+        def test_anonymous_classes_are_duped
+          hash = { class: Class.new }
+
+          refute_equal hash[:class], hash.deep_dup[:class]
+        end
+
+        def test_anonymous_modules_are_duped
+          hash = { module: Module.new }
+
+          refute_equal hash[:module], hash.deep_dup[:module]
+        end
+      end
+    end
+  end
+end
