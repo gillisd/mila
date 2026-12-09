@@ -123,8 +123,23 @@ module Mila
         assert_equal(1, configured_tests.ancestors.count { it.instance_methods(false) == [:fixtures_dir] })
       end
 
-      def test_apply_keeps_the_fixture_directory_of_an_earlier_include
-        assert_equal Pathname("/a/support/fixtures"), configured_tests.new.fixtures_dir
+      def test_fixtures_dir_writer_refuses_a_change_once_helpers_are_applied
+        twice_configured.stub(:tests, Class.new) { twice_configured.apply }
+
+        assert_equal "fixtures_dir cannot change once Mila::Testing has applied its helpers",
+                     error_from { twice_configured.fixtures_dir = "/elsewhere" }.message
+      end
+
+      def test_test_dir_writer_refuses_a_change_once_helpers_are_applied
+        twice_configured.stub(:tests, Class.new) { twice_configured.apply }
+
+        assert_kind_of(Mila::Error, error_from { twice_configured.test_dir = "/elsewhere" })
+      end
+
+      def test_framework_writer_refuses_a_change_once_helpers_are_applied
+        twice_configured.stub(:tests, Class.new) { twice_configured.apply }
+
+        assert_kind_of(Mila::Error, error_from { twice_configured.framework = :rspec })
       end
 
       private
@@ -132,7 +147,7 @@ module Mila
       def configured_tests
         tests = Class.new
         Mila::Testing.stub(:configuration, twice_configured) do
-          twice_configured.stub(:tests, tests) { apply_around_a_change }
+          twice_configured.stub(:tests, tests) { 2.times { twice_configured.apply } }
         end
         tests
       end
@@ -143,12 +158,6 @@ module Mila
           it.include_helper :fixture
           it.include_helper :fixture
         end
-      end
-
-      def apply_around_a_change
-        twice_configured.apply
-        twice_configured.fixtures_dir = "/elsewhere"
-        twice_configured.apply
       end
     end
   end

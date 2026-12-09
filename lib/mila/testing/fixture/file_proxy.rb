@@ -25,13 +25,14 @@ module Mila
           __getobj__.path.to_pathname
         end
 
-        # Returns what is in the file.
+        # Returns what is in the file, the same text however often it is asked.
         #
         # ```
-        # with_fixture("order.json") { it.content } # => "{\"id\": 1, \"total\": 20}\n"
+        # with_fixture("order.json") { it.content }           # => "{\"id\": 1, \"total\": 20}\n"
+        # with_fixture("note.txt") { [it.content, it.content] } # => ["plain text\n", "plain text\n"]
         # ```
         def content
-          read
+          @content ||= read
         end
 
         def_delegators :pathname, :extname, :basename, :dirname

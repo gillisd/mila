@@ -3,6 +3,8 @@ module Mila
     module Fixture
       READERS: Hash[String, Symbol]
 
+      FORMATS: Hash[Symbol, Symbol]
+
       type format = :auto | :string | :json
 
       interface _Source

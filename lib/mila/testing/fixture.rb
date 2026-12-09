@@ -37,6 +37,17 @@ module Mila
         ".jsonl" => :handle_jsonl,
       }.freeze
 
+      # The private method that reads a fixture, for each `format:` other than `:auto`.
+      #
+      # ```
+      # Mila::Testing::Fixture::FORMATS[:jsonl] # => :handle_jsonl
+      # ```
+      FORMATS = {
+        string: :handle_text,
+        json: :handle_json,
+        jsonl: :handle_jsonl,
+      }.freeze
+
       def self.included(base) # :nodoc:
         super
         dir = Ractor.make_shareable(configured_fixtures_dir, copy: true)
@@ -64,6 +75,7 @@ module Mila
       # load_fixture("order.json", format: :string)    # => "{\"id\": 1, \"total\": 20}\n"
       # load_fixture("order.txt", format: :json)       # => {id: 1, total: 20}
       # load_fixture("order.json.gz", format: :string) # => "{\"id\": 1}"
+      # load_fixture("orders.txt", format: :jsonl)     # => [{id: 1}, {id: 2}]
       # load_fixture("order.json", format: :xml)       # => raises ArgumentError
       # load_fixture("broken.json")                    # => raises JSON::ParserError: "broken.json: .."
       # ```
@@ -89,12 +101,9 @@ module Mila
       private
 
       def read_fixture(io, format:)
-        case format
-        in :string then io.content
-        in :json then handle_json(io)
-        in :auto then handle_auto(io)
-        else raise ArgumentError, "Unsupported output format: #{format}"
-        end
+        return handle_auto(io) if format == :auto
+
+        send(FORMATS.fetch(format) { raise ArgumentError, "Unsupported output format: #{format.inspect}" }, io)
       end
 
       def inflate(io)
@@ -122,6 +131,8 @@ module Mila
 
       def unzip(io)
         InflatedFile.new(pathname: io.pathname.sub_ext(""), content: Zlib::GzipReader.wrap(io, &:read))
+      rescue Zlib::GzipFile::Error => e
+        raise e.class, "#{io.basename}: #{e.message}"
       end
 
       def parse_json(text)

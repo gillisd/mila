@@ -12,6 +12,10 @@ module Mila
           path.open { yield FileProxy.new(it) }
         end
 
+        def test_content_reads_the_same_text_twice
+          with_subject { assert_equal ["plain text\n"] * 2, [it.content, it.content] }
+        end
+
         def test_pathname
           with_subject { assert_equal path, it.pathname }
         end

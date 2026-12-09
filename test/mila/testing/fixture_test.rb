@@ -151,6 +151,18 @@ module Mila
         assert_equal({ id: 1 }, fixture)
       end
 
+      def test_load_fixture_reads_any_file_as_jsonl
+        assert_equal [{ id: 1 }], load_fixture("order.txt", format: :jsonl)
+      end
+
+      def test_load_fixture_names_an_unknown_format
+        assert_equal "Unsupported output format: nil", error_from { load_fixture("order.txt", format: nil) }.message
+      end
+
+      def test_load_fixture_names_a_gz_fixture_that_is_not_gzip
+        assert_match(/\Aplain\.txt\.gz: /, error_from { load_fixture("plain.txt.gz") }.message)
+      end
+
       def test_load_fixture_rejects_unknown_formats
         assert_raises(ArgumentError) { load_fixture("note.txt", format: :yaml) }
       end

@@ -76,6 +76,7 @@ module Mila
       # configuration.test_dir # => #<Pathname:/project/test>
       # ```
       def test_dir=(dir)
+        refuse_change_of(:test_dir)
         @test_dir = Pathname(dir).expand_path
       end
 
@@ -128,8 +129,14 @@ module Mila
       # ```
       # configuration.fixtures_dir = "spec/data"
       # configuration.fixtures_dir # => #<Pathname:/project/spec/data>
+      #
+      # configuration.include_helper :fixture
+      # configuration.apply
+      # configuration.fixtures_dir = "elsewhere"
+      # # => raises Mila::Error, "fixtures_dir cannot change once Mila::Testing has applied its helpers"
       # ```
       def fixtures_dir=(dir)
+        refuse_change_of(:fixtures_dir)
         @fixtures_dir = Pathname(dir).expand_path
       end
 
@@ -144,6 +151,8 @@ module Mila
       # ```
       def framework=(name)
         raise ArgumentError, "Unknown framework: #{name.inspect}" unless FRAMEWORKS.key?(name)
+
+        refuse_change_of(:framework)
 
         reject_subject_under(name) if @helpers.include?(Subject)
         @framework = name
@@ -182,6 +191,12 @@ module Mila
       end
 
       private
+
+      def refuse_change_of(setting)
+        return if @applied.empty?
+
+        raise Error, "#{setting} cannot change once Mila::Testing has applied its helpers"
+      end
 
       def reject_subject_under(name)
         raise ArgumentError, "subject is a Minitest helper" if name == :rspec
