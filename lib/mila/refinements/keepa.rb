@@ -1,3 +1,5 @@
+require "date"
+
 module Mila
   module Refinements
     # Adds conversions to and from Keepa timestamps to `Time` and `DateTime` in the file that uses it.

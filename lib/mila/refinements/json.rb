@@ -1,3 +1,5 @@
+require "json"
+
 module Mila
   module Refinements
     # Adds `JSON.hparse` in the file that uses it.

@@ -1,3 +1,5 @@
+require "json"
+
 module Mila
   # Ext holds the methods that the refinements of Mila::Refinements add to classes of Ruby.
   #

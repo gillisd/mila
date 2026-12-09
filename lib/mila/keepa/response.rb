@@ -1,3 +1,6 @@
+require "flexor"
+require "json"
+
 module Mila
   module Keepa
     # Response is what Keepa answers to a product request.

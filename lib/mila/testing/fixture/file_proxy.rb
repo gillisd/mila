@@ -1,3 +1,6 @@
+require "delegate"
+require "forwardable"
+
 module Mila
   module Testing
     module Fixture

@@ -1,3 +1,5 @@
+require "delegate"
+
 module Mila
   module Benchmark
     # ReporterProxy is what the blocks of Benchmark.compare and Benchmark.compare_ips receive.

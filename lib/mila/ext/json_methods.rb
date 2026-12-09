@@ -1,3 +1,5 @@
+require "json"
+
 module Mila
   module Ext
     # JSONMethods are the methods that `using Mila::Refinements::JSON` adds to `JSON`.

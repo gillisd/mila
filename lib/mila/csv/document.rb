@@ -1,3 +1,5 @@
+require "csv"
+
 module Mila
   module CSV
     # Document writes a collection as CSV to a string, an IO or a `CSV::Table`.

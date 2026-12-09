@@ -1,3 +1,5 @@
+require "open3"
+
 module Mila
   # Shell runs commands and returns their output.
   #

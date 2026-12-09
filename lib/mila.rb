@@ -1,27 +1,5 @@
 require "zeitwerk"
 
-autoload :Benchmark, "benchmark"
-autoload :Forwardable, "forwardable"
-autoload :SimpleDelegator, "delegate"
-autoload :DelegateClass, "delegate"
-autoload :Digest, "digest"
-autoload :SecureRandom, "securerandom"
-autoload :FileUtils, "fileutils"
-autoload :JSON, "json"
-autoload :OpenSSL, "openssl"
-autoload :Open3, "open3"
-autoload :Pathname, "pathname"
-autoload :StringScanner, "strscan"
-autoload :StringIO, "stringio"
-autoload :Shellwords, "shellwords"
-autoload :URI, "uri"
-autoload :Flexor, "flexor"
-autoload :DateTime, "date"
-autoload :Tempfile, "tempfile"
-autoload :CSV, "csv"
-autoload :MiniRacer, "mini_racer"
-autoload :Zlib, "zlib"
-
 # Mila is a grab bag of Ruby tools.
 #
 # ```

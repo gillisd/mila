@@ -22,6 +22,7 @@ module Mila
       # session = Mila::Racer::V8Session.new
       # ```
       def initialize
+        require "mini_racer"
         @thread = Thread.new do
           Thread.current.report_on_exception = false
           MiniRacer::Context.new

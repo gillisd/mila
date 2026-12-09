@@ -1,3 +1,4 @@
+require "mini_racer"
 require_relative "../../test_helper"
 
 module Mila

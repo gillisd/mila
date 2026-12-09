@@ -1,3 +1,5 @@
+require "benchmark"
+
 module Mila
   # Benchmark times blocks of code and hands back what they returned.
   #

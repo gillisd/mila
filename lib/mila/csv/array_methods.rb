@@ -1,3 +1,5 @@
+require "csv"
+
 module Mila
   module CSV
     # ArrayMethods are the methods that `using Mila::CSV::Refinements::Enumerable` and Mila::CSV.extend_core!

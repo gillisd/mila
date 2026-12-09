@@ -1,3 +1,5 @@
+require "csv"
+
 module Mila
   module CSV
     # Record reads the field names and values of one item of a collection.

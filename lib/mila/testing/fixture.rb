@@ -1,3 +1,6 @@
+require "json"
+require "zlib"
+
 module Mila
   module Testing
     # Fixture loads the files in the fixture directory of a project. A test class that includes
