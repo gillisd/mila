@@ -198,33 +198,6 @@ raises `ArgumentError` under `:rspec`, which has its own `subject`.
 | `Mila::Refinements::JSON` | `JSON.hparse`, which parses with symbolized names |
 | `Mila::Refinements::Keepa` | `to_kts` and `at_kts` on `Time` and `DateTime` |
 
-## Upgrading
-
-Renamed or removed on this branch:
-
-```ruby
-Mila::Benchmark.benchmark("x") { |r| ... }  # => Mila::Benchmark.compare { |x| x.report("x") { ... } }
-Mila::Racer::JS::Body::Inline               # removed; V8Session#context is private
-Mila::Shell::ShellExitError                 # => Mila::Shell::CommandError
-Mila::Shell.capture(...)                    # returns stdout only
-Mila::CSV::Setup                            # => Mila::CSV.extend_core!
-Mila::CSV::Sink                             # => Mila::CSV::Document
-to_csv_stream                               # => to_csv_document
-with_delim                                  # => with_col_sep
-Mila::Keepa::Helper                         # => Mila::Keepa::Epoch
-Mila::Keepa::CSV                            # => Mila::Keepa::ProductHistory
-Mila::Keepa::Double                         # => Mila::Keepa::Sample
-Mila::Keepa::Triple                         # => Mila::Keepa::ShippedSample
-aux_value                                   # => shipping
-new_offer, used_offer, sales_rank           # new members of Mila::Keepa::ProductHistory
-Mila::Testing::Fixtures                     # => Mila::Testing::Fixture
-Mila::Testing::Support                      # => Mila::Testing::Subject
-root_dir                                    # => test_dir
-include_helper :fixtures                    # => include_helper :fixture
-load_fixture(name, format: :hash)           # => load_fixture(name, format: :json)
-lock_writer / lock_writers                  # default on: is lock_writers! for both
-```
-
 ## Development
 
 After checking out the repo, run `bin/setup` to install dependencies. Then, run `rake` to run the tests, RuboCop and the RBS validation.
