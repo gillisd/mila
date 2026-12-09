@@ -97,12 +97,17 @@ module Mila
         other.merge(self)
       end
 
-      # Merges the hash over `other` in place and returns the hash.
+      # Does `reverse_merge` in place and returns the hash, so the keys of `other` come first and the hash takes
+      # the default of `other`, as in Active Support.
       #
       # ```
       # options = { size: 10 }
       # options.reverse_merge!(size: 25, velocity: 10)
-      # options # => {size: 10, velocity: 10}
+      # options          # => {size: 10, velocity: 10}
+      #
+      # counts = { a: 1 }
+      # counts.reverse_merge!(Hash.new(0))
+      # counts[:missing] # => 0
       # ```
       def reverse_merge!(other)
         replace(reverse_merge(other))

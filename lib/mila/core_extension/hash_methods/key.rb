@@ -1,8 +1,9 @@
 module Mila
   module CoreExtension
     module HashMethods
-      # Key converts a hash key and gives it back as the same kind of key: symbols stay symbols, strings stay
-      # strings, and any other key comes back untouched.
+      # Key converts a hash key. `underscore` and `camelize` give back the same kind of key: symbols stay symbols,
+      # strings stay strings, and any other key comes back untouched. `symbolize` makes a symbol of any key that
+      # can be one.
       #
       # ```
       # Key.underscore(:firstName)   # => :first_name

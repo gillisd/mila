@@ -194,7 +194,7 @@ raises `ArgumentError` under `:rspec`, which has its own `subject`.
 | Refinement | Adds |
 | --- | --- |
 | `Mila::Refinements::String` | `camelize`, `underscore`, `dasherize`, `titleize`, `to_pathname`, `parse_json`, `increment_version` |
-| `Mila::Refinements::Hash` | Active Support's `symbolize_keys`, `stringify_keys`, `deep_merge`, `deep_dup`, `reverse_merge` and `deep_transform_keys` families, plus `deep_traverse`, `underscore_keys` and `camelize_keys` |
+| `Mila::Refinements::Hash` | Active Support's `symbolize_keys`, `stringify_keys`, `deep_merge`, `deep_dup`, `reverse_merge`, `deep_transform_keys` and `deep_transform_values` families, plus `deep_traverse`, `underscore_keys` and `camelize_keys` |
 | `Mila::Refinements::Enumerable` | `pluck`, on arrays, hashes, sets, enumerators and anything else that is `Enumerable` |
 | `Mila::Refinements::Pathname` | `Pathname#to_pathname`, `Pathname.home` |
 | `Mila::Refinements::JSON` | `JSON.parse_symbolized`, which parses with symbolized names |
