@@ -32,10 +32,13 @@ module Mila
       # ```
       # "PriceHistory".underscore # => "price_history"
       # "tokensLeft".underscore   # => "tokens_left"
-      # "HTTPClient".underscore   # => "httpclient"
+      # "HTTPClient".underscore   # => "http_client"
+      # "Token2Count".underscore  # => "token2_count"
       # ```
       def underscore
-        gsub(/([a-z])([A-Z])/, '\1_\2').downcase
+        gsub(/([A-Z\d]+)([A-Z][a-z])/, '\1_\2')
+          .gsub(/([a-z\d])([A-Z])/, '\1_\2')
+          .downcase
       end
 
       # Replaces underscores with dashes.

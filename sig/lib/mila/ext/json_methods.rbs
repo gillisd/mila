@@ -3,7 +3,7 @@ use ::JSON::options
 module Mila
   module Ext
     module JSONMethods
-      def hparse:(string source, ?options opts) -> Hash[Symbol, untyped]
+      def hparse:(string source, **untyped options) -> untyped
     end
   end
 end

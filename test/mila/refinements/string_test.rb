@@ -27,6 +27,14 @@ module Mila
         assert_equal "tokens_left", "tokensLeft".underscore
       end
 
+      def test_underscore_acronym
+        assert_equal "html_parser", "HTMLParser".underscore
+      end
+
+      def test_underscore_digits
+        assert_equal "token2_count", "Token2Count".underscore
+      end
+
       def test_underscore_underscored
         assert_equal "already_underscored", "already_underscored".underscore
       end
