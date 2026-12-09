@@ -23,6 +23,8 @@ module Mila
 
       private
 
+      def check_names: (Array[untyped] names) -> Array[interned]
+
       def unsupported_item_message: () -> String
     end
   end

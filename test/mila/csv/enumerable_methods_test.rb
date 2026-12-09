@@ -28,6 +28,10 @@ module Mila
         assert_equal "name;size\na;1\n", subject.to_csv(col_sep: ";")
       end
 
+      def test_to_csv_passes_csv_options_through
+        assert_equal "name,size\r\na,1\r\n", subject.to_csv(row_sep: "\r\n")
+      end
+
       def test_to_tsv
         assert_equal "name\tsize\na\t1\n", subject.to_tsv
       end

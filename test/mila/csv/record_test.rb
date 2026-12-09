@@ -32,6 +32,11 @@ module Mila
         assert_equal [:x, :y], Record.new({ "x" => 1, y: 2 }).header_values
       end
 
+      def test_header_values_names_field_names_that_are_not_text
+        assert_equal 'item {1 => "a"} has field names that are not text: [1]',
+                     error_from { Record.new({ 1 => "a" }).header_values }.message
+      end
+
       def test_header_values_of_array
         assert_equal [:x, :y], Record.new(["x", "y"]).header_values
       end

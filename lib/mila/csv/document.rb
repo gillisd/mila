@@ -10,7 +10,7 @@ module Mila
     # document.write($stdout)
     # ```
     #
-    class Document < Data.define(:source, :headers, :col_sep)
+    class Document < Data.define(:source, :headers, :options)
       # Returns a document for `enum`. Columns follow the field order of the first item.
       #
       # ```
@@ -20,15 +20,34 @@ module Mila
       # Mila::CSV::Document.for(orders, headers: false).to_s             # => "1,20\n2,35\n"
       # Mila::CSV::Document.for(orders, headers: [:order, :amount]).to_s # => "order,amount\n1,20\n2,35\n"
       # Mila::CSV::Document.for(orders, col_sep: ";").to_s               # => "id;total\n1;20\n2;35\n"
+      # Mila::CSV::Document.for([{ id: 1 }], force_quotes: true).to_s    # => "\"id\"\n\"1\"\n"
       # Mila::CSV::Document.for([]).to_s                                 # => ""
       # Mila::CSV::Document.for(orders, headers: nil)                    # => raises ArgumentError
+      # Mila::CSV::Document.for(orders, headers: [1, 2])                 # => raises ArgumentError
       # ```
-      def self.for(enum, headers: true, col_sep: ",")
+      def self.for(enum, headers: true, **options)
+        new(source: enum, headers:, options:)
+      end
+
+      def initialize(source:, headers:, options:) # :nodoc:
         unless headers in true | false | Array
           raise ArgumentError, "headers must be true, false or an Array, not #{headers.inspect}"
         end
+        if headers.is_a?(Array) && !headers.all? { it in String | Symbol }
+          raise ArgumentError, "headers must name columns with Strings or Symbols, not #{headers.inspect}"
+        end
 
-        new(source: enum, headers:, col_sep:)
+        super
+      end
+
+      # Returns the column separator.
+      #
+      # ```
+      # Mila::CSV::Document.for([]).col_sep               # => ","
+      # Mila::CSV::Document.for([], col_sep: ";").col_sep # => ";"
+      # ```
+      def col_sep
+        options.fetch(:col_sep, ",")
       end
 
       # Returns a document that takes its headers from the first item.
@@ -74,7 +93,7 @@ module Mila
       # document.with_col_sep("\t").to_s # => "id\ttotal\n1\t20\n"
       # ```
       def with_col_sep(char)
-        with(col_sep: char)
+        with(options: options.merge(col_sep: char))
       end
 
       # Writes the CSV to `io` and returns the `CSV` that wrote it.
@@ -86,7 +105,7 @@ module Mila
       # io.string # => "id,total\n1,20\n"
       # ```
       def write(io)
-        ::CSV.new(io, col_sep:).tap { |csv| each_row { csv << it } }
+        ::CSV.new(io, **options).tap { |csv| each_row { csv << it } }
       end
 
       # Returns the CSV as a string.
@@ -104,7 +123,7 @@ module Mila
       # # => raises Mila::CSV::Error, "headers [:id] name 1 column but the first item has 2"
       # ```
       def to_s
-        ::CSV.generate(col_sep:) { |csv| each_row { csv << it } }
+        ::CSV.generate(**options) { |csv| each_row { csv << it } }
       end
 
       # Returns the collection as a `CSV::Table`, whose headers are the given headers or the field names of
@@ -118,6 +137,8 @@ module Mila
       # table.to_a    # => [[:id, :total], [1, 20], [2, 35]]
       #
       # Mila::CSV::Document.for(orders, headers: false).to_table.to_a # => [[:id, :total], [1, 20], [2, 35]]
+      # Mila::CSV::Document.for([[1, 20]], headers: false).to_table
+      # # => raises Mila::CSV::Error, "first item [1, 20] has no names to use as table headers; ..."
       # ```
       def to_table
         header_row, *rows = each_row(named: true).to_a
@@ -184,6 +205,10 @@ module Mila
       end
 
       def header_row_for(record)
+        if headers == false && record.positional?
+          raise Error, "first item #{record.item.inspect} has no names to use as table headers; " \
+                       "pass headers: true or an Array"
+        end
         return names_of(record) unless headers in Array
 
         reject_misfit_headers(record)

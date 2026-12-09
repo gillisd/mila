@@ -9,11 +9,13 @@ module Mila
 
       attr_reader source: ::Enumerable[untyped]
       attr_reader headers: headers
-      attr_reader col_sep: String
+      attr_reader options: Hash[Symbol, untyped]
 
-      def initialize: (source: ::Enumerable[untyped], headers: headers, col_sep: String) -> void
+      def initialize: (source: ::Enumerable[untyped], headers: headers, options: Hash[Symbol, untyped]) -> void
 
-      def self.for: (::Enumerable[untyped] enum, ?headers: headers, ?col_sep: String) -> instance
+      def self.for: (::Enumerable[untyped] enum, ?headers: headers, **untyped options) -> instance
+
+      def col_sep: () -> String
 
       def with_headers: () -> instance
 

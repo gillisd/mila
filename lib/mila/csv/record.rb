@@ -60,7 +60,7 @@ module Mila
         source = HEADER_SOURCES.find { item.respond_to?(it) }
         raise Error, unsupported_item_message unless source
 
-        item.public_send(source).map(&:to_sym)
+        check_names(item.public_send(source)).map(&:to_sym)
       end
 
       # Returns the field values of the item.
@@ -96,6 +96,13 @@ module Mila
       end
 
       private
+
+      def check_names(names)
+        others = names.grep_v(::String).grep_v(::Symbol)
+        return names if others.empty?
+
+        raise Error, "item #{item.inspect} has field names that are not text: #{others.inspect}"
+      end
 
       def unsupported_item_message
         "cannot write #{item.inspect} (#{item.class}) as a CSV row; expected a Hash, Array, Struct, Data or CSV::Row"

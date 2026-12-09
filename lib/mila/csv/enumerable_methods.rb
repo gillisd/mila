@@ -20,8 +20,8 @@ module Mila
       #
       # File.open("orders.csv", "w") { orders.write_csv(it, headers: [:order, :amount]) }
       # ```
-      def write_csv(io, headers: true, col_sep: ",")
-        to_csv_document(headers:, col_sep:)
+      def write_csv(io, headers: true, **options)
+        to_csv_document(headers:, **options)
           .write(io)
       end
 
@@ -44,8 +44,8 @@ module Mila
       #
       # [Point.new(1, 2)].to_csv # => "x,y\n1,2\n"
       # ```
-      def to_csv(headers: true, col_sep: ",")
-        to_csv_document(headers:, col_sep:)
+      def to_csv(headers: true, **options)
+        to_csv_document(headers:, **options)
           .to_s
       end
 
@@ -90,8 +90,8 @@ module Mila
       # document.to_s                   # => "id,total\n1,20\n2,35\n"
       # document.with_col_sep("|").to_s # => "id|total\n1|20\n2|35\n"
       # ```
-      def to_csv_document(headers: true, col_sep: ",")
-        Document.for(self, headers:, col_sep:)
+      def to_csv_document(headers: true, **options)
+        Document.for(self, headers:, **options)
       end
     end
   end
