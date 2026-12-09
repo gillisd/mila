@@ -38,7 +38,9 @@ module Mila
         # hash # => {"a" => [{"b" => 1}]}
         # ```
         def self.transform_keys!(object)
-          renamed = list_hashes(object).to_h { [it, it.keys.map { yield(it) }] }.compare_by_identity
+          renamed = list_hashes(object).each_with_object({}.compare_by_identity) do |hash, keys_by_hash|
+            keys_by_hash[hash] = hash.keys.map { yield(it) }
+          end
           verify_unfrozen(renamed.keys)
           renamed.each { |hash, keys| rename_keys(hash, keys:) }
           object
@@ -74,7 +76,8 @@ module Mila
         end
 
         # Yields the key, value, path and parent of every entry below the object, parents first. A value the
-        # block puts in `parent[key]` is the one walked next, and an entry the block removes is skipped.
+        # block puts in `parent[key]` is the one walked next, and an entry the block removes from a hash is skipped.
+        # Arrays are walked by position.
         #
         # ```
         # DeepWalk.traverse({ a: [1] }) { |key, value, path, parent| p [key, value, path] }
@@ -119,7 +122,7 @@ module Mila
         end
 
         def self.list_containers(object)
-          return [] unless object.is_a?(::Hash) || object.is_a?(::Array)
+          return [] unless container?(object)
 
           [object] + list_keys(object).flat_map { list_containers(object[it]) }
         end
@@ -139,28 +142,34 @@ module Mila
           keys.zip(values).each { |key, value| hash[key] = value }
         end
 
-        def self.copy_leaves(object, from:)
+        def self.copy_leaves(object, from:, copied: Set.new.compare_by_identity)
+          return unless copied.add?(object)
+
           list_keys(object).each do
-            value = object[it]
-            if value.is_a?(::Hash) || value.is_a?(::Array)
-              copy_leaves(value, from: from[it])
+            if container?(object[it])
+              copy_leaves(object[it], from: from[it], copied:)
             else
               object[it] = from[it]
             end
           end
         end
 
+        def self.container?(object)
+          case object
+          when ::Hash, ::Array then true
+          else false
+          end
+        end
+
         def self.build_empty(hash)
-          hash.class.allocate.tap do
-            if hash.default_proc
-              it.default_proc = hash.default_proc
-            else
-              it.default = hash.default
-            end
+          hash.class.allocate.tap do |copy|
+            hash.instance_variables.each { copy.instance_variable_set(it, hash.instance_variable_get(it)) }
+            copy.default = hash.default
+            copy.default_proc = hash.default_proc if hash.default_proc
           end
         end
         private_class_method :walk, :list_keys, :holds?, :list_containers, :list_hashes, :verify_unfrozen,
-                             :rename_keys, :copy_leaves, :build_empty
+                             :rename_keys, :copy_leaves, :container?, :build_empty
       end
     end
   end

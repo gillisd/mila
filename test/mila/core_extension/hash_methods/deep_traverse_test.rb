@@ -116,6 +116,16 @@ module Mila
 
           assert_equal [[:list], [:list, 0]], paths
         end
+
+        def test_deep_traverse_walks_arrays_by_position
+          values = []
+          { list: [1, 2, 3] }.deep_traverse do |_key, value, _path, parent|
+            values << value
+            parent.delete_at(0) if value == 1
+          end
+
+          assert_equal [[2, 3], 1, 3], values
+        end
       end
     end
   end

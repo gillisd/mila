@@ -2,6 +2,15 @@ module Support
   module HashFixtures
     class SubclassedHash < ::Hash; end
 
+    class TaggedHash < ::Hash
+      attr_reader :tag
+
+      def initialize(tag)
+        @tag = tag
+        super()
+      end
+    end
+
     def setup
       assign_flat
       assign_nested

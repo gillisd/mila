@@ -155,6 +155,23 @@ module Mila
         def test_deep_transform_keys_bang_raises_frozen_error_for_a_frozen_nested_hash
           assert_kind_of(FrozenError, error_from { { a: { b: 1 }.freeze }.deep_transform_keys!(&:to_s) })
         end
+
+        def test_deep_transform_keys_bang_converts_equal_nested_hashes_separately
+          assert_equal({ "a" => { "b" => 1 }, "c" => { "b" => 1 } },
+                       { a: { b: 1 }, c: { b: 1 } }.deep_transform_keys!(&:to_s))
+        end
+
+        def test_deep_transform_keys_bang_passes_basic_objects_through
+          value = BasicObject.new
+
+          assert_same value, { a: value }.deep_transform_keys!(&:to_s)["a"]
+        end
+
+        def test_deep_transform_keys_keeps_the_instance_variables_of_a_subclass
+          hash = TaggedHash.new(:tag).merge!(a: 1)
+
+          assert_equal :tag, hash.deep_transform_keys(&:to_s).tag
+        end
       end
     end
   end

@@ -30,7 +30,9 @@ module Mila
 
         def self.rename_keys: (::Hash[untyped, untyped] hash, keys: Array[untyped]) -> void
 
-        def self.copy_leaves: (::Hash[untyped, untyped] | Array[untyped] object, from: untyped) -> void
+        def self.copy_leaves: (::Hash[untyped, untyped] | Array[untyped] object, from: untyped, ?copied: Set[untyped]) -> void
+
+        def self.container?: (untyped object) -> bool
 
         def self.build_empty: [H < ::Hash[untyped, untyped]] (H hash) -> H
       end

@@ -107,6 +107,25 @@ module Mila
 
           assert_same inner, hash[:a]
         end
+
+        def test_deep_transform_values_bang_converts_a_shared_hash_once
+          shared = { x: 1 }
+          { a: shared, b: shared }.deep_transform_values! { [it] }
+
+          assert_equal({ x: [1] }, shared)
+        end
+
+        def test_deep_transform_values_bang_leaves_containers_the_block_returns_alone
+          returned = [7]
+          shared = { x: 1 }
+          { a: shared, b: shared }.deep_transform_values! { returned }
+
+          assert_equal [7], returned
+        end
+
+        def test_deep_transform_values_bang_passes_basic_objects_to_the_block
+          assert_equal({ a: 0 }, { a: BasicObject.new }.deep_transform_values! { 0 })
+        end
       end
     end
   end

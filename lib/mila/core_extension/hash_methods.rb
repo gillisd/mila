@@ -210,8 +210,8 @@ module Mila
 
       # Yields the key, value, path and parent of every entry of the hash and of every hash and array inside
       # it, depth first and parents first. The key of an array entry is its index, and each path is a new array.
-      # A value the block puts in `parent[key]` is the one walked next; adding or removing keys is not supported.
-      # Returns the hash, or an enumerator without a block.
+      # A value the block puts in `parent[key]` is the one walked next, and an entry the block removes from a hash
+      # is skipped; arrays are walked by position. Returns the hash, or an enumerator without a block.
       #
       # ```
       # { person: { tags: ["a"] } }.deep_traverse { |key, value, path, parent| p [key, value, path] }
