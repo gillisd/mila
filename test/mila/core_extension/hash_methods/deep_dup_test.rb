@@ -4,6 +4,8 @@ module Mila
   module CoreExtension
     module HashMethods
       class DeepDupTest < ::Minitest::Test
+        include Support::Rescue
+
         using Refinements::Hash
 
         def test_hash_deep_dup_leaves_the_original_alone
@@ -88,13 +90,44 @@ module Mila
         def test_anonymous_classes_are_duped
           hash = { class: Class.new }
 
-          refute_equal hash[:class], hash.deep_dup[:class]
+          refute_same hash[:class], hash.deep_dup[:class]
         end
 
         def test_anonymous_modules_are_duped
           hash = { module: Module.new }
 
-          refute_equal hash[:module], hash.deep_dup[:module]
+          refute_same hash[:module], hash.deep_dup[:module]
+        end
+
+        def test_singleton_classes_arent_duped
+          singleton = Object.new.singleton_class
+
+          assert_same singleton, { a: singleton }.deep_dup[:a]
+        end
+
+        def test_methods_arent_duped
+          method = 1.method(:+)
+
+          assert_same method, { a: method }.deep_dup[:a]
+        end
+
+        def test_a_type_error_while_copying_is_raised
+          broken = Class.new { def initialize_copy(_) = raise(TypeError, "broken copy") }.new
+
+          assert_kind_of(TypeError, error_from { { a: broken }.deep_dup })
+        end
+
+        def test_string_leaves_are_copied
+          hash = { a: { b: "x" } }
+          hash.deep_dup[:a][:b] << "y"
+
+          assert_equal "x", hash[:a][:b]
+        end
+
+        def test_nested_default_procs_are_kept
+          hash = { a: Hash.new { |inner, key| inner[key] = [] } }
+
+          assert_empty hash.deep_dup[:a][:missing]
         end
       end
     end

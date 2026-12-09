@@ -11,6 +11,8 @@ module Mila
         def self.copy_key: (untyped key) -> untyped
 
         def self.copy_leaf: [T] (T object) -> T
+
+        def self.uncopyable?: (untyped object) -> bool
       end
     end
   end

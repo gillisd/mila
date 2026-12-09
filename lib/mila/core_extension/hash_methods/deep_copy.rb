@@ -11,14 +11,14 @@ module Mila
       # ```
       #
       module DeepCopy
-        # Returns a deep copy of the object. Hashes and arrays are copied all the way down, other objects are
-        # duplicated with `dup`, and named classes and modules, along with anything that refuses `dup`, come
-        # back as they are.
+        # Returns a deep copy of the object. Hashes and arrays are copied all the way down and other objects
+        # with `dup`. Named classes and modules, singleton classes and methods come back as they are, as in
+        # Active Support.
         #
         # ```
-        # DeepCopy.copy({ a: [{ b: "c" }] }) # => {a: [{b: "c"}]}
-        # DeepCopy.copy(String)              # => String
-        # DeepCopy.copy(method(:puts))       # => #<Method: Object(Kernel)#puts(*)>
+        # DeepCopy.copy({ a: [{ b: "c" }] })        # => {a: [{b: "c"}]}
+        # DeepCopy.copy(String)                     # => String
+        # DeepCopy.copy(Object.new.singleton_class) # => #<Class:#<Object:0x...>>, the same class
         # ```
         def self.copy(object)
           case object
@@ -43,13 +43,17 @@ module Mila
         end
 
         def self.copy_leaf(object)
-          return object if object.is_a?(::Module) && object.name
-
-          object.dup
-        rescue TypeError
-          object
+          uncopyable?(object) ? object : object.dup
         end
-        private_class_method :copy_hash, :copy_key, :copy_leaf
+
+        def self.uncopyable?(object)
+          case object
+          when ::Method, ::UnboundMethod then true
+          when ::Module then object.singleton_class? || !object.name.nil?
+          else false
+          end
+        end
+        private_class_method :copy_hash, :copy_key, :copy_leaf, :uncopyable?
       end
     end
   end
