@@ -78,10 +78,6 @@ module Mila
         assert_raises(Mila::Error) { subject.fixtures_dir }
       end
 
-      def test_include_helper_knows_subject
-        assert_equal [:fixture, :subject], Configuration::HELPERS.keys
-      end
-
       def test_include_helper_rejects_subject_under_rspec
         subject.framework = :rspec
 

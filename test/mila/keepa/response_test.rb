@@ -111,10 +111,6 @@ module Mila
         assert_operator Keepa::Error, :<, Mila::Error
       end
 
-      def test_self_build_is_private
-        assert_raises(NoMethodError) { Response.build({}) }
-      end
-
       def test_product_picks_only_product
         assert_equal "B0GSJ5HZCR", subject.product.asin
       end

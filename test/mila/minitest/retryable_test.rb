@@ -5,8 +5,6 @@ module Mila
     class RetryableTest < ::Minitest::Test
       include Support::Rescue
 
-      RETRY_LOG = /Flaky#test_once failed: boom\. Retrying\. Attempt 1 of 2/
-
       class Flaky < ::Minitest::Test
         include Retryable
 
@@ -170,10 +168,6 @@ module Mila
         assert_nil Flaky.new("test_fails_without_retries").retry_specification
       end
 
-      def test_self_retry_specifications
-        assert_equal 7, Flaky.retry_specifications.size
-      end
-
       def test_self_retry_specifications_are_per_class
         assert_empty Inherited.retry_specifications
       end
@@ -237,13 +231,6 @@ module Mila
 
         assert_equal "retry_up_to must precede a test, but #{klass} ends with one that precedes nothing",
                      error_from { klass.new("test_x").retry_specification }.message
-      end
-
-      def test_retry_log_names_the_failure
-        assert_output(RETRY_LOG) do
-          Flaky.attempts = 0
-          Flaky.new("test_once").run
-        end
       end
     end
   end

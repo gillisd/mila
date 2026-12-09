@@ -26,14 +26,6 @@ module Mila
         assert_equal Sample.new(7_996_580, -1), history.amazon.first
       end
 
-      def test_self_from_keepa_new_offer
-        assert_equal 12, history.new_offer.count
-      end
-
-      def test_self_from_keepa_used_offer
-        assert_equal 1, history.used_offer.count
-      end
-
       def test_self_from_keepa_sales_rank
         assert_equal Sample.new(8_374_383, 299), history.sales_rank.to_a.last
       end

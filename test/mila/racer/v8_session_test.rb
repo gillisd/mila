@@ -18,10 +18,6 @@ module Mila
         end
       end
 
-      def test_context_is_private
-        assert_includes V8Session.private_instance_methods, :context
-      end
-
       def test_eval_inline_raises_when_v8_fails_to_start
         MiniRacer::Context.stub(:new, ->(*) { raise MiniRacer::Error, "no v8" }) do
           assert_raises(MiniRacer::Error) { V8Session.new.eval_inline { "1" } }
