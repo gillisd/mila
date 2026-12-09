@@ -1,3 +1,5 @@
+require "date"
+
 module Mila
   module Keepa
     # Epoch converts between times and Keepa timestamps, the minutes since 2011.

@@ -14,6 +14,13 @@ module Mila
         assert_equal 4_891_940, Epoch.to_kts(time)
       end
 
+      def test_self_to_kts_of_time_with_only_mila_loaded
+        script = "print Mila::Keepa::Epoch.to_kts(Time.utc(2026, 12, 6, 12))"
+        lib_dir = Testing.configuration.lib_dir
+
+        assert_equal "8378640", Shell.capture(RbConfig.ruby, "-I", lib_dir, "-r", "mila", "-e", script)
+      end
+
       def test_self_to_kts_of_datetime
         assert_equal 4_891_940, Epoch.to_kts(time.to_datetime)
       end
