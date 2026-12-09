@@ -10,17 +10,17 @@ module Mila
       end
 
       def test_self_from_keepa
-        assert_equal [Sample.new(1, 10), Sample.new(2, 20)], subject.records
+        assert_equal [Sample.new(1, 10), Sample.new(2, 20)], subject.samples
       end
 
       def test_self_from_keepa_with_type
-        history = History.from_keepa([1, 10, 100, 2, 20, 200], type: ShippedSample)
+        history = History.from_keepa([1, 10, 100, 2, 20, 200], sample_class: ShippedSample)
 
-        assert_equal [ShippedSample.new(1, 10, 100), ShippedSample.new(2, 20, 200)], history.records
+        assert_equal [ShippedSample.new(1, 10, 100), ShippedSample.new(2, 20, 200)], history.samples
       end
 
       def test_self_from_keepa_of_untracked_value
-        assert_empty History.from_keepa(nil).records
+        assert_empty History.from_keepa(nil).samples
       end
 
       def test_self_from_keepa_names_a_row_of_the_wrong_length
@@ -34,7 +34,7 @@ module Mila
       end
 
       def test_self_from_keepa_rejects_a_type_without_a_slice_size
-        assert_kind_of(ArgumentError, error_from { History.from_keepa([1, 2], type: nil) })
+        assert_kind_of(ArgumentError, error_from { History.from_keepa([1, 2], sample_class: nil) })
       end
 
       def test_each

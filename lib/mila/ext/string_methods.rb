@@ -74,9 +74,9 @@ module Mila
       # Parses the string as JSON with symbols as keys.
       #
       # ```
-      # '{"id": 1, "tags": ["a"]}'.to_h # => {id: 1, tags: ["a"]}
+      # '{"id": 1, "tags": ["a"]}'.parse_json # => {id: 1, tags: ["a"]}
       # ```
-      def to_h
+      def parse_json
         ::JSON.parse(self, symbolize_names: true)
       end
 

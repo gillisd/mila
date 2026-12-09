@@ -18,7 +18,7 @@ module Mila
     # "price_history".dasherize # => "price-history"
     # "price_history".titleize  # => "Price History"
     # "lib/mila.rb".to_pathname # => #<Pathname:lib/mila.rb>
-    # '{"id": 1}'.to_h          # => {id: 1}
+    # '{"id": 1}'.parse_json          # => {id: 1}
     # "0.0.1".increment_version # => "0.0.2"
     # ```
     #

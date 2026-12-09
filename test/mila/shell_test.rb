@@ -87,5 +87,9 @@ module Mila
     def test_self_capture_rejects_an_empty_command
       assert_equal "capture needs a command", error_from { Shell.capture("") }.message
     end
+
+    def test_self_capture_keeps_the_stderr_of_a_failed_command
+      assert_equal "boom\n", error_from { Shell.capture("sh", "-c", "echo boom >&2; exit 3") }.stderr
+    end
   end
 end

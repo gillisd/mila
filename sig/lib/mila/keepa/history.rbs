@@ -9,13 +9,13 @@ module Mila
 
       include Enumerable[record]
 
-      attr_reader records: Array[record]
+      attr_reader samples: Array[record]
 
-      def initialize: (records: Array[record]) -> void
+      def initialize: (samples: Array[record]) -> void
 
-      def self.from_keepa: (Array[Integer]? row, ?type: record_type) -> History
+      def self.from_keepa: (Array[Integer]? row, ?sample_class: record_type) -> History
 
-      def self.check_row: (untyped row, type: record_type) -> Array[Integer]
+      def self.check_row: (untyped row, sample_class: record_type) -> Array[Integer]
 
       def each: () { (record) -> void } -> Array[record]
               | () -> Enumerator[record, Array[record]]

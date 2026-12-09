@@ -81,8 +81,8 @@ Mila::Shell.capture("wc", "-l", stdin_data: text)
 ```
 
 Only stdout is returned. A command that exits unsuccessfully raises `Mila::Shell::CommandError` naming the
-command and its status, followed by its stderr, and its `stdout` holds what the command printed. A command
-that cannot be run raises it naming the command and why.
+command and its status, followed by its stderr, and its `stdout` and `stderr` hold what the command
+printed. A command that cannot be run raises it naming the command and why.
 
 ### Benchmark
 
@@ -193,7 +193,7 @@ raises `ArgumentError` under `:rspec`, which has its own `subject`.
 
 | Refinement | Adds |
 | --- | --- |
-| `Mila::Refinements::String` | `camelize`, `underscore`, `dasherize`, `titleize`, `to_pathname`, `to_h`, `increment_version` |
+| `Mila::Refinements::String` | `camelize`, `underscore`, `dasherize`, `titleize`, `to_pathname`, `parse_json`, `increment_version` |
 | `Mila::Refinements::Pathname` | `Pathname#to_pathname`, `Pathname.home` |
 | `Mila::Refinements::JSON` | `JSON.hparse`, which parses with symbolized names |
 | `Mila::Refinements::Keepa` | `to_kts` and `at_kts` on `Time` and `DateTime` |

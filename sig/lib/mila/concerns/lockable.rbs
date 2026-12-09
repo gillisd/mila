@@ -2,6 +2,8 @@ module Mila
   module Lockable
     DEFAULT_ERROR_MESSAGE: String
 
+    DEFAULT_TRIGGER: Symbol
+
     class LockedWriterError < Error
     end
 

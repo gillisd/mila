@@ -11,7 +11,7 @@ module Mila
 
       def to_pathname: () -> Pathname
 
-      def to_h: () -> untyped
+      def parse_json: () -> untyped
 
       def increment_version: () -> String
     end

@@ -18,6 +18,8 @@ module Mila
 
         def find_retry_specification: (RetrySpecification::_Named test) -> RetrySpecification?
 
+        private
+
         def reject_dangling_retries: () -> void
       end
 

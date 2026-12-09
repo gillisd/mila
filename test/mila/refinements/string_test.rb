@@ -71,12 +71,12 @@ module Mila
         assert_equal ::Pathname.new("/tmp/file.txt"), "/tmp/file.txt".to_pathname
       end
 
-      def test_to_h
-        assert_equal({ key: "value" }, '{"key": "value"}'.to_h)
+      def test_parse_json
+        assert_equal({ key: "value" }, '{"key": "value"}'.parse_json)
       end
 
-      def test_to_h_rejects_invalid_json
-        assert_raises(::JSON::ParserError) { "nope".to_h }
+      def test_parse_json_rejects_invalid_json
+        assert_raises(::JSON::ParserError) { "nope".parse_json }
       end
 
       def test_increment_version

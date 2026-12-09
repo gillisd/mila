@@ -1,7 +1,7 @@
 module Mila
   module Minitest
     module Retryable
-      class RetrySpecification
+      class RetrySpecification < Data
         interface _Named
           def name: () -> String
         end

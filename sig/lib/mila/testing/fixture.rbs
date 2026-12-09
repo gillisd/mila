@@ -30,15 +30,15 @@ module Mila
 
       def inflate: (FileProxy io) -> _Source
 
-      def handle_auto: (_Source io) -> untyped
+      def read_auto: (_Source io) -> untyped
 
-      def handle_text: (_Source io) -> String
+      def read_text: (_Source io) -> String
 
-      def handle_jsonl: (_Source io) -> Array[untyped]
+      def read_jsonl: (_Source io) -> Array[untyped]
 
-      def handle_json: (_Source io) -> untyped
+      def read_json: (_Source io) -> untyped
 
-      def unzip: (FileProxy io) -> InflatedFile
+      def inflate_gzip: (FileProxy io) -> InflatedFile
 
       def parse_json: (String text) -> untyped
 

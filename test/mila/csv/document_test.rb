@@ -17,6 +17,11 @@ module Mila
         assert_equal "a,b\n1,2\n4,3\n", Document.for([{ a: 1, b: 2 }, { b: 3, a: 4 }]).to_s
       end
 
+      def test_header_values_names_an_empty_positional_first_item
+        assert_equal "first item [] has no fields to use as columns",
+                     error_from { Document.for([[]]).header_values }.message
+      end
+
       def test_to_s_leaves_a_missing_key_empty
         assert_equal "a,b\n1,2\n,3\n", Document.for([{ a: 1, b: 2 }, { b: 3 }]).to_s
       end

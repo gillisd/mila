@@ -32,23 +32,23 @@ module Mila
       # The private method that reads a fixture, for each file extension that is not read as text.
       #
       # ```
-      # Mila::Testing::Fixture::READERS[".jsonl"] # => :handle_jsonl
+      # Mila::Testing::Fixture::READERS[".jsonl"] # => :read_jsonl
       # Mila::Testing::Fixture::READERS[".txt"]   # => nil
       # ```
       READERS = {
-        ".json" => :handle_json,
-        ".jsonl" => :handle_jsonl,
+        ".json" => :read_json,
+        ".jsonl" => :read_jsonl,
       }.freeze
 
       # The private method that reads a fixture, for each `format:` other than `:auto`.
       #
       # ```
-      # Mila::Testing::Fixture::FORMATS[:jsonl] # => :handle_jsonl
+      # Mila::Testing::Fixture::FORMATS[:jsonl] # => :read_jsonl
       # ```
       FORMATS = {
-        string: :handle_text,
-        json: :handle_json,
-        jsonl: :handle_jsonl,
+        string: :read_text,
+        json: :read_json,
+        jsonl: :read_jsonl,
       }.freeze
 
       def self.included(base) # :nodoc:
@@ -108,35 +108,35 @@ module Mila
       private
 
       def read_fixture(io, format:)
-        return handle_auto(io) if format == :auto
+        return read_auto(io) if format == :auto
 
         send(FORMATS.fetch(format) { raise ArgumentError, "Unsupported output format: #{format.inspect}" }, io)
       end
 
       def inflate(io)
-        io.extname.downcase == ".gz" ? unzip(io) : io
+        io.extname.downcase == ".gz" ? inflate_gzip(io) : io
       end
 
-      def handle_auto(io)
-        send(READERS.fetch(io.extname.downcase, :handle_text), io)
+      def read_auto(io)
+        send(READERS.fetch(io.extname.downcase, :read_text), io)
       end
 
-      def handle_text(io)
+      def read_text(io)
         io.content
       end
 
-      def handle_jsonl(io)
+      def read_jsonl(io)
         io
           .each_line
           .with_index(1)
           .map { |line, number| naming_json_failures("#{io.basename}:#{number}") { parse_json(line) } }
       end
 
-      def handle_json(io)
+      def read_json(io)
         naming_json_failures(io.basename) { parse_json(io.content) }
       end
 
-      def unzip(io)
+      def inflate_gzip(io)
         InflatedFile.new(pathname: io.pathname.sub_ext(""), content: Zlib::GzipReader.wrap(io, &:read))
       rescue Zlib::Error => e
         raise e.class, "#{io.basename}: #{e.message}"

@@ -39,7 +39,7 @@ module Mila
       end
 
       def test_self_from_keepa_of_untracked_values
-        assert_empty ProductHistory.from_keepa([]).amazon.records
+        assert_empty ProductHistory.from_keepa([]).amazon.samples
       end
 
       def test_self_from_keepa_names_csv_that_is_not_a_list

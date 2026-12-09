@@ -25,6 +25,13 @@ module Mila
     # ```
     DEFAULT_ERROR_MESSAGE = "This writer is no longer available as it has been explicitly locked".freeze
 
+    # The method that locks the writers when a declaration names no `on:`.
+    #
+    # ```
+    # Mila::Lockable::DEFAULT_TRIGGER # => :lock_writers!
+    # ```
+    DEFAULT_TRIGGER = :lock_writers!
+
     # Raised when a locked writer is called.
     #
     # ```
@@ -184,7 +191,7 @@ module Mila
       #
       # Ticket.new # => raises ArgumentError: Ticket locks writers on print!, which Ticket never defines
       # ```
-      def lock_writer(attribute, on: :lock_writers!, message: DEFAULT_ERROR_MESSAGE)
+      def lock_writer(attribute, on: DEFAULT_TRIGGER, message: DEFAULT_ERROR_MESSAGE)
         lock_writers(attribute, on:, message:)
       end
 
@@ -239,9 +246,9 @@ module Mila
       #
       # Shipment.new # => raises ArgumentError: Shipment locks writers on finalise!, which Shipment never defines
       # ```
-      def lock_writers(*attributes, on: :lock_writers!, message: DEFAULT_ERROR_MESSAGE)
+      def lock_writers(*attributes, on: DEFAULT_TRIGGER, message: DEFAULT_ERROR_MESSAGE)
         verify_declaration(attributes, message:)
-        include Backstop.new(on) if on == :lock_writers! && find_writer_locks(on).empty?
+        include Backstop.new(on) if on == DEFAULT_TRIGGER && find_writer_locks(on).empty?
         latch on unless writer_locks.key?(on)
         locks = [*writer_locks.fetch(on, []), WriterLock.new(attributes, message:)].freeze
         @writer_locks = writer_locks.merge(on => locks).freeze

@@ -134,11 +134,13 @@ module Mila
         # ```
         def find_retry_specification(test)
           classes = ancestors.grep(ClassMethods)
-          classes.each(&:reject_dangling_retries)
+          classes.each { it.send(:reject_dangling_retries) }
           classes.flat_map(&:retry_specifications).find { it.applies_to?(test) }
         end
 
-        def reject_dangling_retries # :nodoc:
+        private
+
+        def reject_dangling_retries
           return unless @pending_retry_count
 
           raise ArgumentError, "retry_up_to must precede a test, but #{self} ends with one that precedes nothing"

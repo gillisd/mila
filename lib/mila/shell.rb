@@ -28,6 +28,7 @@ module Mila
     #   e.command           # => "sh -c echo boom >&2; exit 3"
     #   e.status.exitstatus # => 3
     #   e.stdout            # => ""
+    #   e.stderr            # => "boom\n"
     # end
     #
     # begin
@@ -47,13 +48,13 @@ module Mila
     # ```
     #
     class CommandError < Error
-      attr_reader :command, :status, :stdout
+      attr_reader :command, :status, :stdout, :stderr
 
       def self.from_status(status, command:, stderr:, stdout:)
         detail = stderr.strip
         message = "#{command} #{describe(status)}"
         message += ": #{detail}" unless detail.empty?
-        new(message, command:, status:, stdout:)
+        new(message, command:, status:, stdout:, stderr:)
       end
 
       def self.describe(status)
@@ -67,11 +68,12 @@ module Mila
         new("#{command} could not be run: #{error.message}", command:)
       end
 
-      def initialize(message = nil, command: nil, status: nil, stdout: nil)
+      def initialize(message = nil, command: nil, status: nil, stdout: nil, stderr: nil)
         super(message)
         @command = command
         @status = status
         @stdout = stdout
+        @stderr = stderr
       end
     end
 

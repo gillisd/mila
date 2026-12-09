@@ -11,7 +11,7 @@ module Mila
     # ```
     #
     class ReporterProxy < SimpleDelegator
-      OWN_FRAMES = %r{lib/mila/benchmark(/reporter_proxy)?\.rb}
+      OWN_FRAMES = %r{\A#{Regexp.escape(File.expand_path("..", __dir__))}/benchmark(/reporter_proxy)?\.rb:}
 
       # Wraps a reporter of the benchmark or benchmark-ips gem.
       #
