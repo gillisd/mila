@@ -9,6 +9,8 @@ module Mila
 
       def self.camelize: (_ToS term, ?first_letter: :upper | :lower) -> String
 
+      def self.verify_first_letter: (untyped first_letter) -> void
+
       private
 
       def self.capitalize_first_letter: (String term, first_letter: Symbol) -> String

@@ -39,15 +39,28 @@ module Mila
       # Inflection.camelize("price", first_letter: :middle)        # raises ArgumentError
       # ```
       def self.camelize(term, first_letter: :upper)
+        verify_first_letter(first_letter)
         capitalize_first_letter(term.to_s, first_letter:)
           .gsub(SEGMENT) { "#{"::" if Regexp.last_match(1)}#{Regexp.last_match(2).capitalize}" }
       end
 
+      # Raises ArgumentError unless `first_letter` is `:upper` or `:lower`.
+      #
+      # ```
+      # Inflection.verify_first_letter(:lower)  # => nil
+      # Inflection.verify_first_letter(:middle) # raises ArgumentError
+      # ```
+      def self.verify_first_letter(first_letter)
+        return if [:upper, :lower].include?(first_letter)
+
+        raise ArgumentError, "first_letter must be :upper or :lower, not #{first_letter.inspect}"
+      end
+
       def self.capitalize_first_letter(term, first_letter:)
-        case first_letter
-        when :upper then term.sub(/^[a-z\d]*/, &:capitalize)
-        when :lower then term.sub(/^\w/, &:downcase)
-        else raise ArgumentError, "first_letter must be :upper or :lower, not #{first_letter.inspect}"
+        if first_letter == :upper
+          term.sub(/^[a-z\d]*/, &:capitalize)
+        else
+          term.sub(/^\w/, &:downcase)
         end
       end
       private_class_method :capitalize_first_letter

@@ -5,6 +5,7 @@ module Mila
     module HashMethods
       class TransformValuesTest < ::Minitest::Test
         include Support::HashFixtures
+        include Support::Rescue
 
         using Refinements::Hash
 
@@ -75,6 +76,14 @@ module Mila
           copy.deep_transform_values(&:to_s)
 
           assert_equal @string_array_of_hashes, copy
+        end
+
+        def test_deep_transform_values_needs_a_block
+          assert_kind_of(ArgumentError, error_from { @symbols.deep_transform_values })
+        end
+
+        def test_deep_transform_values_bang_needs_a_block
+          assert_kind_of(ArgumentError, error_from { @symbols.deep_transform_values! })
         end
       end
     end

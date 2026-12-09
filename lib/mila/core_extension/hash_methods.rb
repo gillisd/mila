@@ -113,8 +113,11 @@ module Mila
       #
       # ```
       # { person: { name: "Rob" } }.deep_transform_keys { it.to_s.upcase } # => {"PERSON" => {"NAME" => "Rob"}}
+      # { person: { name: "Rob" } }.deep_transform_keys                    # raises ArgumentError
       # ```
       def deep_transform_keys(&)
+        raise ArgumentError, "deep_transform_keys needs a block" unless block_given?
+
         DeepWalk.transform_keys(self, &)
       end
 
@@ -126,6 +129,8 @@ module Mila
       # hash # => {"person" => {"name" => "Rob"}}
       # ```
       def deep_transform_keys!(&)
+        raise ArgumentError, "deep_transform_keys! needs a block" unless block_given?
+
         DeepWalk.transform_keys!(self, &)
       end
 
@@ -137,6 +142,8 @@ module Mila
       # # => {person: {name: "ROB", tags: ["A"]}}
       # ```
       def deep_transform_values(&)
+        raise ArgumentError, "deep_transform_values needs a block" unless block_given?
+
         DeepWalk.transform_values(self, &)
       end
 
@@ -148,6 +155,8 @@ module Mila
       # hash # => {person: {name: "ROB"}}
       # ```
       def deep_transform_values!(&)
+        raise ArgumentError, "deep_transform_values! needs a block" unless block_given?
+
         DeepWalk.transform_values!(self, &)
       end
 
@@ -245,6 +254,7 @@ module Mila
       # { first_name: "Rob" }.camelize_keys(first_letter: :upper) # => {FirstName: "Rob"}
       # ```
       def camelize_keys(first_letter: :lower)
+        Inflection.verify_first_letter(first_letter)
         transform_keys { Key.camelize(it, first_letter:) }
       end
 
@@ -256,6 +266,7 @@ module Mila
       # hash # => {firstName: "Rob"}
       # ```
       def camelize_keys!(first_letter: :lower)
+        Inflection.verify_first_letter(first_letter)
         transform_keys! { Key.camelize(it, first_letter:) }
       end
 
@@ -286,6 +297,7 @@ module Mila
       # { user_info: { first_name: "Rob" } }.deep_camelize_keys # => {userInfo: {firstName: "Rob"}}
       # ```
       def deep_camelize_keys(first_letter: :lower)
+        Inflection.verify_first_letter(first_letter)
         deep_transform_keys { Key.camelize(it, first_letter:) }
       end
 
@@ -297,6 +309,7 @@ module Mila
       # hash # => {userInfo: {firstName: "Rob"}}
       # ```
       def deep_camelize_keys!(first_letter: :lower)
+        Inflection.verify_first_letter(first_letter)
         deep_transform_keys! { Key.camelize(it, first_letter:) }
       end
     end

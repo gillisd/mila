@@ -148,6 +148,22 @@ module Mila
         def test_deep_camelize_keys_rejects_an_invalid_first_letter
           assert_kind_of(ArgumentError, error_from { @snake.deep_camelize_keys(first_letter: :title) })
         end
+
+        def test_camelize_keys_rejects_a_bad_first_letter_on_an_empty_hash
+          assert_kind_of(ArgumentError, error_from { {}.camelize_keys(first_letter: :middle) })
+        end
+
+        def test_camelize_keys_rejects_a_bad_first_letter_without_text_keys
+          assert_kind_of(ArgumentError, error_from { { 1 => 2 }.camelize_keys!(first_letter: :middle) })
+        end
+
+        def test_deep_camelize_keys_rejects_a_bad_first_letter_on_an_empty_hash
+          assert_kind_of(ArgumentError, error_from { {}.deep_camelize_keys(first_letter: :middle) })
+        end
+
+        def test_deep_camelize_keys_bang_rejects_a_bad_first_letter_on_an_empty_hash
+          assert_kind_of(ArgumentError, error_from { {}.deep_camelize_keys!(first_letter: "upper") })
+        end
       end
     end
   end

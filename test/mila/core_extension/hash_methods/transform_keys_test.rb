@@ -5,6 +5,7 @@ module Mila
     module HashMethods
       class TransformKeysTest < ::Minitest::Test
         include Support::HashFixtures
+        include Support::Rescue
 
         using Refinements::Hash
 
@@ -109,6 +110,20 @@ module Mila
           copy.deep_transform_keys { it.to_s.upcase }
 
           assert_equal @mixed_array_of_hashes, copy
+        end
+
+        def test_deep_transform_keys_needs_a_block
+          assert_kind_of(ArgumentError, error_from { @symbols.deep_transform_keys })
+        end
+
+        def test_deep_transform_keys_bang_needs_a_block
+          assert_kind_of(ArgumentError, error_from { @symbols.deep_transform_keys! })
+        end
+
+        def test_deep_transform_keys_bang_without_a_block_leaves_the_hash_alone
+          error_from { @symbols.deep_transform_keys! }
+
+          assert_equal({ a: 1, b: 2 }, @symbols)
         end
       end
     end
