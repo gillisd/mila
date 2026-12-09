@@ -66,11 +66,14 @@ module Mila
       # Returns the collection as a `CSV::Table`.
       #
       # ```
-      # table = [{ id: 1, total: 20 }, { id: 2, total: 35 }].to_csv_table
+      # orders = [{ id: 1, total: 20 }, { id: 2, total: 35 }]
+      # table = orders.to_csv_table
       #
       # table.headers # => [:id, :total]
       # table[:total] # => [20, 35]
       # table.to_a    # => [[:id, :total], [1, 20], [2, 35]]
+      #
+      # orders.to_csv_table(headers: false).to_a # => [[:id, :total], [1, 20], [2, 35]]
       # ```
       def to_csv_table(headers: true)
         to_csv_document(headers:)

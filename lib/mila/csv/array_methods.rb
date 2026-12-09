@@ -11,18 +11,20 @@ module Mila
     # ```
     #
     module ArrayMethods
-      # Returns the array as a CSV string, or as one CSV line when its items have no fields.
+      # Returns the array as a CSV string, or as one CSV line, taking any `CSV` option, when its items
+      # have no fields.
       #
       # ```
-      # [{ id: 1, total: 20 }].to_csv # => "id,total\n1,20\n"
-      # [1, 20].to_csv                # => "1,20\n"
-      # [1, 20].to_csv(col_sep: ";")  # => "1;20\n"
-      # [].to_csv                     # => ""
+      # [{ id: 1, total: 20 }].to_csv          # => "id,total\n1,20\n"
+      # [1, 20].to_csv                         # => "1,20\n"
+      # [1, 20].to_csv(col_sep: ";")           # => "1;20\n"
+      # ["a", "b"].to_csv(force_quotes: true)  # => "\"a\",\"b\"\n"
+      # [].to_csv                              # => ""
       # ```
-      def to_csv(headers: true, col_sep: ",")
-        return ::CSV.generate_line(self, col_sep:) unless empty? || Record.new(first).fields?
+      def to_csv(headers: true, **options)
+        return ::CSV.generate_line(self, **options) unless empty? || Record.new(first).fields?
 
-        to_csv_document(headers:, col_sep:).to_s
+        to_csv_document(headers:, **options).to_s
       end
     end
   end

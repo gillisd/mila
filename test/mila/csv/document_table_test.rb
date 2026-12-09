@@ -1,0 +1,45 @@
+require_relative "../../test_helper"
+
+module Mila
+  module CSV
+    class DocumentTableTest < ::Minitest::Test
+      def records
+        [{ name: "a", size: 1 }, { name: "b", size: 2 }]
+      end
+
+      def test_to_table_reads_hash_values_under_their_own_header
+        assert_equal [2, 3], Document.for([{ a: 1, b: 2 }, { b: 3, a: 4 }]).to_table[:b]
+      end
+
+      def test_to_table_without_headers_takes_headers_from_the_first_item
+        assert_equal [:a], Document.for([{ a: 1 }, { a: 2 }], headers: false).to_table.headers
+      end
+
+      def test_to_table_without_headers_keeps_every_item
+        assert_equal [{ a: 1 }, { a: 2 }], Document.for([{ a: 1 }, { a: 2 }], headers: false).to_table.map(&:to_h)
+      end
+
+      def test_to_table_with_given_headers_keeps_every_item
+        assert_equal [[1, 2], [3, 4]], Document.for([[1, 2], [3, 4]], headers: [:x, :y]).to_table.map(&:fields)
+      end
+
+      def test_to_table_without_headers_of_a_single_pass_source
+        source = StringIO.new("x\ny\n").each_line.lazy.map { { v: it.chomp } }
+
+        assert_equal [["x"], ["y"]], Document.for(source, headers: false).to_table.map(&:fields)
+      end
+
+      def test_to_table
+        assert_instance_of ::CSV::Table, Document.for(records).to_table
+      end
+
+      def test_to_table_headers
+        assert_equal [:name, :size], Document.for(records).to_table.headers
+      end
+
+      def test_to_table_rows
+        assert_equal records, Document.for(records).to_table.map(&:to_h)
+      end
+    end
+  end
+end

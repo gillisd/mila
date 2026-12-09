@@ -40,6 +40,10 @@ module Mila
         assert_equal [{ name: "a", size: 1 }], subject.to_csv_table.map(&:to_h)
       end
 
+      def test_to_csv_table_without_headers
+        assert_equal [{ name: "a", size: 1 }], subject.to_csv_table(headers: false).map(&:to_h)
+      end
+
       def test_to_csv_table_with_given_headers
         assert_equal [:label, :count], subject.to_csv_table(headers: [:label, :count]).headers
       end

@@ -45,13 +45,14 @@ module Mila
         with(headers: true)
       end
 
-      # Returns the field names of the first item. It reads that item from the source, so a source that
-      # can only be read once no longer holds it for the next write.
+      # Returns the given headers, or else the field names of the first item. Reading that item from the
+      # source means a source that can only be read once no longer holds it for the next write.
       #
       # ```
-      # Mila::CSV::Document.for([{ id: 1, total: 20 }]).header_values   # => [:id, :total]
-      # Mila::CSV::Document.for([[:id, :total], [1, 20]]).header_values # => [:id, :total]
-      # Mila::CSV::Document.for([]).header_values                       # => []
+      # Mila::CSV::Document.for([{ id: 1, total: 20 }]).header_values                     # => [:id, :total]
+      # Mila::CSV::Document.for([[:id, :total], [1, 20]]).header_values                   # => [:id, :total]
+      # Mila::CSV::Document.for([{ id: 1, total: 20 }], headers: [:a, :b]).header_values # => [:a, :b]
+      # Mila::CSV::Document.for([]).header_values                                         # => []
       #
       # lines = StringIO.new("x\ny\n").each_line.lazy.map { { v: it.chomp } }
       # document = Mila::CSV::Document.for(lines)
@@ -59,6 +60,8 @@ module Mila
       # document.to_s          # => "v\ny\n"
       # ```
       def header_values
+        return given_header_values if headers in Array
+
         source.first(1).flat_map { names_of(Record.new(it)) }
       end
 
@@ -96,28 +99,35 @@ module Mila
       #
       # Mila::CSV::Document.for([[1, 20]]).to_s
       # # => raises Mila::CSV::Error, "first item [1, 20] was taken as headers; pass headers: false to write it as data"
+      #
+      # Mila::CSV::Document.for([{ id: 1, total: 20 }], headers: [:id]).to_s
+      # # => raises Mila::CSV::Error, "headers [:id] name 1 column but the first item has 2"
       # ```
       def to_s
         ::CSV.generate(col_sep:) { |csv| each_row { csv << it } }
       end
 
-      # Returns the collection as a `CSV::Table`, whose headers are the first row.
+      # Returns the collection as a `CSV::Table`, whose headers are the given headers or the field names of
+      # the first item, even with `headers: false`.
       #
       # ```
-      # table = Mila::CSV::Document.for([{ id: 1, total: 20 }, { id: 2, total: 35 }]).to_table
+      # orders = [{ id: 1, total: 20 }, { id: 2, total: 35 }]
+      # table = Mila::CSV::Document.for(orders).to_table
       #
       # table[:total] # => [20, 35]
       # table.to_a    # => [[:id, :total], [1, 20], [2, 35]]
+      #
+      # Mila::CSV::Document.for(orders, headers: false).to_table.to_a # => [[:id, :total], [1, 20], [2, 35]]
       # ```
       def to_table
-        header_row, *rows = each_row.to_a
+        header_row, *rows = each_row(named: true).to_a
         ::CSV::Table.new(rows.map { ::CSV::Row.new(header_row, it) }, headers: header_row.to_a)
       end
 
       private
 
-      def each_row
-        return enum_for(__method__) unless block_given?
+      def each_row(named: headers != false)
+        return enum_for(__method__, named:) unless block_given?
 
         columns = nil
         source.each do
@@ -125,14 +135,14 @@ module Mila
           if columns
             yield record.values_at(*columns)
           else
-            columns = columns_after_yielding(record) { yield it }
+            columns = columns_after_yielding(record, named:) { yield it }
           end
         end
       end
 
-      def columns_after_yielding(record)
+      def columns_after_yielding(record, named:)
         columns = columns_of(record)
-        yield header_row_for(columns) if headers
+        yield header_row_for(record) if named
         yield record.values_at(*columns) unless taken_as_headers?(record)
         columns
       end
@@ -166,9 +176,22 @@ module Mila
         !record.positional? || record.item.all? { it in String | Symbol }
       end
 
-      def header_row_for(columns)
-        return columns if headers == true
+      def header_row_for(record)
+        return names_of(record) unless headers in Array
 
+        reject_misfit_headers(record)
+        given_header_values
+      end
+
+      def reject_misfit_headers(record)
+        return if headers.size == record.values.size
+
+        columns = headers.size == 1 ? "column" : "columns"
+        raise Error, "headers #{headers.inspect} name #{headers.size} #{columns} " \
+                     "but the first item has #{record.values.size}"
+      end
+
+      def given_header_values
         headers.map(&:to_sym)
       end
 

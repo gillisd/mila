@@ -25,10 +25,6 @@ module Mila
         assert_equal "x,y\n1,2\n", Document.for([{ a: 1, b: 2 }], headers: [:x, :y]).to_s
       end
 
-      def test_to_table_reads_hash_values_under_their_own_header
-        assert_equal [2, 3], Document.for([{ a: 1, b: 2 }, { b: 3, a: 4 }]).to_table[:b]
-      end
-
       def test_to_s_of_a_lazy_enumerator
         assert_equal "a\n1\n", Document.for([{ a: 1 }].lazy).to_s
       end
@@ -81,9 +77,22 @@ module Mila
                      error_from { Document.for([[1, 2]], headers: false).header_values }.message
       end
 
-      def test_header_values_with_given_headers_names_a_first_row_that_is_not_text
-        assert_equal "first item [1, 2] has values that are not text, so it has no header values",
-                     error_from { Document.for([[1, 2]], headers: [:a, :b]).header_values }.message
+      def test_header_values_returns_given_headers
+        assert_equal [:x, :y], Document.for([{ a: 1, b: 2 }], headers: [:x, :y]).header_values
+      end
+
+      def test_header_values_returns_given_headers_over_a_first_row_that_is_not_text
+        assert_equal [:a, :b], Document.for([[1, 2]], headers: [:a, :b]).header_values
+      end
+
+      def test_to_s_names_given_headers_of_the_wrong_length
+        assert_equal "headers [:x] name 1 column but the first item has 2",
+                     error_from { Document.for([{ a: 1, b: 2 }], headers: [:x]).to_s }.message
+      end
+
+      def test_write_names_given_headers_of_the_wrong_length
+        assert_equal "headers [:x, :y, :z] name 3 columns but the first item has 2",
+                     error_from { Document.for([[1, 2]], headers: [:x, :y, :z]).write(StringIO.new) }.message
       end
 
       def test_header_values_names_a_first_item_without_fields
@@ -185,18 +194,6 @@ module Mila
         subject.write(io)
 
         assert_equal "name,size\na,1\nb,2\n", io.string
-      end
-
-      def test_to_table
-        assert_instance_of ::CSV::Table, subject.to_table
-      end
-
-      def test_to_table_headers
-        assert_equal [:name, :size], subject.to_table.headers
-      end
-
-      def test_to_table_rows
-        assert_equal records, subject.to_table.map(&:to_h)
       end
     end
   end

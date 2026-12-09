@@ -29,10 +29,10 @@ module Mila
 
       private
 
-      def each_row: () { (Array[untyped]) -> void } -> void
-                  | () -> Enumerator[Array[untyped], void]
+      def each_row: (?named: bool) { (Array[untyped]) -> void } -> void
+                  | (?named: bool) -> Enumerator[Array[untyped], void]
 
-      def columns_after_yielding: (Record record) { (Array[untyped]) -> void } -> Array[Symbol]
+      def columns_after_yielding: (Record record, named: bool) { (Array[untyped]) -> void } -> Array[Symbol]
 
       def columns_of: (Record record) -> Array[Symbol]
 
@@ -44,7 +44,11 @@ module Mila
 
       def text_names?: (Record record) -> bool
 
-      def header_row_for: (Array[Symbol] columns) -> Array[Symbol]
+      def header_row_for: (Record record) -> Array[Symbol]
+
+      def reject_misfit_headers: (Record record) -> void
+
+      def given_header_values: () -> Array[Symbol]
 
       def taken_as_headers?: (Record record) -> bool
     end

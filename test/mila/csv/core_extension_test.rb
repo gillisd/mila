@@ -47,6 +47,18 @@ module Mila
         assert_equal "1;20\n", run_ruby(script)
       end
 
+      def test_keeps_csv_row_options
+        script = 'Mila::CSV.extend_core!; print CSV::Row.new([:a, :b], [1, 2]).to_csv(row_sep: "\\r\\n").inspect'
+
+        assert_equal '"1,2\\r\\n"', run_ruby(script)
+      end
+
+      def test_keeps_flat_row_csv_options
+        script = 'Mila::CSV.extend_core!; print ["a", "b"].to_csv(force_quotes: true)'
+
+        assert_equal "\"a\",\"b\"\n", run_ruby(script)
+      end
+
       def test_keeps_csv_tables
         script = "Mila::CSV.extend_core!; print [{ id: 1, total: 20 }].to_csv_table.to_csv"
 
