@@ -22,9 +22,9 @@ module Mila
       # Returns the string in upper camel case, or in lower camel case when `first_letter` is `:lower`.
       #
       # ```
-      # "price_history".camelize                     # => "PriceHistory"
+      # "price_history".camelize                       # => "PriceHistory"
       # "price_history".camelize(first_letter: :lower) # => "priceHistory"
-      # "mila/shell".camelize                        # => "Mila::Shell"
+      # "mila/shell".camelize                          # => "Mila::Shell"
       # ```
       def camelize(first_letter: :upper)
         Inflection.camelize(self, first_letter:)

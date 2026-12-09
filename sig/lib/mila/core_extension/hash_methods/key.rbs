@@ -1,0 +1,17 @@
+module Mila
+  module CoreExtension
+    module HashMethods
+      module Key
+        def self.symbolize: (untyped key) -> untyped
+
+        def self.underscore: (untyped key) -> untyped
+
+        def self.camelize: (untyped key, ?first_letter: :upper | :lower) -> untyped
+
+        private
+
+        def self.convert: (untyped key) { (String) -> String } -> untyped
+      end
+    end
+  end
+end

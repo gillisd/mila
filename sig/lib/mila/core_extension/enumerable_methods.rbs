@@ -1,0 +1,11 @@
+module Mila
+  module CoreExtension
+    module EnumerableMethods : _Each[untyped]
+      def pluck: (*untyped keys) -> Array[untyped]
+    end
+  end
+end
+
+module Enumerable[unchecked out Elem]
+  include Mila::CoreExtension::EnumerableMethods
+end

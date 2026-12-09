@@ -1,0 +1,9 @@
+module Mila
+  module CoreExtension
+    module HashMethods
+      module DeepMerge
+        def self.merge!: (::Hash[untyped, untyped] hash, with: ::Hash[untyped, untyped]) ?{ (untyped key, untyped own_value, untyped other_value) -> untyped } -> ::Hash[untyped, untyped]
+      end
+    end
+  end
+end

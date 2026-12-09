@@ -4,8 +4,8 @@ module Mila
     # custom acronyms.
     #
     # ```
-    # Mila::CoreExtension::Inflection.underscore("HTMLTidy")                    # => "html_tidy"
-    # Mila::CoreExtension::Inflection.camelize("html_tidy")                     # => "HtmlTidy"
+    # Mila::CoreExtension::Inflection.underscore("HTMLTidy")                      # => "html_tidy"
+    # Mila::CoreExtension::Inflection.camelize("html_tidy")                       # => "HtmlTidy"
     # Mila::CoreExtension::Inflection.camelize("html_tidy", first_letter: :lower) # => "htmlTidy"
     # ```
     #
@@ -33,10 +33,10 @@ module Mila
       # Returns the term in upper camel case, or in lower camel case when `first_letter` is `:lower`.
       #
       # ```
-      # Inflection.camelize("price_history")                     # => "PriceHistory"
+      # Inflection.camelize("price_history")                       # => "PriceHistory"
       # Inflection.camelize("price_history", first_letter: :lower) # => "priceHistory"
-      # Inflection.camelize("mila/shell")                        # => "Mila::Shell"
-      # Inflection.camelize("price", first_letter: :middle)      # raises ArgumentError
+      # Inflection.camelize("mila/shell")                          # => "Mila::Shell"
+      # Inflection.camelize("price", first_letter: :middle)        # raises ArgumentError
       # ```
       def self.camelize(term, first_letter: :upper)
         capitalize_first_letter(term.to_s, first_letter:)

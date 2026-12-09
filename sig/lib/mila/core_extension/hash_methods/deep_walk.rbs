@@ -1,0 +1,27 @@
+module Mila
+  module CoreExtension
+    module HashMethods
+      module DeepWalk
+        def self.transform_keys: (untyped object, into: Class) { (untyped key) -> untyped } -> untyped
+
+        def self.transform_keys!: (untyped object) { (untyped key) -> untyped } -> untyped
+
+        def self.transform_values: (untyped object) { (untyped value) -> untyped } -> untyped
+
+        def self.transform_values!: (untyped object) { (untyped value) -> untyped } -> untyped
+
+        def self.traverse: (untyped object, ?path: Array[untyped]) { (untyped key, untyped value, Array[untyped] path, untyped parent) -> void } -> void
+
+        def self.enumerate: (untyped object) -> Enumerator[[untyped, untyped, Array[untyped], untyped], void]
+
+        private
+
+        def self.list_entries: (untyped object) -> Array[[untyped, untyped]]
+
+        def self.rebuild_hash: (::Hash[untyped, untyped] hash, into: Class) { (untyped key) -> untyped } -> ::Hash[untyped, untyped]
+
+        def self.rekey_hash!: (::Hash[untyped, untyped] hash) { (untyped key) -> untyped } -> ::Hash[untyped, untyped]
+      end
+    end
+  end
+end

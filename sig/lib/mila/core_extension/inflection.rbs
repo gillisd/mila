@@ -1,0 +1,17 @@
+module Mila
+  module CoreExtension
+    module Inflection
+      WORD_BOUNDARY: Regexp
+
+      SEGMENT: Regexp
+
+      def self.underscore: (_ToS term) -> String
+
+      def self.camelize: (_ToS term, ?first_letter: :upper | :lower) -> String
+
+      private
+
+      def self.capitalize_first_letter: (String term, first_letter: Symbol) -> String
+    end
+  end
+end
