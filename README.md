@@ -208,15 +208,15 @@ payload = { "userInfo" => { "firstName" => "Rob" } }.deep_underscore_keys.deep_s
 # => {user_info: {first_name: "Rob"}}
 
 payload.deep_merge(user_info: { age: 28 })        # => {user_info: {first_name: "Rob", age: 28}}
-payload.deep_camelize_keys                        # => {userInfo: {firstName: "Rob"}}
+payload.deep_camelize_keys(first_letter: :lower)  # => {userInfo: {firstName: "Rob"}}
 payload.deep_traverse.map { |_, _, path, _| path } # => [[:user_info], [:user_info, :first_name]]
 
 [{ id: 1, name: "Rob" }, { id: 2, name: "Ann" }].pluck(:id)        # => [1, 2]
 [{ id: 1, name: "Rob" }, { id: 2, name: "Ann" }].pluck(:id, :name) # => [[1, "Rob"], [2, "Ann"]]
 ```
 
-`camelize_keys` and its siblings default to lower camel case; pass `first_letter: :upper` for upper camel case.
-`String#camelize` defaults to upper camel case and takes the same option.
+`String#camelize`, `camelize_keys` and their siblings default to upper camel case; pass `first_letter: :lower` for
+lower camel case.
 
 ## Development
 

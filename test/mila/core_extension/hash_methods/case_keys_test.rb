@@ -19,30 +19,30 @@ module Mila
           assert_equal expected, @camel.underscore_keys
         end
 
-        def test_camelize_keys_with_upper_converts_only_the_root
+        def test_camelize_keys_defaults_to_upper_and_converts_only_the_root
           expected = { FirstName: "Rob", "LastName" => "X", 3 => { inner_key: [{ deep_key: 1 }] } }
 
-          assert_equal expected, @snake.camelize_keys(first_letter: :upper)
+          assert_equal expected, @snake.camelize_keys
         end
 
-        def test_camelize_keys_defaults_to_lower
+        def test_camelize_keys_with_lower
           expected = { firstName: "Rob", "lastName" => "X", 3 => { inner_key: [{ deep_key: 1 }] } }
 
-          assert_equal expected, @snake.camelize_keys
+          assert_equal expected, @snake.camelize_keys(first_letter: :lower)
         end
 
         def test_deep_underscore_keys
           assert_equal @snake, @camel.deep_underscore_keys
         end
 
-        def test_deep_camelize_keys_with_upper
+        def test_deep_camelize_keys_defaults_to_upper
           expected = { FirstName: "Rob", "LastName" => "X", 3 => { InnerKey: [{ DeepKey: 1 }] } }
 
-          assert_equal expected, @snake.deep_camelize_keys(first_letter: :upper)
+          assert_equal expected, @snake.deep_camelize_keys
         end
 
-        def test_deep_camelize_keys_defaults_to_lower
-          assert_equal @camel, @snake.deep_camelize_keys
+        def test_deep_camelize_keys_with_lower
+          assert_equal @camel, @snake.deep_camelize_keys(first_letter: :lower)
         end
 
         def test_underscore_keys_does_not_mutate
@@ -92,7 +92,7 @@ module Mila
         def test_camelize_keys_bang_converts_the_root
           @snake.camelize_keys!
 
-          assert_equal [:firstName, "lastName", 3], @snake.keys
+          assert_equal [:FirstName, "LastName", 3], @snake.keys
         end
 
         def test_camelize_keys_bang_leaves_nested_keys_alone
@@ -115,24 +115,24 @@ module Mila
           assert_same @snake, @snake.deep_camelize_keys!
         end
 
-        def test_deep_camelize_keys_bang_converts_every_level
-          @snake.deep_camelize_keys!
+        def test_deep_camelize_keys_bang_with_lower_converts_every_level
+          @snake.deep_camelize_keys!(first_letter: :lower)
 
           assert_equal @camel, @snake
         end
 
-        def test_deep_camelize_keys_bang_with_upper_returns_the_receiver
-          assert_same @snake, @snake.deep_camelize_keys!(first_letter: :upper)
+        def test_deep_camelize_keys_bang_with_lower_returns_the_receiver
+          assert_same @snake, @snake.deep_camelize_keys!(first_letter: :lower)
         end
 
-        def test_deep_camelize_keys_bang_with_upper_converts_the_root
-          @snake.deep_camelize_keys!(first_letter: :upper)
+        def test_deep_camelize_keys_bang_converts_the_root
+          @snake.deep_camelize_keys!
 
           assert_equal [:FirstName, "LastName", 3], @snake.keys
         end
 
-        def test_deep_camelize_keys_bang_with_upper_converts_nested_keys
-          @snake.deep_camelize_keys!(first_letter: :upper)
+        def test_deep_camelize_keys_bang_converts_nested_keys
+          @snake.deep_camelize_keys!
 
           assert_equal [:InnerKey], @snake[3].keys
         end

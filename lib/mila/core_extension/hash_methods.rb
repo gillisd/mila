@@ -246,26 +246,27 @@ module Mila
         transform_keys! { Key.underscore(it) }
       end
 
-      # Returns a new hash with its string and symbol keys in lower camel case, or in upper camel case when
-      # `first_letter` is `:upper`. Nested hashes are left alone.
+      # Returns a new hash with its string and symbol keys in upper camel case, or in lower camel case when
+      # `first_letter` is `:lower`. Nested hashes are left alone.
       #
       # ```
-      # { first_name: "Rob" }.camelize_keys                      # => {firstName: "Rob"}
-      # { first_name: "Rob" }.camelize_keys(first_letter: :upper) # => {FirstName: "Rob"}
+      # { first_name: "Rob" }.camelize_keys                      # => {FirstName: "Rob"}
+      # { first_name: "Rob" }.camelize_keys(first_letter: :lower) # => {firstName: "Rob"}
       # ```
-      def camelize_keys(first_letter: :lower)
+      def camelize_keys(first_letter: :upper)
         Inflection.verify_first_letter(first_letter)
         transform_keys { Key.camelize(it, first_letter:) }
       end
 
-      # Converts the string and symbol keys to camel case in place and returns the hash.
+      # Converts the string and symbol keys to upper camel case in place, or to lower camel case when
+      # `first_letter` is `:lower`, and returns the hash.
       #
       # ```
       # hash = { first_name: "Rob" }
-      # hash.camelize_keys!
+      # hash.camelize_keys!(first_letter: :lower)
       # hash # => {firstName: "Rob"}
       # ```
-      def camelize_keys!(first_letter: :lower)
+      def camelize_keys!(first_letter: :upper)
         Inflection.verify_first_letter(first_letter)
         transform_keys! { Key.camelize(it, first_letter:) }
       end
@@ -290,25 +291,28 @@ module Mila
         deep_transform_keys! { Key.underscore(it) }
       end
 
-      # Returns a new hash with its string and symbol keys in camel case, nested ones included. `first_letter`
-      # is as for `camelize_keys`.
+      # Returns a new hash with its string and symbol keys in upper camel case, or in lower camel case when
+      # `first_letter` is `:lower`, nested ones included.
       #
       # ```
-      # { user_info: { first_name: "Rob" } }.deep_camelize_keys # => {userInfo: {firstName: "Rob"}}
+      # { user_info: { first_name: "Rob" } }.deep_camelize_keys # => {UserInfo: {FirstName: "Rob"}}
+      # { user_info: { first_name: "Rob" } }.deep_camelize_keys(first_letter: :lower)
+      # # => {userInfo: {firstName: "Rob"}}
       # ```
-      def deep_camelize_keys(first_letter: :lower)
+      def deep_camelize_keys(first_letter: :upper)
         Inflection.verify_first_letter(first_letter)
         deep_transform_keys { Key.camelize(it, first_letter:) }
       end
 
-      # Converts the string and symbol keys to camel case in place, nested ones included, and returns the hash.
+      # Converts the string and symbol keys to upper camel case in place, or to lower camel case when
+      # `first_letter` is `:lower`, nested ones included, and returns the hash.
       #
       # ```
       # hash = { user_info: { first_name: "Rob" } }
-      # hash.deep_camelize_keys!
+      # hash.deep_camelize_keys!(first_letter: :lower)
       # hash # => {userInfo: {firstName: "Rob"}}
       # ```
-      def deep_camelize_keys!(first_letter: :lower)
+      def deep_camelize_keys!(first_letter: :upper)
         Inflection.verify_first_letter(first_letter)
         deep_transform_keys! { Key.camelize(it, first_letter:) }
       end

@@ -8,7 +8,7 @@ module Mila
     # { "firstName" => "Rob" }.symbolize_keys                    # => {firstName: "Rob"}
     # { a: { b: 1 } }.deep_merge(a: { c: 2 })                    # => {a: {b: 1, c: 2}}
     # { userInfo: { firstName: "Rob" } }.deep_underscore_keys      # => {user_info: {first_name: "Rob"}}
-    # { user_info: { first_name: "Rob" } }.deep_camelize_keys      # => {userInfo: {firstName: "Rob"}}
+    # { user_info: { first_name: "Rob" } }.deep_camelize_keys      # => {UserInfo: {FirstName: "Rob"}}
     # { size: 10 }.reverse_merge(size: 25, velocity: 10)          # => {size: 10, velocity: 10}
     # { a: { b: 1 } }.deep_traverse.map { |_, _, path, _| path }  # => [[:a], [:a, :b]]
     # ```

@@ -17,23 +17,23 @@ module Mila
         end
 
         def test_underscore_leaves_array_keys_alone
-          assert_empty Key.underscore([])
+          assert_equal [], Key.underscore([])
         end
 
-        def test_camelize_defaults_to_lower
-          assert_equal :firstName, Key.camelize(:first_name)
+        def test_camelize_defaults_to_upper
+          assert_equal :FirstName, Key.camelize(:first_name)
         end
 
         def test_camelize_keeps_a_string_a_string
-          assert_equal "lastName", Key.camelize("last_name")
+          assert_equal "LastName", Key.camelize("last_name")
         end
 
-        def test_camelize_with_upper_keeps_a_symbol_a_symbol
-          assert_equal :FirstName, Key.camelize(:first_name, first_letter: :upper)
+        def test_camelize_with_lower_keeps_a_symbol_a_symbol
+          assert_equal :firstName, Key.camelize(:first_name, first_letter: :lower)
         end
 
-        def test_camelize_with_upper_keeps_a_string_a_string
-          assert_equal "LastName", Key.camelize("last_name", first_letter: :upper)
+        def test_camelize_with_lower_keeps_a_string_a_string
+          assert_equal "lastName", Key.camelize("last_name", first_letter: :lower)
         end
 
         def test_camelize_leaves_other_keys_alone
@@ -53,7 +53,7 @@ module Mila
         end
 
         def test_symbolize_leaves_an_array_alone
-          assert_empty Key.symbolize([])
+          assert_equal [], Key.symbolize([])
         end
       end
     end

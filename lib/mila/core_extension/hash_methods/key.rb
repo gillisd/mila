@@ -6,7 +6,7 @@ module Mila
       #
       # ```
       # Key.underscore(:firstName)   # => :first_name
-      # Key.camelize("first_name")   # => "firstName"
+      # Key.camelize("first_name")   # => "FirstName"
       # Key.symbolize("first_name")  # => :first_name
       # Key.underscore(1)            # => 1
       # ```
@@ -32,13 +32,13 @@ module Mila
           convert(key) { Inflection.underscore(it) }
         end
 
-        # Returns the key in lower camel case, or in upper camel case when `first_letter` is `:upper`.
+        # Returns the key in upper camel case, or in lower camel case when `first_letter` is `:lower`.
         #
         # ```
-        # Key.camelize(:first_name)                       # => :firstName
-        # Key.camelize("first_name", first_letter: :upper) # => "FirstName"
+        # Key.camelize(:first_name)                       # => :FirstName
+        # Key.camelize("first_name", first_letter: :lower) # => "firstName"
         # ```
-        def self.camelize(key, first_letter: :lower)
+        def self.camelize(key, first_letter: :upper)
           convert(key) { Inflection.camelize(it, first_letter:) }
         end
 
