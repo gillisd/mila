@@ -24,6 +24,10 @@ module Mila
 
       private
 
+      def read_fixture: (_Source io, format: format) -> untyped
+
+      def inflate: (FileProxy io) -> _Source
+
       def handle_auto: (_Source io) -> untyped
 
       def handle_text: (_Source io) -> String
@@ -31,8 +35,6 @@ module Mila
       def handle_jsonl: (_Source io) -> Array[untyped]
 
       def handle_json: (_Source io) -> untyped
-
-      def handle_gzip: (FileProxy io) -> untyped
 
       def unzip: (FileProxy io) -> InflatedFile
 

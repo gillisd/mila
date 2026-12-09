@@ -138,22 +138,30 @@ module Mila
       # ```
       # configuration.framework = :rspec
       # configuration.framework = :cucumber # => raises ArgumentError: Unknown framework: :cucumber
+      #
+      # configuration.include_helper :subject
+      # configuration.framework = :rspec # => raises ArgumentError: subject is a Minitest helper
       # ```
       def framework=(name)
         raise ArgumentError, "Unknown framework: #{name.inspect}" unless FRAMEWORKS.key?(name)
 
+        reject_subject_under(name) if @helpers.include?(Subject)
         @framework = name
       end
 
-      # Names a helper to include in every test.
+      # Names a helper to include in every test. Subject is for Minitest only: RSpec has its own `subject`.
       #
       # ```
       # configuration.include_helper :fixture
       # configuration.include_helper :fixture # => ignored, already given
       # configuration.include_helper :factories # => raises ArgumentError: Unknown helper: :factories
+      #
+      # configuration.framework = :rspec
+      # configuration.include_helper :subject # => raises ArgumentError: subject is a Minitest helper
       # ```
       def include_helper(name)
         helper = HELPERS.fetch(name) { raise ArgumentError, "Unknown helper: #{name.inspect}" }
+        reject_subject_under(framework) if helper == Subject
         @helpers |= [helper]
       end
 
@@ -174,6 +182,10 @@ module Mila
       end
 
       private
+
+      def reject_subject_under(name)
+        raise ArgumentError, "subject is a Minitest helper" if name == :rspec
+      end
 
       def tests
         FRAMEWORKS.fetch(framework).call

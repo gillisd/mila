@@ -73,7 +73,7 @@ module Mila
 
       [Flaky, Inherited].each { ::Minitest::Runnable.runnables.delete(it) }
 
-      def test_class
+      def retryable_class
         self.class.build_test_class { include Retryable }
       end
 
@@ -190,7 +190,7 @@ module Mila
       end
 
       def test_self_retries_rejects_a_dangling_specification
-        klass = test_class
+        klass = retryable_class
         klass.retries 3.times
 
         assert_kind_of(ArgumentError, error_from { klass.find_retry_specification(klass.new("test_x")) })
@@ -208,7 +208,7 @@ module Mila
       end
 
       def test_a_trailing_retries_of_a_parent_fails_its_subclass
-        parent = test_class
+        parent = retryable_class
         parent.retries 2.times
         child = self.class.build_test_class_from(parent)
 
@@ -217,20 +217,20 @@ module Mila
 
       def test_retries_rejects_an_endless_enumerator
         assert_equal "retries needs an Enumerator of known, finite size, not #{loop.inspect}",
-                     error_from { test_class.retries loop }.message
+                     error_from { retryable_class.retries loop }.message
       end
 
       def test_retries_rejects_a_non_enumerator
         assert_equal "retries needs an Enumerator of known, finite size, not 3",
-                     error_from { test_class.retries 3 }.message
+                     error_from { retryable_class.retries 3 }.message
       end
 
       def test_retries_rejects_an_enumerator_of_unknown_size
-        assert_kind_of(ArgumentError, error_from { test_class.retries(Enumerator.new { nil }) })
+        assert_kind_of(ArgumentError, error_from { retryable_class.retries(Enumerator.new { nil }) })
       end
 
       def test_a_trailing_retries_fails_the_first_test_that_looks_it_up
-        klass = test_class
+        klass = retryable_class
         klass.retries 2.times
 
         assert_equal "retries must precede a test, but #{klass} ends with one that precedes nothing",

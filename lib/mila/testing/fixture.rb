@@ -35,7 +35,6 @@ module Mila
       READERS = {
         ".json" => :handle_json,
         ".jsonl" => :handle_jsonl,
-        ".gz" => :handle_gzip,
       }.freeze
 
       def self.included(base) # :nodoc:
@@ -51,30 +50,25 @@ module Mila
       end
       private_class_method :configured_fixtures_dir
 
-      # Returns the content of a fixture, read according to its file extension.
+      # Returns the content of a fixture, inflated if it is gzipped, then read according to its file
+      # extension or to `format`.
       #
       # ```
-      # load_fixture("order.json")   # => {id: 1, total: 20}
-      # load_fixture("orders.jsonl") # => [{id: 1}, {id: 2}]
-      # load_fixture("page.html.gz") # => "<html>...</html>"
+      # load_fixture("order.json")    # => {id: 1, total: 20}
+      # load_fixture("orders.jsonl")  # => [{id: 1}, {id: 2}]
+      # load_fixture("page.html.gz")  # => "<html>...</html>"
       # load_fixture("order.json.gz") # => {id: 1}
-      # load_fixture("note.txt")     # => "plain text\n"
-      # load_fixture("ORDER.JSON")   # => {id: 1, total: 20}
+      # load_fixture("note.txt")      # => "plain text\n"
+      # load_fixture("ORDER.JSON")    # => {id: 1, total: 20}
       #
-      # load_fixture("order.json", format: :string) # => "{\"id\": 1, \"total\": 20}\n"
-      # load_fixture("order.txt", format: :json)    # => {id: 1, total: 20}
-      # load_fixture("order.json", format: :xml)    # => raises ArgumentError
-      # load_fixture("broken.json")                 # => raises JSON::ParserError: "broken.json: .."
+      # load_fixture("order.json", format: :string)    # => "{\"id\": 1, \"total\": 20}\n"
+      # load_fixture("order.txt", format: :json)       # => {id: 1, total: 20}
+      # load_fixture("order.json.gz", format: :string) # => "{\"id\": 1}"
+      # load_fixture("order.json", format: :xml)       # => raises ArgumentError
+      # load_fixture("broken.json")                    # => raises JSON::ParserError: "broken.json: .."
       # ```
       def load_fixture(name, format: :auto)
-        with_fixture(name) do
-          case format
-          in :string then it.read
-          in :json then handle_json(it)
-          in :auto then handle_auto(it)
-          else raise ArgumentError, "Unsupported output format: #{format}"
-          end
-        end
+        with_fixture(name) { read_fixture(inflate(it), format:) }
       end
 
       # Opens a fixture, yields it as a FileProxy and returns what the block returns.
@@ -94,6 +88,19 @@ module Mila
 
       private
 
+      def read_fixture(io, format:)
+        case format
+        in :string then io.content
+        in :json then handle_json(io)
+        in :auto then handle_auto(io)
+        else raise ArgumentError, "Unsupported output format: #{format}"
+        end
+      end
+
+      def inflate(io)
+        io.extname.downcase == ".gz" ? unzip(io) : io
+      end
+
       def handle_auto(io)
         send(READERS.fetch(io.extname.downcase, :handle_text), io)
       end
@@ -111,10 +118,6 @@ module Mila
 
       def handle_json(io)
         naming_json_failures(io.basename) { parse_json(io.content) }
-      end
-
-      def handle_gzip(io)
-        handle_auto(unzip(io))
       end
 
       def unzip(io)

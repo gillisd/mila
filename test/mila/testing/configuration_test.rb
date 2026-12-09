@@ -81,6 +81,24 @@ module Mila
         assert_equal [:fixture, :subject], Configuration::HELPERS.keys
       end
 
+      def test_include_helper_rejects_subject_under_rspec
+        subject.framework = :rspec
+
+        assert_equal "subject is a Minitest helper", error_from { subject.include_helper :subject }.message
+      end
+
+      def test_framework_writer_rejects_rspec_after_subject
+        subject.include_helper :subject
+
+        assert_equal "subject is a Minitest helper", error_from { subject.framework = :rspec }.message
+      end
+
+      def test_include_helper_takes_fixture_under_rspec
+        subject.framework = :rspec
+
+        assert_equal [Fixture], subject.include_helper(:fixture)
+      end
+
       def test_include_helper_rejects_unknown_helpers
         assert_raises(ArgumentError) { subject.include_helper :factories }
       end

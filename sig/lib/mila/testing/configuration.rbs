@@ -45,6 +45,8 @@ module Mila
 
       private
 
+      def reject_subject_under: (framework name) -> void
+
       def tests: () -> _Tests
     end
   end

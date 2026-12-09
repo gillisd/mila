@@ -42,6 +42,14 @@ module Mila
         assert_equal({ id: 1 }, load_fixture("order.json.gz"))
       end
 
+      def test_load_fixture_inflates_a_gzipped_fixture_read_as_a_string
+        assert_equal %({"id": 1}), load_fixture("order.json.gz", format: :string)
+      end
+
+      def test_load_fixture_inflates_a_gzipped_fixture_read_as_json
+        assert_equal({ id: 1 }, load_fixture("order.json.gz", format: :json))
+      end
+
       def test_load_fixture_names_a_fixture_that_is_not_json
         assert_match(/\Abroken\.json: /, error_from { load_fixture("broken.json") }.message)
       end
