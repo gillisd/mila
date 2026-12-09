@@ -6,7 +6,7 @@ module Mila
 
     def compare: () { (ReporterProxy reporter) -> void } -> Array[untyped]
 
-    def ips: (?name: String, ?time: Numeric, ?warmup: Numeric, ?quiet: bool) { (ReporterProxy reporter) -> void } -> untyped
+    def compare_ips: (?name: String, ?time: Numeric, ?warmup: Numeric, ?quiet: bool) { (ReporterProxy reporter) -> void } -> untyped
 
     private
 

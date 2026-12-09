@@ -5,7 +5,7 @@ module Mila
   # class CheckoutTest < Minitest::Test
   #   include Mila::Minitest::Retryable
   #
-  #   retries 3.times
+  #   retry_up_to 3
   #   def test_payment_gateway
   #     assert_predicate Gateway.charge(20), :success?
   #   end
@@ -19,7 +19,7 @@ module Mila
     # class CheckoutTest < Minitest::Test
     #   include Mila::Minitest::Retryable
     #
-    #   retries 3.times
+    #   retry_up_to 3
     #   def test_payment_gateway
     #     assert_predicate Gateway.charge(20), :success?
     #   end
@@ -39,7 +39,7 @@ module Mila
       #   include Mila::Minitest::Retryable
       # end
       #
-      # CheckoutTest.respond_to?(:retries) # => true
+      # CheckoutTest.respond_to?(:retry_up_to) # => true
       # ```
       #
       module ClassMethods
@@ -49,7 +49,7 @@ module Mila
         # class CheckoutTest < Minitest::Test
         #   include Mila::Minitest::Retryable
         #
-        #   retries 3.times
+        #   retry_up_to 3
         #   def test_payment_gateway = pass
         # end
         #
@@ -60,18 +60,18 @@ module Mila
           @retry_specifications ||= []
         end
 
-        # Retries the test defined right below it once for every element of `enum`.
+        # Retries the test defined right below it up to `count` times.
         #
         # ```
         # class CheckoutTest < Minitest::Test
         #   include Mila::Minitest::Retryable
         #
-        #   retries 3.times
+        #   retry_up_to 3
         #   def test_payment_gateway
         #     assert_predicate Gateway.charge(20), :success?
         #   end
         #
-        #   retries [1, 2].each
+        #   retry_up_to 2
         #   def test_refund
         #     assert_predicate Gateway.refund(20), :success?
         #   end
@@ -80,29 +80,27 @@ module Mila
         # class CheckoutTest < Minitest::Test
         #   include Mila::Minitest::Retryable
         #
-        #   retries 3       # => raises ArgumentError: retries needs an Enumerator of known, finite size, not 3
-        #   retries loop    # => raises ArgumentError: retries needs an Enumerator of known, finite size
+        #   retry_up_to 0       # => raises ArgumentError: retry_up_to needs a positive Integer, not 0
+        #   retry_up_to 3.times # => raises ArgumentError: retry_up_to needs a positive Integer, not #<Enumerator: ...>
         #
-        #   retries 3.times
-        #   retries 2.times # => raises ArgumentError
+        #   retry_up_to 3
+        #   retry_up_to 2 # => raises ArgumentError
         #
-        #   retries 3.times
-        #   def gateway     # => raises ArgumentError: retries must precede a test, not gateway
+        #   retry_up_to 3
+        #   def gateway     # => raises ArgumentError: retry_up_to must precede a test, not gateway
         #     Gateway.new
         #   end
         # end
         # ```
-        def retries(enum)
+        def retry_up_to(count)
           if @pending_retry_count
             raise ArgumentError, "Cannot define more than one retry specification above a given method"
           end
-
-          size = enum.size if enum.is_a?(Enumerator)
-          unless size.is_a?(Integer)
-            raise ArgumentError, "retries needs an Enumerator of known, finite size, not #{enum.inspect}"
+          unless count.is_a?(Integer) && count.positive?
+            raise ArgumentError, "retry_up_to needs a positive Integer, not #{count.inspect}"
           end
 
-          @pending_retry_count = size
+          @pending_retry_count = count
         end
 
         def method_added(method_name) # :nodoc:
@@ -111,7 +109,9 @@ module Mila
           return unless max_retry_count
 
           @pending_retry_count = nil
-          raise ArgumentError, "retries must precede a test, not #{method_name}" unless method_name.start_with?("test_")
+          unless method_name.start_with?("test_")
+            raise ArgumentError, "retry_up_to must precede a test, not #{method_name}"
+          end
 
           retry_specifications << RetrySpecification.new(method_name:, max_retry_count:)
         end
@@ -137,7 +137,7 @@ module Mila
         def reject_dangling_retries # :nodoc:
           return unless @pending_retry_count
 
-          raise ArgumentError, "retries must precede a test, but #{self} ends with one that precedes nothing"
+          raise ArgumentError, "retry_up_to must precede a test, but #{self} ends with one that precedes nothing"
         end
       end
 

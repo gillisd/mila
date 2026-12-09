@@ -34,19 +34,19 @@ module Mila
       def each_row: (?named: bool) { (Array[untyped]) -> void } -> void
                   | (?named: bool) -> Enumerator[Array[untyped], void]
 
-      def columns_after_yielding: (Record record, named: bool) { (Array[untyped]) -> void } -> Array[Symbol]
+      def yield_first_item: (Record record, named: bool) { (Array[untyped]) -> void } -> Array[Symbol]
 
-      def columns_of: (Record record) -> Array[Symbol]
+      def find_columns: (Record record) -> Array[Symbol]
 
-      def names_of: (Record record) -> Array[Symbol]
+      def find_names: (Record record) -> Array[Symbol]
 
-      def names_taken_as_headers: (Record record) -> Array[Symbol]
+      def read_header_row: (Record record) -> Array[Symbol]
 
       def reject_empty: (Record record) -> void
 
       def text_names?: (Record record) -> bool
 
-      def header_row_for: (Record record) -> Array[Symbol]
+      def build_header_row: (Record record) -> Array[Symbol]
 
       def reject_misfit_headers: (Record record) -> void
 

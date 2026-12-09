@@ -81,7 +81,7 @@ module Mila
       def header_values
         return given_header_values if headers in Array
 
-        source.first(1).flat_map { names_of(Record.new(it)) }
+        source.first(1).flat_map { find_names(Record.new(it)) }
       end
 
       # Returns a document that separates columns with `char`.
@@ -154,42 +154,42 @@ module Mila
         source.each do
           record = Record.new(it)
           if columns
-            yield values_within(record, columns)
+            yield select_values(record, columns)
           else
-            columns = columns_after_yielding(record, named:) { yield it }
+            columns = yield_first_item(record, named:) { yield it }
           end
         end
       end
 
-      def columns_after_yielding(record, named:)
-        columns = columns_of(record)
-        yield header_row_for(record) if named
+      def yield_first_item(record, named:)
+        columns = find_columns(record)
+        yield build_header_row(record) if named
         yield record.values_at(*columns) unless taken_as_headers?(record)
         columns
       end
 
-      def columns_of(record)
+      def find_columns(record)
         reject_empty(record)
-        return names_taken_as_headers(record) if taken_as_headers?(record)
+        return read_header_row(record) if taken_as_headers?(record)
         return [] if record.positional?
 
         record.header_values
       end
 
-      def names_of(record)
+      def find_names(record)
         reject_empty(record)
         return record.header_values if text_names?(record)
 
         raise Error, "first item #{record.item.inspect} has values that are not text, so it has no header values"
       end
 
-      def names_taken_as_headers(record)
+      def read_header_row(record)
         return record.header_values if text_names?(record)
 
         raise Error, "first item #{record.item.inspect} was taken as headers; pass headers: false to write it as data"
       end
 
-      def values_within(record, columns)
+      def select_values(record, columns)
         extra = record.positional? ? [] : record.header_values - columns
         return record.values_at(*columns) if extra.empty?
 
@@ -204,12 +204,12 @@ module Mila
         !record.positional? || record.item.all? { it in String | Symbol }
       end
 
-      def header_row_for(record)
+      def build_header_row(record)
         if headers == false && record.positional?
           raise Error, "first item #{record.item.inspect} has no names to use as table headers; " \
                        "pass headers: true or an Array"
         end
-        return names_of(record) unless headers in Array
+        return find_names(record) unless headers in Array
 
         reject_misfit_headers(record)
         given_header_values

@@ -46,7 +46,7 @@ module Mila
         raise ArgumentError, "#{string.inspect} must be a string" unless string.is_a?(String)
 
         case extract_payload(string)
-        in { error: } if error then raise ReportedError, reported_message(error, string)
+        in { error: } if error then raise ReportedError, describe_error(error, string)
         in { products: Array } => payload then build payload
         else raise Error, "Keepa answered without products: #{string[0, 100]}"
         end
@@ -70,7 +70,7 @@ module Mila
         new(**members.to_h { [it, fields[it]] })
       end
 
-      def self.reported_message(error, string)
+      def self.describe_error(error, string)
         text = case error
                in { message: String => message } then message
                in String then error
@@ -79,7 +79,7 @@ module Mila
         text.empty? ? "Keepa answered with an error: #{string[0, 100]}" : text
       end
 
-      private_class_method :extract_payload, :build, :reported_message
+      private_class_method :extract_payload, :build, :describe_error
 
       def initialize(products:, **)
         raise Error, "Keepa answered with products that are not a list: #{products.inspect}" unless products in Array

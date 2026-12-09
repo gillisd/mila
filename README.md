@@ -99,7 +99,7 @@ end
 # json  0.000052   0.000003   0.000055 (  0.000051)
 # v8    0.000210   0.000012   0.000222 (  0.000230)
 
-Mila::Benchmark.ips(name: "parsing", time: 3) do
+Mila::Benchmark.compare_ips(name: "parsing", time: 3) do
   it.report("json") { JSON.parse(json) }
   it.report("v8") { session.call(:parse, json) }
 end
@@ -136,7 +136,7 @@ Needs the `mini_racer` gem, which mila does not depend on.
 class CheckoutTest < Minitest::Test
   include Mila::Minitest::Retryable
 
-  retries 3.times
+  retry_up_to 3
   def test_flaky_integration
     # ...
   end

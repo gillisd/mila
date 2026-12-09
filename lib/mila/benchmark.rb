@@ -42,7 +42,7 @@ module Mila
     # Prints a comparison of the iterations per second of every reported trial.
     #
     # ```
-    # Mila::Benchmark.ips do |x|
+    # Mila::Benchmark.compare_ips do |x|
     #   x.report("sum") { (1..1_000).sum }
     #   x.report("reduce") { (1..1_000).reduce(:+) }
     # end
@@ -50,11 +50,11 @@ module Mila
     # #    sum:  3698292.0 i/s
     # # reduce:    14391.3 i/s - 256.98x  slower
     #
-    # Mila::Benchmark.ips(name: "sums", time: 1, warmup: 0.5, quiet: true) do |x|
+    # Mila::Benchmark.compare_ips(name: "sums", time: 1, warmup: 0.5, quiet: true) do |x|
     #   x.report("sum") { (1..1_000).sum }
     # end
     # ```
-    def ips(name: "", time: 5, warmup: 2, quiet: false, &block)
+    def compare_ips(name: "", time: 5, warmup: 2, quiet: false, &block)
       puts build_header(block)
       puts "Benchmarking #{name}" unless name.empty?
       require "benchmark/ips"

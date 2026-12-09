@@ -7,7 +7,7 @@ module Mila
       # class CheckoutTest < Minitest::Test
       #   include Mila::Minitest::Retryable
       #
-      #   retries 3.times
+      #   retry_up_to 3
       #   def test_payment_gateway
       #     assert_predicate Gateway.charge(20), :success?
       #   end
@@ -49,12 +49,12 @@ module Mila
         # class CheckoutTest < Minitest::Test
         #   include Mila::Minitest::Retryable
         #
-        #   retries 3.times
+        #   retry_up_to 3
         #   def test_payment_gateway
         #     assert_predicate Gateway.charge(20), :success?
         #   end
         #
-        #   retries 2.times
+        #   retry_up_to 2
         #   def test_refund
         #     flunk "run #{self.class.runs += 1}"
         #   end

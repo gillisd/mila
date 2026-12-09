@@ -82,7 +82,7 @@ module Mila
     private
 
     def run_ips(name: "")
-      Benchmark.ips(name:, time: 0.01, warmup: 0.01, quiet: true) do
+      Benchmark.compare_ips(name:, time: 0.01, warmup: 0.01, quiet: true) do
         it.report("sum") { 1 + 1 }
         it.report("product") { 2 * 2 }
       end

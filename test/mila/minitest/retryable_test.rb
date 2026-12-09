@@ -16,27 +16,27 @@ module Mila
           self.class.attempts = self.class.attempts.to_i + 1
         end
 
-        retries 3.times
+        retry_up_to 3
         def test_passes_on_second_attempt
           assert_equal 2, self.class.attempts
         end
 
-        retries 2.times
+        retry_up_to 2
         def test_never_passes
           flunk "attempt #{self.class.attempts}"
         end
 
-        retries 2.times
+        retry_up_to 2
         def test_raises
           raise "boom"
         end
 
-        retries 2.times
+        retry_up_to 2
         def test_passes
           pass
         end
 
-        retries 2.times
+        retry_up_to 2
         def test_skips
           skip "never retried"
         end
@@ -45,7 +45,7 @@ module Mila
           flunk
         end
 
-        retries 2.times
+        retry_up_to 2
         def test_once
           flunk "boom" if self.class.attempts == 1
         end
@@ -54,7 +54,7 @@ module Mila
           @first_attempt_seen ||= self.class.attempts
         end
 
-        retries 2.times
+        retry_up_to 2
         def test_passes_with_fresh_state
           assert_equal 2, first_attempt_seen
         end
@@ -183,15 +183,15 @@ module Mila
           self.class.build_test_class do
             include Retryable
 
-            retries 2.times
-            retries 3.times
+            retry_up_to 2
+            retry_up_to 3
           end
         end
       end
 
       def test_self_retries_rejects_a_dangling_specification
         klass = retryable_class
-        klass.retries 3.times
+        klass.retry_up_to 3
 
         assert_kind_of(ArgumentError, error_from { klass.find_retry_specification(klass.new("test_x")) })
       end
@@ -201,7 +201,7 @@ module Mila
           self.class.build_test_class do
             include Retryable
 
-            retries 2.times
+            retry_up_to 2
             define_method(:helper) { 1 }
           end
         end
@@ -209,31 +209,26 @@ module Mila
 
       def test_a_trailing_retries_of_a_parent_fails_its_subclass
         parent = retryable_class
-        parent.retries 2.times
+        parent.retry_up_to 2
         child = self.class.build_test_class_from(parent)
 
         assert_kind_of(ArgumentError, error_from { child.new("test_x").retry_specification })
       end
 
-      def test_retries_rejects_an_endless_enumerator
-        assert_equal "retries needs an Enumerator of known, finite size, not #{loop.inspect}",
-                     error_from { retryable_class.retries loop }.message
+      def test_retry_up_to_names_a_count_that_is_not_an_integer
+        assert_equal "retry_up_to needs a positive Integer, not #{3.times.inspect}",
+                     error_from { retryable_class.retry_up_to 3.times }.message
       end
 
-      def test_retries_rejects_a_non_enumerator
-        assert_equal "retries needs an Enumerator of known, finite size, not 3",
-                     error_from { retryable_class.retries 3 }.message
-      end
-
-      def test_retries_rejects_an_enumerator_of_unknown_size
-        assert_kind_of(ArgumentError, error_from { retryable_class.retries(Enumerator.new { nil }) })
+      def test_retry_up_to_rejects_zero
+        assert_kind_of(ArgumentError, error_from { retryable_class.retry_up_to 0 })
       end
 
       def test_a_trailing_retries_fails_the_first_test_that_looks_it_up
         klass = retryable_class
-        klass.retries 2.times
+        klass.retry_up_to 2
 
-        assert_equal "retries must precede a test, but #{klass} ends with one that precedes nothing",
+        assert_equal "retry_up_to must precede a test, but #{klass} ends with one that precedes nothing",
                      error_from { klass.new("test_x").retry_specification }.message
       end
 

@@ -12,7 +12,7 @@ module Mila
 
         def retry_specifications: () -> Array[RetrySpecification]
 
-        def retries: (Enumerator[untyped, untyped] enum) -> Integer
+        def retry_up_to: (Integer count) -> Integer
 
         def method_added: (Symbol method_name) -> void
 

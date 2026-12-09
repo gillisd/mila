@@ -259,7 +259,7 @@ module Mila
       # ```
       def lock_writers(*attributes, on: :lock_writers!, message: DEFAULT_ERROR_MESSAGE)
         verify_writers(attributes)
-        include Backstop.new(on) if on == :lock_writers! && writer_locks_on(on).empty?
+        include Backstop.new(on) if on == :lock_writers! && find_writer_locks(on).empty?
         latch on unless writer_locks.key?(on)
         locks = [*writer_locks.fetch(on, []), WriterLock.new(attributes, message:)].freeze
         @writer_locks = writer_locks.merge(on => locks).freeze
@@ -296,10 +296,10 @@ module Mila
       #   lock_writer :weight, on: :ship!
       # end
       #
-      # Parcel.writer_locks_on(:ship!).count # => 2
-      # Parcel.writer_locks_on(:pack!)       # => []
+      # Parcel.find_writer_locks(:ship!).count # => 2
+      # Parcel.find_writer_locks(:pack!)       # => []
       # ```
-      def writer_locks_on(name)
+      def find_writer_locks(name)
         ancestors
           .grep(ClassMethods)
           .flat_map { it.writer_locks.fetch(name, []) }
@@ -332,7 +332,7 @@ module Mila
 
       def method_added(method_name) # :nodoc:
         super
-        latch method_name if !@latching && writer_locks_on(method_name).any?
+        latch method_name if !@latching && find_writer_locks(method_name).any?
       end
 
       protected
@@ -347,7 +347,7 @@ module Mila
         @latching = true
         visibility = [:private, :protected].find { send(:"#{it}_method_defined?", name) } || :public
         record_latch(name)
-        body = latched(name)
+        body = build_latch(name)
         remove_method(name) if defines_method?(name)
         define_method(name, &body)
         alias_method name, name
@@ -405,11 +405,11 @@ module Mila
         raise ArgumentError, "Cannot lock #{writer}: #{self} defines no such writer"
       end
 
-      def latched(name)
+      def build_latch(name)
         own = instance_method(name) if defines_method?(name)
         proc do |*args, **options, &block|
           result = own ? own.bind_call(self, *args, **options, &block) : super(*args, **options, &block)
-          singleton_class.prepend(*self.class.writer_locks_on(name)) unless frozen?
+          singleton_class.prepend(*self.class.find_writer_locks(name)) unless frozen?
           result
         end
       end

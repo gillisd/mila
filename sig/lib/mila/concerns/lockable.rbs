@@ -44,7 +44,7 @@ module Mila
 
       def writer_locks: () -> Hash[interned, Array[WriterLock]]
 
-      def writer_locks_on: (interned name) -> Array[WriterLock]
+      def find_writer_locks: (interned name) -> Array[WriterLock]
 
       def latched_hollow?: (interned name) -> bool
 
@@ -68,7 +68,7 @@ module Mila
 
       def verify_writer: (interned attribute) -> void
 
-      def latched: (interned name) -> Proc
+      def build_latch: (interned name) -> Proc
     end
   end
 end
