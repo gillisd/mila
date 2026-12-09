@@ -88,16 +88,16 @@ what the command printed before it failed.
 
 ```ruby
 Mila::Benchmark.benchmark("parse") { JSON.parse(json) }
-# parse    0.000052   0.000003   0.000055 (  0.000051)
+# parse  0.000052   0.000003   0.000055 (  0.000051)
 
 Mila::Benchmark.compare do |x|
   x.report("json") { JSON.parse(json) }
   x.report("v8") { session.call(:parse, json) }
 end
-# Benchmarking example.rb:3
-#              user     system      total        real
-# json     0.000052   0.000003   0.000055 (  0.000051)
-# v8       0.000210   0.000012   0.000222 (  0.000230)
+# Benchmarking example.rb:4
+#           user     system      total        real
+# json  0.000052   0.000003   0.000055 (  0.000051)
+# v8    0.000210   0.000012   0.000222 (  0.000230)
 
 Mila::Benchmark.ips(name: "parsing", time: 3) do
   it.report("json") { JSON.parse(json) }
@@ -196,6 +196,33 @@ based on the file extension.
 | `Mila::Refinements::Pathname` | `Pathname#to_pathname`, `Pathname.home` |
 | `Mila::Refinements::JSON` | `JSON.hparse`, which parses with symbolized names |
 | `Mila::Refinements::Keepa` | `to_kts` and `at_kts` on `Time` and `DateTime` |
+
+## Upgrading
+
+Renamed or removed on this branch:
+
+```ruby
+Mila::Benchmark.benchmark("x") { |r| ... }  # => Mila::Benchmark.compare { |x| x.report("x") { ... } }
+Mila::Racer::JS::Body::Inline               # removed; V8Session#context is private
+Mila::Shell::ShellExitError                 # => Mila::Shell::CommandError
+Mila::Shell.capture(...)                    # returns stdout only
+Mila::CSV::Setup                            # => Mila::CSV.extend_core!
+Mila::CSV::Sink                             # => Mila::CSV::Document
+to_csv_stream                               # => to_csv_document
+with_delim                                  # => with_col_sep
+Mila::Keepa::Helper                         # => Mila::Keepa::Epoch
+Mila::Keepa::CSV                            # => Mila::Keepa::ProductHistory
+Mila::Keepa::Double                         # => Mila::Keepa::Sample
+Mila::Keepa::Triple                         # => Mila::Keepa::ShippedSample
+aux_value                                   # => shipping
+new_offer, used_offer, sales_rank           # new members of Mila::Keepa::ProductHistory
+Mila::Testing::Fixtures                     # => Mila::Testing::Fixture
+Mila::Testing::Support                      # => Mila::Testing::Subject
+root_dir                                    # => test_dir
+include_helper :fixtures                    # => include_helper :fixture
+load_fixture(name, format: :hash)           # => load_fixture(name, format: :json)
+lock_writer / lock_writers                  # default on: is lock_writers! for both
+```
 
 ## Development
 

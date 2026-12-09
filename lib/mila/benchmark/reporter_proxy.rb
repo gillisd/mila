@@ -37,6 +37,7 @@ module Mila
       #   x.report { (1..10).reduce(:*) }
       #   x.report("one") { 1 }
       # end
+      # # Benchmarking -e:1
       # #              user     system      total        real
       # # sum      0.000012   0.000000   0.000012 (  0.000008)
       # # trial 2  0.000009   0.000000   0.000009 (  0.000010)

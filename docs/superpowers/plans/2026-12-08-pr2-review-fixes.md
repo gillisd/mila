@@ -15,7 +15,7 @@
 - `/workspace/mila_wts/mila/CLAUDE.md` rules are binding: naming first; methods with arguments are never bare nouns; at most one positional argument unless idiomatic; class names never plural and never end in -er/-or (exception classes ending in `Error` are the accepted idiom); prefer delegation and layering; no leaky abstractions.
 - Tests: no comments, exactly one assertion per test, test classes follow `test/mila/**` layout and nesting (`module Mila; module CSV; class XTest < ::Minitest::Test`). Use `Support::Rescue#error_from { }` to assert on a raised error's message in a single assertion.
 - Docs are ActiveSupport-style: examples, minimal prose, no per-parameter docs. Every doc example you touch must be true; run it.
-- Every new error raised from mila at runtime inherits from `Mila::Error`, except argument-type checks, which stay `ArgumentError`.
+- Misuse of the API (bad arguments, bad declarations) raises ArgumentError; bad data or a failing environment raises a Mila::Error subclass.
 - Every changed public signature is mirrored in `sig/lib/mila/**.rbs`.
 - `bundle exec rake` (test, rubocop, rbs:validate) passes before every commit.
 - Commit after each task (or each step marked Commit). New commits only: no amending, rebasing or force-pushing. Push after each task. End every commit message with `Claude-Session: https://claude.ai/code/session_01NVL7FAgtewierK936rmhht`.

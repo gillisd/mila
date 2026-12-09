@@ -12,7 +12,7 @@ module Mila
     #
     # ```
     # Mila::Benchmark.benchmark("sum") { (1..1_000).sum } # => 500500
-    # # sum      0.000013   0.000000   0.000013 (  0.000010)
+    # # sum  0.000013   0.000000   0.000013 (  0.000010)
     # ```
     def benchmark(label = "benchmark")
       result = nil
@@ -27,6 +27,7 @@ module Mila
     #   x.report("sum") { (1..1_000).sum }
     #   x.report { (1..10).reduce(:*) }
     # end # => [500500, 3628800]
+    # # Benchmarking -e:1
     # #              user     system      total        real
     # # sum      0.000012   0.000000   0.000012 (  0.000008)
     # # trial 2  0.000009   0.000000   0.000009 (  0.000010)
