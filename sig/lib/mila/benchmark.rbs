@@ -10,6 +10,8 @@ module Mila
 
     private
 
+    def print_report: (::Benchmark::Report report) -> void
+
     def build_header: (Proc block) -> String
   end
 end

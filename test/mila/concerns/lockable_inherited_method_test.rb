@@ -1,3 +1,4 @@
+require "open3"
 require_relative "../../test_helper"
 
 module Mila

@@ -37,7 +37,9 @@ module Mila
     def compare(&block)
       results = []
       puts build_header(block)
-      ::Benchmark.bm { yield ReporterProxy.new(it, results:) }
+      report = ::Benchmark::Report.new(1, ::Benchmark::FORMAT)
+      yield ReporterProxy.new(report, results:)
+      print_report(report)
       results
     end
 
@@ -67,6 +69,11 @@ module Mila
     end
 
     private
+
+    def print_report(report)
+      print "#{" " * report.width}#{::Benchmark::CAPTION}"
+      report.list.each { print it.label.to_s.ljust(report.width), it.format(::Benchmark::FORMAT) }
+    end
 
     def build_header(block)
       block.source_location => [file, line, *]

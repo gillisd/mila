@@ -1,3 +1,4 @@
+require "open3"
 require_relative "../test_helper"
 
 module Mila
@@ -23,6 +24,14 @@ module Mila
 
     def test_compare_prints_the_header_on_its_own_line
       assert_output(HEADER_AND_COLUMNS) { Benchmark.compare { it.report("a") { 1 } } }
+    end
+
+    def test_compare_prints_no_ruby_warnings
+      script = 'Mila::Benchmark.compare { it.report("a") { 1 } }'
+      lib_dir = Testing.configuration.lib_dir.to_s
+      _, warnings, = Open3.capture3(RbConfig.ruby, "-w", "-I", lib_dir, "-r", "mila", "-e", script)
+
+      assert_empty warnings
     end
 
     def test_compare_prints_each_timing_once
