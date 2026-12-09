@@ -6,7 +6,7 @@ module Mila
       using Refinements::Hash
 
       def test_methods_are_file_scoped
-        refute_respond_to({}, :deep_merge)
+        assert_empty(HashMethods.instance_methods & ::Hash.instance_methods)
       end
 
       def test_deep_stringify_keys_is_callable

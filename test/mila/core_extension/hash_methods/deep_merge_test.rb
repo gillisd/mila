@@ -65,6 +65,29 @@ module Mila
 
           assert_equal({ c: { c2: "c2" } }, other)
         end
+
+        def test_deep_merge_bang_leaves_nested_receiver_hashes_alone
+          inner = { b: 1 }
+          { a: inner }.deep_merge!(a: { c: 2 })
+
+          assert_equal({ b: 1 }, inner)
+        end
+
+        def test_deep_merge_bang_with_a_frozen_nested_hash
+          assert_equal({ a: { b: 1, c: 2 } }, { a: { b: 1 }.freeze }.deep_merge!(a: { c: 2 }))
+        end
+
+        def test_deep_merge_scalar_replaces_hash
+          assert_equal({ a: 1 }, { a: { b: 1 } }.deep_merge(a: 1))
+        end
+
+        def test_deep_merge_hash_replaces_scalar
+          assert_equal({ a: { b: 1 } }, { a: 1 }.deep_merge(a: { b: 1 }))
+        end
+
+        def test_deep_merge_block_settles_hash_against_scalar
+          assert_equal({ a: :settled }, { a: { b: 1 } }.deep_merge(a: 1) { :settled })
+        end
       end
     end
   end

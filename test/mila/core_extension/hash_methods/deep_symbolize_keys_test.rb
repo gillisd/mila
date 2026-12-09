@@ -91,6 +91,14 @@ module Mila
         def test_deep_symbolize_keys_bang_preserves_integer_keys
           assert_equal @nested_integers, @nested_integers.deep_dup.deep_symbolize_keys!
         end
+
+        def test_deep_symbolize_keys_keeps_the_later_of_colliding_keys
+          assert_equal({ a: 2 }, { "a" => 1, a: 2 }.deep_symbolize_keys)
+        end
+
+        def test_deep_symbolize_keys_bang_keeps_the_later_of_colliding_keys
+          assert_equal({ a: 2 }, { "a" => 1, a: 2 }.deep_symbolize_keys!)
+        end
       end
     end
   end

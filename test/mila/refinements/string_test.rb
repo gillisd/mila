@@ -15,6 +15,10 @@ module Mila
         assert_equal "Person", "person".camelize
       end
 
+      def test_camelize_keeps_existing_camel_case
+        assert_equal "PriceHistory", "PriceHistory".camelize
+      end
+
       def test_camelize_empty
         assert_empty "".camelize
       end

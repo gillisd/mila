@@ -71,7 +71,7 @@ module Mila
       end
 
       def test_pluck_is_file_scoped
-        refute_respond_to([], :pluck)
+        assert_empty(EnumerableMethods.instance_methods & ::Enumerable.instance_methods)
       end
     end
   end
