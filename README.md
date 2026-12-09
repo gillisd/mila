@@ -56,8 +56,8 @@ order.note = "Late" # raises Mila::Lockable::LockedWriterError
 ```
 
 `lock_writers!` is provided; a custom `on:` names a method the class defines. Locking an attribute
-before its writer is defined raises `ArgumentError`, and so does the first `new` of a class whose `on:`
-names a method it never defines:
+before its writer is defined raises `ArgumentError`, and so does building an instance (`new`, or `[]` for a
+Struct or Data class) of a class whose `on:` names a method it never defines:
 
 ```ruby
 class Shipment

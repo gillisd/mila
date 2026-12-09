@@ -92,8 +92,44 @@ module Mila
       end
     end
 
+    @declaration_count = 0
+
+    class << self
+      # Returns how many lock declarations every class has made so far, so a class knows when its
+      # triggers need checking again.
+      #
+      # ```
+      # before = Mila::Lockable.declaration_count
+      # Order.lock_writer :total
+      # Mila::Lockable.declaration_count - before # => 1
+      # ```
+      attr_reader :declaration_count
+
+      def count_declaration # :nodoc:
+        @declaration_count += 1
+      end
+    end
+
     def self.included(base) # :nodoc:
       base.singleton_class.prepend ClassMethods
+      base.singleton_class.prepend BracketForm if base.respond_to?(:[])
+    end
+
+    # BracketForm checks the triggers of a Struct or Data class when an instance is built with `[]`,
+    # which does not go through `new`.
+    #
+    # ```
+    # Point = Struct.new(:x) { include Mila::Lockable }
+    # Point.lock_writer :x, on: :freeze!
+    #
+    # Point[1] # => raises ArgumentError: Point locks writers on freeze!, which Point never defines
+    # ```
+    #
+    module BracketForm
+      def [](...) # :nodoc:
+        verify_triggers
+        super
+      end
     end
 
     # ClassMethods are the class methods of the classes that include Lockable.
@@ -227,6 +263,7 @@ module Mila
         latch on unless writer_locks.key?(on)
         locks = [*writer_locks.fetch(on, []), WriterLock.new(attributes, message:)].freeze
         @writer_locks = writer_locks.merge(on => locks).freeze
+        Lockable.count_declaration
       end
 
       # Returns the writer locks declared in the class, by the name of the method that applies them.
@@ -289,7 +326,7 @@ module Mila
       # Order.new.ship! # => "shipped"
       # ```
       def new(...)
-        verify_triggers unless @triggers_verified
+        verify_triggers
         super
       end
 
@@ -333,12 +370,14 @@ module Mila
       end
 
       def verify_triggers
+        return if @verified_count == Lockable.declaration_count
+
         ancestors
           .grep(ClassMethods)
           .flat_map { it.writer_locks.keys }
           .uniq
           .each { verify_trigger(it) }
-        @triggers_verified = true
+        @verified_count = Lockable.declaration_count
       end
 
       def verify_trigger(name)

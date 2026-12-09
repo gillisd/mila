@@ -73,6 +73,20 @@ module Mila
       assert_equal "#{struct} locks writers on ship!, which #{struct} never defines", error_from { struct.new }.message
     end
 
+    def test_brackets_of_a_struct_name_a_custom_trigger_it_never_defines
+      struct = Struct.new(:total) { include Mila::Lockable }
+      struct.lock_writers :total, on: :ship!
+
+      assert_equal "#{struct} locks writers on ship!, which #{struct} never defines", error_from { struct[1] }.message
+    end
+
+    def test_new_names_a_trigger_declared_after_the_first_new
+      klass.new
+      klass.lock_writers :total, on: :ship!
+
+      assert_equal "#{klass} locks writers on ship!, which #{klass} never defines", error_from { klass.new }.message
+    end
+
     def test_new_checks_the_triggers_once
       klass.lock_writer :total
       klass.new

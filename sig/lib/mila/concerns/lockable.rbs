@@ -13,7 +13,17 @@ module Mila
       def initialize: (interned name) -> void
     end
 
+    self.@declaration_count: Integer
+
+    def self.declaration_count: () -> Integer
+
+    def self.count_declaration: () -> Integer
+
     def self.included: (Module base) -> void
+
+    module BracketForm : ClassMethods
+      def []: (*untyped, **untyped) ?{ (*untyped) -> untyped } -> untyped
+    end
 
     module ClassMethods : Module
       def lock_writer: (interned attribute, ?on: interned, ?message: String) -> void
@@ -28,7 +38,7 @@ module Mila
 
       @hollow_latches: Array[interned]?
 
-      @triggers_verified: bool?
+      @verified_count: Integer?
 
       def lock_writers: (*interned attributes, ?on: interned, ?message: String) -> void
 
