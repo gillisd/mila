@@ -133,7 +133,7 @@ module Mila
         source.each do
           record = Record.new(it)
           if columns
-            yield record.values_at(*columns)
+            yield values_within(record, columns)
           else
             columns = columns_after_yielding(record, named:) { yield it }
           end
@@ -166,6 +166,13 @@ module Mila
         return record.header_values if text_names?(record)
 
         raise Error, "first item #{record.item.inspect} was taken as headers; pass headers: false to write it as data"
+      end
+
+      def values_within(record, columns)
+        extra = record.positional? ? [] : record.header_values - columns
+        return record.values_at(*columns) if extra.empty?
+
+        raise Error, "item #{record.item.inspect} has fields #{extra.inspect} that the first item has no column for"
       end
 
       def reject_empty(record)

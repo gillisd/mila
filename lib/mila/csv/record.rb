@@ -91,7 +91,8 @@ module Mila
       def values_at(*names)
         return values if positional?
 
-        header_values.zip(values).to_h.values_at(*names)
+        fields = header_values.zip(values)
+        names.map { |name| fields.delete_at(fields.index { it.first == name } || fields.size)&.last }
       end
 
       private
