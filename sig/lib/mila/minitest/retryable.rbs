@@ -17,6 +17,8 @@ module Mila
         def method_added: (Symbol method_name) -> void
 
         def find_retry_specification: (RetrySpecification::_Named test) -> RetrySpecification?
+
+        def reject_dangling_retries: () -> void
       end
 
       def retry_specification: () -> RetrySpecification?
