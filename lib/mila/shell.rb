@@ -25,6 +25,14 @@ module Mila
     #   e.message           # => "sh -c echo boom >&2; exit 3 exited with status 3: boom"
     #   e.command           # => "sh -c echo boom >&2; exit 3"
     #   e.status.exitstatus # => 3
+    #   e.stdout            # => ""
+    # end
+    #
+    # begin
+    #   Mila::Shell.capture("sh", "-c", "echo limit reached; exit 1")
+    # rescue Mila::Shell::CommandError => e
+    #   e.message # => "sh -c echo limit reached; exit 1 exited with status 1"
+    #   e.stdout  # => "limit reached\n"
     # end
     #
     # begin
@@ -32,17 +40,18 @@ module Mila
     # rescue Mila::Shell::CommandError => e
     #   e.message # => "no-such-command could not be run: No such file or directory - no-such-command"
     #   e.status  # => nil
+    #   e.stdout  # => nil
     # end
     # ```
     #
     class CommandError < Error
-      attr_reader :command, :status
+      attr_reader :command, :status, :stdout
 
-      def self.from_status(status, command:, stderr:)
+      def self.from_status(status, command:, stderr:, stdout:)
         detail = stderr.strip
         message = "#{command} #{describe(status)}"
         message += ": #{detail}" unless detail.empty?
-        new(message, command:, status:)
+        new(message, command:, status:, stdout:)
       end
 
       def self.describe(status)
@@ -56,17 +65,19 @@ module Mila
         new("#{command} could not be run: #{error.message}", command:)
       end
 
-      def initialize(message = nil, command: nil, status: nil)
+      def initialize(message = nil, command: nil, status: nil, stdout: nil)
         super(message)
         @command = command
         @status = status
+        @stdout = stdout
       end
     end
 
     module_function
 
     # Runs `cmd` with `args` and returns what it wrote to stdout. Stderr is left out of the result
-    # and goes into the message of the CommandError raised when the command fails.
+    # and goes into the message of the CommandError raised when the command fails; that error's
+    # `stdout` holds what the command wrote to stdout.
     #
     # ```
     # Mila::Shell.capture("echo", "hello")                         # => "hello\n"
@@ -81,7 +92,7 @@ module Mila
 
       return stdout if status.success?
 
-      raise CommandError.from_status(status, command:, stderr:)
+      raise CommandError.from_status(status, command:, stderr:, stdout:)
     rescue SystemCallError => e
       raise CommandError.from_spawn(e, command:)
     end

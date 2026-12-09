@@ -55,6 +55,19 @@ module Mila
       assert_operator Shell::CommandError, :<, Mila::Error
     end
 
+    def test_command_error_carries_the_stdout_of_the_command
+      assert_equal "limit reached\n", error_from { Shell.capture("sh", "-c", "echo limit reached; exit 1") }.stdout
+    end
+
+    def test_command_error_keeps_stdout_out_of_its_message
+      assert_equal "sh -c echo limit reached; exit 1 exited with status 1",
+                   error_from { Shell.capture("sh", "-c", "echo limit reached; exit 1") }.message
+    end
+
+    def test_command_error_of_a_missing_command_has_no_stdout
+      assert_nil error_from { Shell.capture("no-such-command-mila") }.stdout
+    end
+
     def test_command_error_carries_the_command
       assert_equal "sh -c exit 3", error_from { Shell.capture("sh", "-c", "exit 3") }.command
     end
