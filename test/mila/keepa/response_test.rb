@@ -50,6 +50,29 @@ module Mila
         assert_kind_of(Mila::Keepa::Error, error_from { Response.parse("[1]") })
       end
 
+      def test_self_parse_names_json_that_is_not_an_object
+        assert_equal "Keepa answered with JSON that is not an object: null",
+                     error_from { Response.parse("null") }.message
+      end
+
+      def test_self_parse_names_an_error_without_a_message
+        assert_equal 'Keepa answered with an error: {"error":{"message":null}}',
+                     error_from { Response.parse('{"error":{"message":null}}') }.message
+      end
+
+      def test_self_parse_names_an_empty_error
+        assert_equal 'Keepa answered with an error: {"error":""}', error_from { Response.parse('{"error":""}') }.message
+      end
+
+      def test_self_parse_names_a_product_that_is_not_an_object
+        assert_equal 'Keepa answered with a product that is not an object: "x"',
+                     error_from { Response.parse('{"products":["x"]}') }.message
+      end
+
+      def test_products_must_be_a_list
+        assert_kind_of(Keepa::Error, error_from { subject.with(products: nil) })
+      end
+
       def test_self_parse_ignores_a_null_error
         assert_equal [], Response.parse('{"error":null,"products":[]}').products
       end
@@ -62,6 +85,10 @@ module Mila
 
       def test_self_parse_raises_a_keepa_error_for_an_error_payload
         assert_raises(Keepa::Error) { Response.parse('{"error": "nope"}') }
+      end
+
+      def test_self_parse_raises_a_reported_error_for_an_error_payload
+        assert_kind_of(Keepa::ReportedError, error_from { Response.parse('{"error": "nope"}') })
       end
 
       def test_self_parse_raises_a_plain_error_text

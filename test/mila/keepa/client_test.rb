@@ -36,6 +36,23 @@ module Mila
         end
       end
 
+      def test_fetch_product_response_raises_the_error_keepaclient_printed
+        failure = Mila::Shell::CommandError.new("keepaclient exited with status 1",
+                                                stdout: '{"error": {"message": "Unknown ASIN"}}')
+
+        subject.stub(:capture, ->(*) { raise failure }) do
+          assert_equal "Unknown ASIN", error_from { subject.fetch_product_response("B0") }.message
+        end
+      end
+
+      def test_fetch_product_response_names_the_command_when_keepaclient_printed_no_error
+        failure = Mila::Shell::CommandError.new("keepaclient exited with status 1", stdout: "Traceback")
+
+        subject.stub(:capture, ->(*) { raise failure }) do
+          assert_equal "keepaclient exited with status 1", error_from { subject.fetch_product_response("B0") }.message
+        end
+      end
+
       def test_fetch_product_response_keeps_the_command_error_as_cause
         failure = Mila::Shell::CommandError.new("keepaclient exited with status 1")
 

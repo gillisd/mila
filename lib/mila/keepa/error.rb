@@ -1,7 +1,7 @@
 module Mila
   module Keepa
-    # Raised when Keepa answers with an error, without products or with invalid JSON, and when a response
-    # holds anything but exactly one product.
+    # Raised when Keepa answers with an error (as a ReportedError), without products, with invalid JSON or
+    # with a product that is not an object, and when a response holds anything but exactly one product.
     #
     # ```
     # begin

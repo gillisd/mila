@@ -45,22 +45,24 @@ module Mila
       def self.parse(string)
         raise ArgumentError, "#{string.inspect} must be a string" unless string.is_a?(String)
 
-        case payload_of(string)
-        in { error: { message: String => message } } then raise Error, message
-        in { error: } if error then raise Error, error.to_s
+        case extract_payload(string)
+        in { error: } if error then raise ReportedError, reported_message(error, string)
         in { products: Array } => payload then build payload
         else raise Error, "Keepa answered without products: #{string[0, 100]}"
         end
       end
 
-      def self.payload_of(string)
+      def self.extract_payload(string)
         answer = Flexor[string]
+      rescue ::JSON::ParserError
+        raise Error, "Keepa answered with invalid JSON: #{string[0, 100]}"
+      rescue ArgumentError
+        raise Error, "Keepa answered with JSON that is not an object: #{string[0, 100]}"
+      else
         case answer
         in { payload: Flexor => payload } then payload
         else answer
         end
-      rescue ::JSON::ParserError, ArgumentError
-        raise Error, "Keepa answered with invalid JSON: #{string[0, 100]}"
       end
 
       def self.build(payload)
@@ -68,7 +70,25 @@ module Mila
         new(**members.to_h { [it, fields[it]] })
       end
 
-      private_class_method :payload_of, :build
+      def self.reported_message(error, string)
+        text = case error
+               in { message: String => message } then message
+               in String then error
+               else ""
+               end
+        text.empty? ? "Keepa answered with an error: #{string[0, 100]}" : text
+      end
+
+      private_class_method :extract_payload, :build, :reported_message
+
+      def initialize(products:, **)
+        raise Error, "Keepa answered with products that are not a list: #{products.inspect}" unless products in Array
+
+        stray = products.index { !it.is_a?(Flexor) }
+        raise Error, "Keepa answered with a product that is not an object: #{products[stray].inspect}" if stray
+
+        super
+      end
 
       # Returns the ASIN of the product.
       #
