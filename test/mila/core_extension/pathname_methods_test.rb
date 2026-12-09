@@ -1,7 +1,7 @@
 require_relative "../../test_helper"
 
 module Mila
-  module Ext
+  module CoreExtension
     class PathnameMethodsTest < ::Minitest::Test
       using Refinements::Pathname
 

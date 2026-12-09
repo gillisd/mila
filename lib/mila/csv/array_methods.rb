@@ -24,7 +24,7 @@ module Mila
       # [].to_csv                              # => ""
       # ```
       def to_csv(headers: true, **options)
-        return ::CSV.generate_line(self, **options) unless empty? || Record.new(first).fields?
+        return ::CSV.generate_line(self, **options) unless empty? || Record.new(first).structured?
 
         to_csv_document(headers:, **options).to_s
       end

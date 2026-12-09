@@ -1,5 +1,5 @@
 module Mila
-  module Ext
+  module CoreExtension
     # Keepa holds the methods that `using Mila::Refinements::Keepa` adds to `Time` and `DateTime`.
     #
     # ```

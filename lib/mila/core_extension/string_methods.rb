@@ -1,7 +1,7 @@
 require "json"
 
 module Mila
-  # Ext holds the methods that the refinements of Mila::Refinements add to classes of Ruby.
+  # CoreExtension holds the methods that the refinements of Mila::Refinements add to classes of Ruby.
   #
   # ```
   # using Mila::Refinements::String
@@ -9,7 +9,7 @@ module Mila
   # "0.0.1".increment_version # => "0.0.2"
   # ```
   #
-  module Ext
+  module CoreExtension
     # StringMethods are the methods that `using Mila::Refinements::String` adds to `String`.
     #
     # ```

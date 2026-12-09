@@ -195,7 +195,7 @@ raises `ArgumentError` under `:rspec`, which has its own `subject`.
 | --- | --- |
 | `Mila::Refinements::String` | `camelize`, `underscore`, `dasherize`, `titleize`, `to_pathname`, `parse_json`, `increment_version` |
 | `Mila::Refinements::Pathname` | `Pathname#to_pathname`, `Pathname.home` |
-| `Mila::Refinements::JSON` | `JSON.hparse`, which parses with symbolized names |
+| `Mila::Refinements::JSON` | `JSON.parse_symbolized`, which parses with symbolized names |
 | `Mila::Refinements::Keepa` | `to_keepa_minute` and `at_keepa_minute` on `Time` and `DateTime` |
 
 ## Development

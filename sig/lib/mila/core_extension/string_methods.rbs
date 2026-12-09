@@ -1,5 +1,5 @@
 module Mila
-  module Ext
+  module CoreExtension
     module StringMethods
       def camelize: () -> String
 
@@ -19,5 +19,5 @@ module Mila
 end
 
 class String
-  include Mila::Ext::StringMethods
+  include Mila::CoreExtension::StringMethods
 end

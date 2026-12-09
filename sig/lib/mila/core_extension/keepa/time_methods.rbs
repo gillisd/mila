@@ -1,5 +1,5 @@
 module Mila
-  module Ext
+  module CoreExtension
     module Keepa
       module TimeMethods
         module InstanceMethods
@@ -15,7 +15,7 @@ module Mila
 end
 
 class Time
-  include Mila::Ext::Keepa::TimeMethods::InstanceMethods
+  include Mila::CoreExtension::Keepa::TimeMethods::InstanceMethods
 
-  extend Mila::Ext::Keepa::TimeMethods::ClassMethods
+  extend Mila::CoreExtension::Keepa::TimeMethods::ClassMethods
 end

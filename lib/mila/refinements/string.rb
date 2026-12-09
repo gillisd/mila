@@ -1,5 +1,5 @@
 module Mila
-  # Refinements add the methods of Mila::Ext to classes of Ruby in the files that use them.
+  # Refinements add the methods of Mila::CoreExtension to classes of Ruby in the files that use them.
   #
   # ```
   # using Mila::Refinements::String
@@ -22,10 +22,10 @@ module Mila
     # "0.0.1".increment_version # => "0.0.2"
     # ```
     #
-    # See Mila::Ext::StringMethods.
+    # See Mila::CoreExtension::StringMethods.
     module String
       refine ::String do
-        import_methods Ext::StringMethods
+        import_methods CoreExtension::StringMethods
       end
     end
   end

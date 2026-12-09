@@ -1,5 +1,5 @@
 module Mila
-  module Ext
+  module CoreExtension
     module Keepa
       module DateTimeMethods
         module InstanceMethods
@@ -15,7 +15,7 @@ module Mila
 end
 
 class DateTime
-  include Mila::Ext::Keepa::DateTimeMethods::InstanceMethods
+  include Mila::CoreExtension::Keepa::DateTimeMethods::InstanceMethods
 
-  extend Mila::Ext::Keepa::DateTimeMethods::ClassMethods
+  extend Mila::CoreExtension::Keepa::DateTimeMethods::ClassMethods
 end

@@ -1,0 +1,13 @@
+use ::JSON::options
+
+module Mila
+  module CoreExtension
+    module JSONMethods
+      def parse_symbolized:(string source, **untyped options) -> untyped
+    end
+  end
+end
+
+module JSON
+  extend Mila::CoreExtension::JSONMethods
+end

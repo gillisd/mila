@@ -13,22 +13,22 @@ module Mila
     # DateTime.at_keepa_minute(8_378_640).new_offset # => #<DateTime: 2026-12-06T12:00:00+00:00 ...>
     # ```
     #
-    # See Mila::Ext::Keepa::TimeMethods and Mila::Ext::Keepa::DateTimeMethods.
+    # See Mila::CoreExtension::Keepa::TimeMethods and Mila::CoreExtension::Keepa::DateTimeMethods.
     module Keepa
       refine Time do
-        import_methods Ext::Keepa::TimeMethods::InstanceMethods
+        import_methods CoreExtension::Keepa::TimeMethods::InstanceMethods
       end
 
       refine Time.singleton_class do
-        import_methods Ext::Keepa::TimeMethods::ClassMethods
+        import_methods CoreExtension::Keepa::TimeMethods::ClassMethods
       end
 
       refine DateTime do
-        import_methods Ext::Keepa::DateTimeMethods::InstanceMethods
+        import_methods CoreExtension::Keepa::DateTimeMethods::InstanceMethods
       end
 
       refine DateTime.singleton_class do
-        import_methods Ext::Keepa::DateTimeMethods::ClassMethods
+        import_methods CoreExtension::Keepa::DateTimeMethods::ClassMethods
       end
     end
   end

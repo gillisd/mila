@@ -13,7 +13,7 @@ module Mila
 
       def positional?: () -> bool
 
-      def fields?: () -> bool
+      def structured?: () -> bool
 
       def header_values: () -> Array[Symbol]
 

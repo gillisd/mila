@@ -35,14 +35,14 @@ module Mila
         item.is_a?(Array)
       end
 
-      # Returns whether the item has fields to read.
+      # Returns whether the item is structured into fields: an array, a hash, a struct, a data object or a CSV row.
       #
       # ```
-      # Mila::CSV::Record.new({ id: 1, total: 20 }).fields? # => true
-      # Mila::CSV::Record.new([1, 20]).fields?              # => true
-      # Mila::CSV::Record.new(1).fields?                    # => false
+      # Mila::CSV::Record.new({ id: 1, total: 20 }).structured? # => true
+      # Mila::CSV::Record.new([1, 20]).structured?              # => true
+      # Mila::CSV::Record.new(1).structured?                    # => false
       # ```
-      def fields?
+      def structured?
         positional? || HEADER_SOURCES.any? { item.respond_to?(it) }
       end
 

@@ -9,14 +9,14 @@ module Mila
     # Pathname("lib").to_pathname # => #<Pathname:lib>
     # ```
     #
-    # See Mila::Ext::PathnameMethods.
+    # See Mila::CoreExtension::PathnameMethods.
     module Pathname
       refine ::Pathname do
-        import_methods Ext::PathnameMethods::InstanceMethods
+        import_methods CoreExtension::PathnameMethods::InstanceMethods
       end
 
       refine ::Pathname.singleton_class do
-        import_methods Ext::PathnameMethods::ClassMethods
+        import_methods CoreExtension::PathnameMethods::ClassMethods
       end
     end
   end

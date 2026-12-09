@@ -1,5 +1,5 @@
 module Mila
-  module Ext
+  module CoreExtension
     # PathnameMethods are the methods that `using Mila::Refinements::Pathname` adds to `Pathname`.
     #
     # ```
