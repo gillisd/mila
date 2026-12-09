@@ -1,8 +1,6 @@
 module Mila
   module Keepa
     class Client
-      include Shell
-
       def fetch_product_response: (string asin) -> Response
 
       private

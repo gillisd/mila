@@ -184,7 +184,7 @@ module Mila
 
         def refill_rate: () -> int
 
-        def timestamp: () -> int
+        def timestamp_ms: () -> int
 
         def token_flow_reduction: () -> float
 
@@ -200,7 +200,7 @@ module Mila
           processing_time_in_ms: int,
           refill_in: int,
           refill_rate: int,
-          timestamp: int,
+          timestamp_ms: int,
           token_flow_reduction: float,
           tokens_consumed: int,
           tokens_left: int,

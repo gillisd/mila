@@ -23,6 +23,10 @@ module Mila
         assert_equal 53_590, response.tokens_left
       end
 
+      def test_self_parse_reads_the_timestamp_in_milliseconds
+        assert_equal 1_796_558_400_000, Response.parse('{"timestamp":1796558400000,"products":[]}').timestamp_ms
+      end
+
       def test_self_parse_underscores_the_keys
         assert_equal 804, subject.processing_time_in_ms
       end

@@ -10,8 +10,6 @@ module Mila
     # ```
     #
     class Client
-      include Shell
-
       # Returns the Response for the product with the given ASIN.
       #
       # ```
@@ -23,7 +21,7 @@ module Mila
       # Mila::Keepa::Client.new.fetch_product_response("B0NOTREAL") # => raises Mila::Keepa::ReportedError: Unknown ASIN
       # ```
       def fetch_product_response(asin)
-        Response.parse(capture("keepaclient", asin))
+        Response.parse(Shell.capture("keepaclient", asin))
       rescue Shell::CommandError => e
         raise_reported_error(e.stdout)
         raise Error, e.message

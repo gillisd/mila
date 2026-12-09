@@ -12,6 +12,7 @@ module Mila
     # response.product.title   # => "Widget"
     # response.tokens_left     # => 299
     # response.tokens_consumed # => 1
+    # response.timestamp_ms    # => 1796558400000
     # ```
     #
     class Response < Data.define(
@@ -19,7 +20,7 @@ module Mila
       :products,
       :refill_in,
       :refill_rate,
-      :timestamp,
+      :timestamp_ms,
       :token_flow_reduction,
       :tokens_consumed,
       :tokens_left,
@@ -72,6 +73,7 @@ module Mila
 
       def self.build(payload)
         fields = payload.keys.to_h { [it.to_s.underscore.to_sym, payload.public_send(it)] }
+        fields[:timestamp_ms] = fields.delete(:timestamp)
         new(**members.to_h { [it, fields[it]] })
       end
 
