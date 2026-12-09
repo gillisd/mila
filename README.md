@@ -185,8 +185,9 @@ end
 ```
 
 Without `include_helper :fixture`, include `Mila::Testing::Fixture` in the tests that need it. A class that
-includes it keeps its own copy of the configured directory. JSON and JSON lines are parsed and gzip is inflated,
-based on the file extension.
+includes it keeps its own copy of the configured directory. Gzip is inflated first; then JSON and JSON lines
+are parsed, based on the file extension or on `format:`. `include_helper :subject` is for Minitest only and
+raises `ArgumentError` under `:rspec`, which has its own `subject`.
 
 ### Refinements
 
