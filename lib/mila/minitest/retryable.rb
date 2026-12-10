@@ -24,7 +24,7 @@ module Mila
     #     assert_predicate Gateway.charge(20), :success?
     #   end
     # end
-    # # CheckoutTest#test_payment_gateway failed: Expected #<Charge> to be success?. Retrying. Attempt 1 of 3
+    # # CheckoutTest#test_payment_gateway failed: Expected #<Charge:0x...> to be success?. Retrying. Attempt 1 of 3
     # ```
     #
     module Retryable

@@ -42,14 +42,6 @@ module Mila
       def include_helper: (Symbol name) -> Array[Module]
 
       def apply: () -> void
-
-      private
-
-      def refuse_change_of: (Symbol setting) -> void
-
-      def reject_subject_under: (framework name) -> void
-
-      def tests: () -> _Tests
     end
   end
 end

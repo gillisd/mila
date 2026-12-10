@@ -1,7 +1,7 @@
 module Mila
   module CoreExtension
     module StringMethods
-      def camelize: () -> String
+      def camelize: (?first_letter: :upper | :lower) -> String
 
       def underscore: () -> String
 

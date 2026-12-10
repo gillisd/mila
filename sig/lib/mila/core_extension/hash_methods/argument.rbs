@@ -1,0 +1,9 @@
+module Mila
+  module CoreExtension
+    module HashMethods
+      module Argument
+        def self.verify_hash: (untyped value, name: Symbol) -> nil
+      end
+    end
+  end
+end

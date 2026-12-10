@@ -1,0 +1,74 @@
+module Mila
+  module CoreExtension
+    interface _TransformableHash
+      def transform_keys: () { (untyped key) -> untyped } -> ::Hash[untyped, untyped]
+
+      def transform_keys!: () { (untyped key) -> untyped } -> self
+
+      def dup: () -> self
+
+      def replace: (::Hash[untyped, untyped] other) -> self
+
+      def class: () -> Class
+    end
+
+    module HashMethods : _TransformableHash
+      def stringify_keys: () -> ::Hash[String, untyped]
+
+      def stringify_keys!: () -> self
+
+      def symbolize_keys: () -> ::Hash[untyped, untyped]
+
+      def symbolize_keys!: () -> self
+
+      def deep_merge: (::Hash[untyped, untyped] other) ?{ (untyped key, untyped own_value, untyped other_value) -> untyped } -> ::Hash[untyped, untyped]
+
+      def deep_merge!: (::Hash[untyped, untyped] other) ?{ (untyped key, untyped own_value, untyped other_value) -> untyped } -> self
+
+      def deep_dup: () -> self
+
+      def reverse_merge: (::Hash[untyped, untyped] other) -> ::Hash[untyped, untyped]
+
+      def reverse_merge!: (::Hash[untyped, untyped] other) -> self
+
+      def deep_transform_keys: () { (untyped key) -> untyped } -> ::Hash[untyped, untyped]
+
+      def deep_transform_keys!: () { (untyped key) -> untyped } -> self
+
+      def deep_transform_values: () { (untyped value) -> untyped } -> ::Hash[untyped, untyped]
+
+      def deep_transform_values!: () { (untyped value) -> untyped } -> self
+
+      def deep_symbolize_keys: () -> ::Hash[untyped, untyped]
+
+      def deep_symbolize_keys!: () -> self
+
+      def deep_stringify_keys: () -> ::Hash[String, untyped]
+
+      def deep_stringify_keys!: () -> self
+
+      def deep_traverse: () { (untyped key, untyped value, Array[untyped] path, untyped parent) -> void } -> self
+                       | () -> Enumerator[[untyped, untyped, Array[untyped], untyped], void]
+
+      def underscore_keys: () -> ::Hash[untyped, untyped]
+
+      def underscore_keys!: () -> self
+
+      def camelize_keys: (?first_letter: :upper | :lower) -> ::Hash[untyped, untyped]
+
+      def camelize_keys!: (?first_letter: :upper | :lower) -> self
+
+      def deep_underscore_keys: () -> ::Hash[untyped, untyped]
+
+      def deep_underscore_keys!: () -> self
+
+      def deep_camelize_keys: (?first_letter: :upper | :lower) -> ::Hash[untyped, untyped]
+
+      def deep_camelize_keys!: (?first_letter: :upper | :lower) -> self
+    end
+  end
+end
+
+class Hash[unchecked out K, unchecked out V]
+  include Mila::CoreExtension::HashMethods
+end

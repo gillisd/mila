@@ -7,8 +7,8 @@ module Mila
     # ```
     # document = Mila::CSV::Document.for([{ id: 1, total: 20 }, { id: 2, total: 35 }])
     #
-    # document.to_s     # => "id,total\n1,20\n2,35\n"
-    # document.to_table # => #<CSV::Table mode:col_or_row row_count:3>
+    # document.to_s             # => "id,total\n1,20\n2,35\n"
+    # document.to_table.headers # => [:id, :total]
     # document.write($stdout)
     # ```
     #

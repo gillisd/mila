@@ -26,7 +26,7 @@ orders = [{ id: 1, total: 20 }, { id: 2, total: 35 }]
 
 orders.to_csv                    # => "id,total\n1,20\n2,35\n"
 orders.to_tsv(headers: false)    # => "1\t20\n2\t35\n"
-orders.to_csv_table              # => #<CSV::Table>
+orders.to_csv_table.headers      # => [:id, :total]
 orders.write_csv($stdout, headers: [:order, :amount])
 ```
 
@@ -194,9 +194,29 @@ raises `ArgumentError` under `:rspec`, which has its own `subject`.
 | Refinement | Adds |
 | --- | --- |
 | `Mila::Refinements::String` | `camelize`, `underscore`, `dasherize`, `titleize`, `to_pathname`, `parse_json`, `increment_version` |
+| `Mila::Refinements::Hash` | Active Support's `symbolize_keys`, `stringify_keys`, `deep_merge`, `deep_dup`, `reverse_merge`, `deep_transform_keys` and `deep_transform_values` families, plus `deep_traverse`, `underscore_keys` and `camelize_keys` |
+| `Mila::Refinements::Enumerable` | `pluck`, on arrays, hashes, sets, enumerators and anything else that is `Enumerable` |
 | `Mila::Refinements::Pathname` | `Pathname#to_pathname`, `Pathname.home` |
 | `Mila::Refinements::JSON` | `JSON.parse_symbolized`, which parses with symbolized names |
 | `Mila::Refinements::Keepa` | `to_keepa_minute` and `at_keepa_minute` on `Time` and `DateTime` |
+
+```ruby
+using Mila::Refinements::Hash
+using Mila::Refinements::Enumerable
+
+payload = { "userInfo" => { "firstName" => "Rob" } }.deep_underscore_keys.deep_symbolize_keys
+# => {user_info: {first_name: "Rob"}}
+
+payload.deep_merge(user_info: { age: 28 })        # => {user_info: {first_name: "Rob", age: 28}}
+payload.deep_camelize_keys(first_letter: :lower)  # => {userInfo: {firstName: "Rob"}}
+payload.deep_traverse.map { |_, _, path, _| path } # => [[:user_info], [:user_info, :first_name]]
+
+[{ id: 1, name: "Rob" }, { id: 2, name: "Ann" }].pluck(:id)        # => [1, 2]
+[{ id: 1, name: "Rob" }, { id: 2, name: "Ann" }].pluck(:id, :name) # => [[1, "Rob"], [2, "Ann"]]
+```
+
+`String#camelize`, `camelize_keys` and their siblings default to upper camel case; pass `first_letter: :lower` for
+lower camel case.
 
 ## Development
 
