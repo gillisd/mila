@@ -149,6 +149,17 @@ module Mila
 
           assert_equal [:x], values
         end
+
+        def test_deep_traverse_yields_both_entries_of_a_key_held_twice
+          key = [1]
+          hash = { key => :old }
+          key[0] = 9
+          hash[key] = :new
+          values = []
+          hash.deep_traverse { |held, value, *| values << value if held.equal?(key) }
+
+          assert_equal %i[old new], values
+        end
       end
     end
   end

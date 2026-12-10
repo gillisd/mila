@@ -8,14 +8,7 @@ module Mila
 
         def self.list_keys: (untyped object) -> Array[untyped]
 
-        def self.holds_key?: (branch branch, key: untyped) -> bool
-
-        def self.fetch_value: (branch branch, key: untyped) -> untyped
-
-        def self.holds_branch?: (branch branch, key: untyped) -> bool
-
         def self.list_from: (untyped object) -> Array[branch]
-
       end
     end
   end

@@ -28,14 +28,6 @@ module Mila
           assert_equal [], Branch.list_keys(1)
         end
 
-        def test_holds_key_refuses_an_index_past_the_end
-          refute Branch.holds_key?([5], key: 1)
-        end
-
-        def test_holds_key_takes_a_key_with_a_nil_value
-          assert Branch.holds_key?({ a: nil }, key: :a)
-        end
-
         def test_list_from_a_leaf
           assert_equal [], Branch.list_from(1)
         end

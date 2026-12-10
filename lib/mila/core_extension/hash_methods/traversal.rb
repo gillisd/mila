@@ -12,6 +12,9 @@ module Mila
       # ```
       #
       class Traversal
+        LEAF = Object.new.freeze
+        private_constant :LEAF
+
         def initialize(&block)
           @block = block
           @lineage = Lineage.new
@@ -25,13 +28,29 @@ module Mila
         # ```
         def visit(object, path:)
           @lineage.enter(object, key: path.last)
-          Branch.list_keys(object).each do
-            next unless Branch.holds_key?(object, key: it)
-
-            @block.call(it, Branch.fetch_value(object, key: it), path + [it], object)
-            visit(Branch.fetch_value(object, key: it), path: path + [it]) if Branch.holds_branch?(object, key: it)
+          entries = EntryMap.new(object)
+          entries.keys.each_index do
+            child = yield_entry(entries, position: it, path:)
+            visit(child, path: path + [entries.keys[it]]) unless child.equal?(LEAF)
           end
           @lineage.leave(object)
+        end
+
+        private
+
+        def yield_entry(entries, position:, path:)
+          entry = entries.find_entry(position)
+          return LEAF unless entry
+
+          @block.call(entry.first, entry.last, path + [entry.first], entries.branch)
+          descend_into(entries.find_entry(position))
+        end
+
+        def descend_into(entry)
+          case entry&.last
+          when ::Hash, ::Array then entry.last
+          else LEAF
+          end
         end
       end
     end
