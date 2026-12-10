@@ -26,8 +26,11 @@ module Mila
         # Merge.new(hash) { |_, x, y| x + y }.merge_into(hash, with: { a: 2 }) # => {a: 3}
         # ```
         def merge_into(target, with:)
+          outer_trail = @trail
           @trail = { [@source.__id__, with.__id__] => @source }
           merge_level(target, with:)
+        ensure
+          @trail = outer_trail
         end
 
         private

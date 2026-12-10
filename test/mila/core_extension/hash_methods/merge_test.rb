@@ -34,6 +34,19 @@ module Mila
 
           assert_equal({ a: { k: 3 } }, merge.merge_into(source.dup, with: other))
         end
+
+        def test_merge_into_keeps_its_trail_when_the_block_merges_again
+          source = {}
+          source[:x] = { a: 1, y: { z: source } }
+          calls = 0
+          merge = Merge.new(source) do |_, _, other|
+            merge.merge_into({}, with: {}) if (calls += 1) == 1
+            other
+          end
+
+          assert_equal "[:x, :y, :z] refers back to a hash or array that contains it",
+                       error_from { merge.merge_into(source.dup, with: source) }.message
+        end
       end
     end
   end
