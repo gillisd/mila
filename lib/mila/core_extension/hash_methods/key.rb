@@ -40,8 +40,19 @@ module Mila
         # Key.camelize("first_name", first_letter: :lower) # => "firstName"
         # ```
         def self.camelize(key, first_letter: :upper)
-          Inflection.verify_first_letter(first_letter)
+          verify_first_letter(first_letter)
           convert(key) { Inflection.camelize(it, first_letter:) }
+        end
+
+        # Raises ArgumentError unless `first_letter` is `:upper` or `:lower`, for callers that must check it
+        # before they have a key to camelize.
+        #
+        # ```
+        # Key.verify_first_letter(:lower)  # => nil
+        # Key.verify_first_letter(:middle) # raises ArgumentError
+        # ```
+        def self.verify_first_letter(first_letter)
+          Inflection.verify_first_letter(first_letter)
         end
 
         def self.convert(key)

@@ -61,6 +61,10 @@ module Mila
         def test_camelize_rejects_a_bad_first_letter_for_any_key
           assert_kind_of(ArgumentError, error_from { Key.camelize(1, first_letter: :bad) })
         end
+
+        def test_verify_first_letter_refuses_anything_but_upper_or_lower
+          assert_raises(ArgumentError) { Key.verify_first_letter(:middle) }
+        end
       end
     end
   end

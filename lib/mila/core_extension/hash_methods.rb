@@ -267,7 +267,7 @@ module Mila
       # { first_name: "Rob" }.camelize_keys(first_letter: :lower) # => {firstName: "Rob"}
       # ```
       def camelize_keys(first_letter: :upper)
-        Inflection.verify_first_letter(first_letter)
+        Key.verify_first_letter(first_letter)
         transform_keys { Key.camelize(it, first_letter:) }
       end
 
@@ -280,7 +280,7 @@ module Mila
       # hash # => {firstName: "Rob"}
       # ```
       def camelize_keys!(first_letter: :upper)
-        Inflection.verify_first_letter(first_letter)
+        Key.verify_first_letter(first_letter)
         transform_keys! { Key.camelize(it, first_letter:) }
       end
 
@@ -313,7 +313,7 @@ module Mila
       # # => {userInfo: {firstName: "Rob"}}
       # ```
       def deep_camelize_keys(first_letter: :upper)
-        Inflection.verify_first_letter(first_letter)
+        Key.verify_first_letter(first_letter)
         deep_transform_keys { Key.camelize(it, first_letter:) }
       end
 
@@ -326,7 +326,7 @@ module Mila
       # hash # => {userInfo: {firstName: "Rob"}}
       # ```
       def deep_camelize_keys!(first_letter: :upper)
-        Inflection.verify_first_letter(first_letter)
+        Key.verify_first_letter(first_letter)
         deep_transform_keys! { Key.camelize(it, first_letter:) }
       end
     end
