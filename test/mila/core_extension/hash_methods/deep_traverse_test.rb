@@ -139,6 +139,16 @@ module Mila
 
           assert_equal [[:list], [:list, 0], [:list, 0, :c]], paths
         end
+
+        def test_deep_traverse_yields_the_value_under_a_key_changed_to_equal_another
+          first = [1]
+          hash = { first => :x, [2] => :y }
+          first[0] = 2
+          values = []
+          hash.deep_traverse { |key, value, *| values << value if key.equal?(first) }
+
+          assert_equal [:x], values
+        end
       end
     end
   end

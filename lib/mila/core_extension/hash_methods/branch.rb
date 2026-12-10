@@ -48,7 +48,7 @@ module Mila
         # ```
         def self.holds_key?(branch, key:)
           case branch
-          when ::Hash then branch.key?(key) || branch.each_key.any? { it.equal?(key) }
+          when ::Hash then !find_entry(branch, key:).nil?
           else key < branch.size
           end
         end
@@ -65,7 +65,7 @@ module Mila
         # ```
         def self.fetch_value(branch, key:)
           case branch
-          when ::Hash then branch.key?(key) ? branch[key] : branch.each_pair.find { |held, _| held.equal?(key) }&.last
+          when ::Hash then find_entry(branch, key:)&.last
           else branch[key]
           end
         end
@@ -104,6 +104,13 @@ module Mila
           listed.keys
         end
 
+        def self.find_entry(hash, key:)
+          entry = hash.assoc(key)
+          return entry if entry&.first.equal?(key)
+
+          hash.each_pair.find { |held, _| held.equal?(key) }
+        end
+
         def self.advance(stack, lineage:, listed:)
           _, children = stack.last
           return lineage.leave(stack.pop.first) if children.empty?
@@ -132,7 +139,7 @@ module Mila
           end
         end
 
-        private_class_method :advance, :list_children, :branch_value?
+        private_class_method :find_entry, :advance, :list_children, :branch_value?
       end
     end
   end

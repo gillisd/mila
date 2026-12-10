@@ -145,6 +145,15 @@ module Mila
 
           assert_raises(CycleError) { hash.deep_traverse { nil } }
         end
+
+        def test_deep_traverse_raises_for_a_cycle_under_a_key_changed_to_equal_another
+          first = [1]
+          hash = { first => nil, [2] => :y }
+          hash[first] = hash
+          first[0] = 2
+
+          assert_raises(CycleError) { hash.deep_traverse { nil } }
+        end
       end
     end
   end
