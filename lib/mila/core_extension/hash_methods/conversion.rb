@@ -42,13 +42,17 @@ module Mila
         # ```
         def convert_values(object)
           case object
-          when ::Hash then @lineage.enter_copy(object).transform_values! { convert_values(it) }.tap { @lineage.leave }
-          when ::Array then @lineage.enter_copy(object).map! { convert_values(it) }.tap { @lineage.leave }
+          when ::Hash then copy_to_convert(object).transform_values! { convert_values(it) }.tap { @lineage.leave }
+          when ::Array then copy_to_convert(object).map! { convert_values(it) }.tap { @lineage.leave }
           else @block.call(object)
           end
         end
 
         private
+
+        def copy_to_convert(branch)
+          @lineage.enter_copy(branch).dup
+        end
 
         def build_empty(hash)
           hash.class.allocate.tap do |copy|

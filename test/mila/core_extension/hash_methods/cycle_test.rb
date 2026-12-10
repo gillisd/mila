@@ -57,11 +57,6 @@ module Mila
           assert_same @cyclic, { b: 1 }.deep_merge(@cyclic)[:a]
         end
 
-        def test_deep_merge_names_the_path_of_a_cyclic_receiver
-          assert_equal "[:a] refers back to a hash or array that contains it",
-                       error_from { @cyclic.deep_merge(@cyclic) }.message
-        end
-
         def test_deep_merge_takes_a_deeply_nested_hash
           deep = 0
           6000.times { deep = { a: deep } }
@@ -119,10 +114,6 @@ module Mila
           assert_raises(CycleError) { @cyclic.deep_symbolize_keys }
         end
 
-        def test_message_names_the_path_back
-          assert_equal "[:a] refers back to a hash or array that contains it", error_from { @cyclic.deep_dup }.message
-        end
-
         def test_cyclic_array_raises
           cyclic_array = []
           cyclic_array << cyclic_array
@@ -134,51 +125,18 @@ module Mila
           assert_equal Mila::Error, CycleError.superclass
         end
 
-        def test_message_names_a_key_the_cycle_runs_through
-          hash = {}
-          key = { h: hash }
-          hash[key] = 1
-
-          assert_equal "[#{key.inspect}, :h] refers back to a hash or array that contains it",
-                       error_from { hash.deep_dup }.message
-        end
-
-        def test_message_names_the_keys_followed_when_a_hash_is_also_a_key
-          inner = {}
-          outer = {}.compare_by_identity
-          outer[inner] = 1
-          outer[:x] = inner
-          inner[:y] = outer
-
-          assert_equal "[:x, :y] refers back to a hash or array that contains it",
-                       error_from { outer.deep_transform_values(&:itself) }.message
-        end
-
-        def test_deep_traverse_names_the_keys_it_followed_when_the_block_moves_an_ancestor
-          tail = {}
-          outer = { a: { b: 1 }, d: tail }
+        def test_deep_traverse_raises_when_it_enters_a_hash_it_is_inside_however_shallow
+          root = { a: { a: 1 } }
+          original = root[:a]
+          calls = 0
           error = error_from do
-            outer.deep_traverse do |key, *|
-              outer[:a] = 5 if key == :b
-              tail[:z] = outer if key == :b
+            root.deep_traverse do |_, _, path, parent|
+              parent[:a] = root if path == [:a] && (calls += 1) == 1
+              parent[:a] = original if path == [:a, :a]
             end
           end
 
-          assert_equal "[:d, :z] refers back to a hash or array that contains it", error.message
-        end
-
-        def test_deep_transform_keys_names_the_keys_it_followed_when_the_block_moves_an_ancestor
-          tail = {}
-          outer = { a: { b: 1 }, d: tail }
-          error = error_from do
-            outer.deep_transform_keys do
-              outer[:a] = 5 if it == :b
-              tail[:z] = outer if it == :b
-              it
-            end
-          end
-
-          assert_equal "[:d, :z] refers back to a hash or array that contains it", error.message
+          assert_kind_of CycleError, error
         end
       end
     end

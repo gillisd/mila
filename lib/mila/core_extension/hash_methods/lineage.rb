@@ -2,34 +2,32 @@ module Mila
   module CoreExtension
     module HashMethods
       # Lineage is the line of hashes and arrays from the top of a nested structure down to where a walk has
-      # reached. The first one entered is the top. When the line holds the same hash or array twice it raises
-      # CycleError, naming the keys that lead from the top to where the line first repeats.
+      # reached. The first one entered is the top. Entering a hash or array that is already in the line raises
+      # CycleError, naming the keys that lead from the top to it.
       #
-      # Looking for a repeat costs a pass over the line, so it happens each time the line grows to 64, 128, 256
-      # and so on hashes and arrays: a cycle makes the line grow without end, so it is always found, and a walk
-      # of ordinary depth pays nothing for it. A walk that knows the key it followed passes it; otherwise the key
-      # is found, only when a cycle is, by looking for each hash or array in the `view` of the one above it: the
-      # hash or array itself, or the copy the walk goes through when a block could change the original under it.
+      # A walk that knows the key it followed passes it; otherwise the key is found, only when a cycle is, by
+      # looking for each hash or array in the `view` of the one above it: the hash or array itself, or a copy the
+      # walk takes before a block can change the original.
       #
       # ```
       # inner = { b: 1 }
       # outer = { a: inner }
       # inner[:c] = outer
       # lineage = Lineage.new
-      # 32.times { lineage.enter(outer) && lineage.enter(inner) }
-      # # raises CycleError: [:a, :c] refers back to a hash or array that contains it
+      # lineage.enter(outer)
+      # lineage.enter(inner)
+      # lineage.enter(outer) # raises CycleError: [:a, :c] refers back to a hash or array that contains it
       # ```
       #
       class Lineage
         UNNAMED = Object.new.freeze
-        FIRST_CHECK = 64
-        private_constant :UNNAMED, :FIRST_CHECK
+        private_constant :UNNAMED
 
         def initialize
           @line = []
+          @inside = Set.new.compare_by_identity
           @keys = []
           @views = []
-          @next_check = FIRST_CHECK
         end
 
         # Adds the value, reached under `key` when the walk knows it, to the line when it is a hash or array, and
@@ -71,10 +69,9 @@ module Mila
         # lineage.verify_outside(cyclic) # raises CycleError: [1] refers back to a hash or array that contains it
         # ```
         def verify_outside(value, key: UNNAMED)
-          return unless @line.any? { it.equal?(value) }
+          return unless @inside.include?(value)
 
-          push(value, key:, view: value)
-          raise_cycle(@line.size - 1)
+          raise CycleError, "#{trace(value, key:).inspect} refers back to a hash or array that contains it"
         end
 
         # Takes the hash or array entered last off the line again; with nothing in the line, does nothing.
@@ -85,7 +82,7 @@ module Mila
         # lineage.leave # => nil
         # ```
         def leave
-          @line.pop
+          @inside.delete(@line.pop)
           @keys.pop
           @views.pop
           nil
@@ -94,28 +91,19 @@ module Mila
         private
 
         def push(branch, key:, view:)
+          verify_outside(branch, key:)
           @line.push(branch)
+          @inside.add(branch)
           @keys.push(key)
           @views.push(view)
-          verify_acyclic if @line.size >= @next_check
           view
         end
 
-        def verify_acyclic
-          @next_check *= 2
-          seen = Set.new.compare_by_identity
-          repeat = @line.index { !seen.add?(it) }
-          raise_cycle(repeat) if repeat
-        end
-
-        def raise_cycle(repeat)
-          raise CycleError, "#{trace(repeat).inspect} refers back to a hash or array that contains it"
-        end
-
-        def trace(repeat)
-          (1..repeat).map do
-            key = @keys[it]
-            key.equal?(UNNAMED) ? Branch.find_key(@views[it - 1], value: @line[it]) : key
+        def trace(value, key:)
+          line = @line + [value]
+          names = @keys.drop(1) << key
+          names.each_with_index.map do |name, index|
+            name.equal?(UNNAMED) ? Branch.find_key(@views[index], value: line[index + 1]) : name
           end
         end
       end
