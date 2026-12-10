@@ -8,32 +8,44 @@ module Mila
       #
       # ```
       # hash = { a: { b: 1 } }
-      # Merge.new(hash).merge_into(hash.dup, with: { a: { c: 2 } }) # => {a: {b: 1, c: 2}}
-      # hash                                                        # => {a: {b: 1}}
+      # Merge.new.merge_copy_of(hash, with: { a: { c: 2 } }) # => {a: {b: 1, c: 2}}
+      # hash                                                 # => {a: {b: 1}}
       # ```
       #
       class Merge
-        # Starts a merge into `source`: `merge_into` is then given `source` itself, or a copy of it.
-        def initialize(source, &block)
-          @source = source
+        def initialize(&block)
           @block = block
         end
 
-        # Merges `with` into `target` and returns `target`.
+        # Merges `with` into `target`, in place, and returns `target`.
         #
         # ```
         # hash = { a: 1 }
-        # Merge.new(hash) { |_, x, y| x + y }.merge_into(hash, with: { a: 2 }) # => {a: 3}
+        # Merge.new { |_, x, y| x + y }.merge_into(hash, with: { a: 2 }) # => {a: 3}
+        # hash                                                           # => {a: 3}
         # ```
         def merge_into(target, with:)
+          start(target, with:, source: target)
+        end
+
+        # Returns a copy of `source` with `with` merged into it, leaving `source` alone.
+        #
+        # ```
+        # Merge.new.merge_copy_of({ a: { b: 1 } }, with: { a: { c: 2 } }) # => {a: {b: 1, c: 2}}
+        # ```
+        def merge_copy_of(source, with:)
+          start(source.dup, with:, source:)
+        end
+
+        private
+
+        def start(target, with:, source:)
           outer_trail = @trail
-          @trail = { [@source.__id__, with.__id__] => @source }
+          @trail = { [source.__id__, with.__id__] => source }
           merge_level(target, with:)
         ensure
           @trail = outer_trail
         end
-
-        private
 
         def merge_level(target, with:)
           target.merge!(with) do |key, own_value, other_value|

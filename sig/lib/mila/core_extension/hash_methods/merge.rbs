@@ -2,9 +2,11 @@ module Mila
   module CoreExtension
     module HashMethods
       class Merge
-        def initialize: (::Hash[untyped, untyped] source) ?{ (untyped key, untyped own_value, untyped other_value) -> untyped } -> void
+        def initialize: () ?{ (untyped key, untyped own_value, untyped other_value) -> untyped } -> void
 
         def merge_into: (::Hash[untyped, untyped] target, with: ::Hash[untyped, untyped]) -> ::Hash[untyped, untyped]
+
+        def merge_copy_of: (::Hash[untyped, untyped] source, with: ::Hash[untyped, untyped]) -> ::Hash[untyped, untyped]
       end
     end
   end
