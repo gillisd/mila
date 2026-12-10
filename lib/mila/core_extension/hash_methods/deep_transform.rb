@@ -101,20 +101,13 @@ module Mila
 
         def self.capture_entries(object)
           Branch.list_from(object).each_with_object({}.compare_by_identity) do |branch, entries|
-            entries[branch] = list_entries(branch)
+            entries[branch] = branch.dup
           end
         end
 
         def self.verify_untouched(entries_by_branch)
-          untouched = entries_by_branch.all? do |branch, entries|
-            current = list_entries(branch)
-            current.size == entries.size && current.zip(entries).all? { |now, before| now.equal?(before) }
-          end
+          untouched = entries_by_branch.all? { |branch, snapshot| branch == snapshot }
           raise ArgumentError, "the block changed a hash or array it is transforming" unless untouched
-        end
-
-        def self.list_entries(branch)
-          Branch.list_keys(branch).flat_map { [it, branch[it]] }
         end
 
         def self.verify_unfrozen(branches)
@@ -147,7 +140,7 @@ module Mila
           end
         end
         private_class_method :rebuild_keys, :rebuild_values, :rebuild_watching, :capture_entries,
-                             :verify_untouched, :list_entries, :verify_unfrozen, :rename_keys, :copy_leaves,
+                             :verify_untouched, :verify_unfrozen, :rename_keys, :copy_leaves,
                              :build_empty
       end
     end

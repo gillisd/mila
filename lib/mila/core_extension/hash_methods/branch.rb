@@ -89,7 +89,11 @@ module Mila
         end
 
         def self.verify_below(branch, lineage:, finished:)
-          list_keys(branch).each { verify_entry(branch[it], key: it, lineage:, finished:) }
+          list_keys(branch).each do
+            case branch[it]
+            when Branch then verify_entry(branch[it], key: it, lineage:, finished:)
+            end
+          end
         end
 
         def self.verify_entry(value, key:, lineage:, finished:)

@@ -37,7 +37,7 @@ module Mila
         # ```
         def follow(value, key:, &)
           case value
-          when Branch then enter(value, key:, &)
+          when ::Hash, ::Array then enter(value, key:, &)
           else yield
           end
         end
