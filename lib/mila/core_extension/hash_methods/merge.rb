@@ -19,19 +19,14 @@ module Mila
           @trail = { [source.__id__, with.__id__] => source }
         end
 
-        # Merges `with` into `target`, the source hash itself or a copy of it, and returns `target`.
+        # Merges `with`, the hash given to `new` unless another is passed, into `target`, the source hash or a
+        # copy of it, and returns `target`.
         #
         # ```
         # hash = { a: 1 }
         # Merge.new(hash, with: { a: 2 }) { |_, x, y| x + y }.merge_into(hash) # => {a: 3}
         # ```
-        def merge_into(target)
-          merge_level(target, with: @with)
-        end
-
-        private
-
-        def merge_level(target, with:)
+        def merge_into(target, with: @with)
           target.merge!(with) do |key, own_value, other_value|
             next(@block ? @block.call(key, own_value, other_value) : other_value) unless
               own_value.is_a?(::Hash) && other_value.is_a?(::Hash)
@@ -40,9 +35,11 @@ module Mila
             raise CycleError, describe_cycle(own_value) if @trail.key?(pair)
 
             @trail[pair] = own_value
-            merge_level(own_value.dup, with: other_value).tap { @trail.delete(pair) }
+            merge_into(own_value.dup, with: other_value).tap { @trail.delete(pair) }
           end
         end
+
+        private
 
         def describe_cycle(source)
           "#{trace(source).inspect} refers back to a hash or array that contains it"

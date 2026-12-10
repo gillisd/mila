@@ -133,6 +133,15 @@ module Mila
         def test_cycle_error_is_a_mila_error
           assert_equal Mila::Error, CycleError.superclass
         end
+
+        def test_message_names_a_key_the_cycle_runs_through
+          hash = {}
+          key = { h: hash }
+          hash[key] = 1
+
+          assert_equal "[#{key.inspect}, :h] refers back to a hash or array that contains it",
+                       error_from { hash.deep_dup }.message
+        end
       end
     end
   end

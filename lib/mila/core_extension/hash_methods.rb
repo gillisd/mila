@@ -70,7 +70,7 @@ module Mila
       def deep_merge(other, &)
         Argument.verify_hash(other, name: :deep_merge)
 
-        DeepMerge.merge(self, with: other, &)
+        Merge.new(self, with: other, &).merge_into(dup)
       end
 
       # Merges `other` into the hash recursively, in place, and returns the hash. Nested hashes are replaced by
@@ -84,7 +84,7 @@ module Mila
       def deep_merge!(other, &)
         Argument.verify_hash(other, name: :deep_merge!)
 
-        DeepMerge.merge!(self, with: other, &)
+        Merge.new(self, with: other, &).merge_into(self)
       end
 
       # Returns a copy of the hash that shares nothing with it: nested hashes, arrays and values are copied too.
@@ -142,9 +142,9 @@ module Mila
       end
 
       # Converts every key with the block in place, nested ones included, and returns the hash. Nothing changes
-      # when the block raises or a nested hash is frozen. The block must not change what it converts: if it does,
-      # this raises ArgumentError and changes nothing itself. Unlike with `deep_transform_keys`, a hash that
-      # compares keys by identity still does afterwards.
+      # when the block raises or a nested hash is frozen. The block must leave what it converts as it found it:
+      # otherwise, this raises ArgumentError and changes nothing itself. Unlike with `deep_transform_keys`, a
+      # hash that compares keys by identity still does afterwards.
       #
       # ```
       # hash = { person: { name: "Rob" } }
@@ -171,8 +171,8 @@ module Mila
       end
 
       # Converts every leaf value with the block in place, nested ones included, and returns the hash. Nothing
-      # changes when the block raises or a nested hash or array is frozen. The block must not change what it
-      # converts: if it does, this raises ArgumentError and changes nothing itself.
+      # changes when the block raises or a nested hash or array is frozen. The block must leave what it converts
+      # as it found it: otherwise, this raises ArgumentError and changes nothing itself.
       #
       # ```
       # hash = { person: { name: "Rob" } }

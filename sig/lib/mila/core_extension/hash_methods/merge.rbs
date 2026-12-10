@@ -4,7 +4,7 @@ module Mila
       class Merge
         def initialize: (::Hash[untyped, untyped] source, with: ::Hash[untyped, untyped]) ?{ (untyped key, untyped own_value, untyped other_value) -> untyped } -> void
 
-        def merge_into: (::Hash[untyped, untyped] target) -> ::Hash[untyped, untyped]
+        def merge_into: (::Hash[untyped, untyped] target, ?with: ::Hash[untyped, untyped]) -> ::Hash[untyped, untyped]
       end
     end
   end

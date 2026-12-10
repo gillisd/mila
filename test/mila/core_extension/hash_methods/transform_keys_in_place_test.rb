@@ -169,6 +169,17 @@ module Mila
             end
           end
         end
+
+        def test_deep_transform_keys_bang_refuses_a_block_that_makes_a_hash_compare_by_identity
+          inner = { "b" => 1 }
+
+          assert_raises(ArgumentError) do
+            { a: inner }.deep_transform_keys! do
+              inner.compare_by_identity
+              it
+            end
+          end
+        end
       end
     end
   end

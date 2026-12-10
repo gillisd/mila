@@ -83,7 +83,8 @@ module Mila
           listed.keys
         end
 
-        # Returns the key or index under which the hash or array holds that very value, or nil.
+        # Returns the key or index under which the hash or array holds that very value, or the key that is that
+        # very value, or nil.
         #
         # ```
         # inner = [1]
@@ -92,7 +93,7 @@ module Mila
         # ```
         def self.find_key(branch, value:)
           case branch
-          when ::Hash then branch.find { |_, held| held.equal?(value) }&.first
+          when ::Hash then branch.find { |key, held| held.equal?(value) || key.equal?(value) }&.first
           else branch.index { it.equal?(value) }
           end
         end

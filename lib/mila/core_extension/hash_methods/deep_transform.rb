@@ -22,8 +22,8 @@ module Mila
 
         # Converts every hash key inside the object with the block, in place, and returns the object. The block
         # runs for every key before any hash changes, so nothing changes when it raises or a hash is frozen.
-        # Where two keys convert to the same key, the later one wins, as with `transform_keys`. The block must not
-        # change what it converts: if it does, this raises ArgumentError and changes nothing itself.
+        # Where two keys convert to the same key, the later one wins, as with `transform_keys`. The block must leave
+        # what it converts as it found it: otherwise, this raises ArgumentError and changes nothing itself.
         #
         # ```
         # hash = { a: [{ b: 1 }] }
@@ -52,8 +52,8 @@ module Mila
 
         # Converts every leaf value inside the object with the block, in place, and returns the object. The
         # block runs for every value before anything changes, so nothing changes when it raises or a hash or
-        # array is frozen. The block must not change what it converts: if it does, this raises ArgumentError and
-        # changes nothing itself.
+        # array is frozen. The block must leave what it converts as it found it: otherwise, this raises
+        # ArgumentError and changes nothing itself.
         #
         # ```
         # hash = { a: [1, { b: 2 }] }
@@ -90,17 +90,36 @@ module Mila
         def self.copy_leaves(object, from:, copied: Set.new.compare_by_identity)
           return unless copied.add?(object)
 
-          Branch.list_keys(object).each do
-            case object[it]
-            when Branch then copy_leaves(object[it], from: from[it], copied:)
-            else object[it] = from[it]
+          values = list_values(object)
+          converted = list_values(from)
+          values.each_index do
+            case values[it]
+            when ::Hash, ::Array then copy_leaves(values[it], from: converted[it], copied:)
+            else values[it] = converted[it]
             end
+          end
+          restore(object, values:)
+        end
+
+        def self.list_values(branch)
+          case branch
+          when ::Hash then branch.values
+          else branch.dup
+          end
+        end
+
+        def self.restore(branch, values:)
+          case branch
+          when ::Hash
+            index = -1
+            branch.transform_values! { values[index += 1] }
+          else branch.replace(values)
           end
         end
 
         private_class_method :rebuild_watching,
                              :verify_unfrozen, :rename_keys,
-                             :copy_leaves
+                             :copy_leaves, :list_values, :restore
       end
     end
   end

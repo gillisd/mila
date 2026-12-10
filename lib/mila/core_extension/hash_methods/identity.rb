@@ -1,8 +1,9 @@
 module Mila
   module CoreExtension
     module HashMethods
-      # Identity records which objects every hash and array inside an object holds, in order, so a bang
-      # transform can tell whether its block changed any of them. It compares object ids and never calls `==`.
+      # Identity records what every hash and array inside an object holds, so a bang transform can tell whether
+      # its block left any of them changed. It keeps the keys and values themselves, in order, along with how each
+      # hash compares keys and its default, and compares them with `equal?`, never `==`.
       #
       # ```
       # hash = { a: [1] }
@@ -13,34 +14,39 @@ module Mila
       # ```
       #
       module Identity
-        # Returns, for every hash and array inside the object, the ids of its keys and values in order.
+        # Returns, for every hash and array inside the object, what it holds now.
         #
         # ```
         # Identity.record({ a: 1 }).size # => 1
         # ```
         def self.record(object)
           Branch.list_from(object).each_with_object({}.compare_by_identity) do |branch, recorded|
-            recorded[branch] = list_ids(branch)
+            recorded[branch] = take_contents(branch)
           end
         end
 
-        # Raises ArgumentError unless every hash and array still holds what `record` found in it.
+        # Raises ArgumentError unless every hash and array holds what `record` found in it.
         #
         # ```
         # Identity.verify_unchanged(Identity.record({ a: 1 })) # => nil
         # ```
         def self.verify_unchanged(recorded)
-          unchanged = recorded.all? { |branch, ids| list_ids(branch) == ids }
+          unchanged = recorded.all? { |branch, contents| same_contents?(take_contents(branch), contents:) }
           raise ArgumentError, "the block changed a hash or array it is transforming" unless unchanged
         end
 
-        def self.list_ids(branch)
+        def self.take_contents(branch)
           case branch
-          when ::Hash then branch.keys.map!(&:__id__).concat(branch.values.map!(&:__id__))
-          else branch.map(&:__id__)
+          when ::Hash
+            [branch.compare_by_identity?, branch.default_proc, branch.default].concat(branch.keys, branch.values)
+          else branch.dup
           end
         end
-        private_class_method :list_ids
+
+        def self.same_contents?(current, contents:)
+          current.size == contents.size && current.each_index.all? { current[it].equal?(contents[it]) }
+        end
+        private_class_method :take_contents, :same_contents?
       end
     end
   end

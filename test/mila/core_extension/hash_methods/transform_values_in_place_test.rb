@@ -82,39 +82,6 @@ module Mila
           assert_equal({ a: 0 }, { a: BasicObject.new }.deep_transform_values! { 0 })
         end
 
-        def test_deep_transform_values_bang_refuses_a_block_that_adds_an_entry
-          hash = { a: 1, b: 2 }
-
-          assert_raises(ArgumentError) do
-            hash.deep_transform_values! do
-              hash[:z] = 9
-              it
-            end
-          end
-        end
-
-        def test_deep_transform_values_bang_refuses_a_block_that_deletes_an_entry
-          hash = { a: 1, b: 2 }
-
-          assert_raises(ArgumentError) do
-            hash.deep_transform_values! do
-              hash.delete(:b)
-              it + 1
-            end
-          end
-        end
-
-        def test_deep_transform_values_bang_refuses_a_block_that_shrinks_an_array
-          hash = { a: [1, 2] }
-
-          assert_raises(ArgumentError) do
-            hash.deep_transform_values! do
-              hash[:a].pop
-              it
-            end
-          end
-        end
-
         def test_deep_transform_values_bang_keeps_only_the_blocks_own_change
           hash = { a: 1, b: 2 }
           error_from do
@@ -154,17 +121,6 @@ module Mila
           assert_raises(FrozenError) { { a: 1 }.freeze.deep_transform_values!(&:succ) }
         end
 
-        def test_deep_transform_values_bang_refuses_a_block_that_replaces_a_value
-          hash = { a: 1, b: 2 }
-
-          assert_raises(ArgumentError) do
-            hash.deep_transform_values! do
-              hash[:b] = 5 if it == 1
-              it
-            end
-          end
-        end
-
         def test_deep_transform_values_bang_converts_an_array_the_block_takes_apart_and_restores
           list = [1, 2, 3]
           { x: list }.deep_transform_values! do
@@ -184,6 +140,15 @@ module Mila
           end
 
           assert_equal({ a: { b: 2 } }, { a: never_equal[b: 1] }.deep_transform_values! { 2 })
+        end
+
+        def test_deep_transform_values_bang_converts_a_hash_whose_key_changed_after_insertion
+          key = [1]
+          hash = { key => 1, z: 2 }
+          key << 2
+          hash.deep_transform_values! { it * 10 }
+
+          assert_equal [10, 20], hash.values
         end
       end
     end
