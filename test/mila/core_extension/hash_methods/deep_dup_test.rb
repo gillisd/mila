@@ -129,6 +129,14 @@ module Mila
 
           assert_empty hash.deep_dup[:a][:missing]
         end
+
+        def test_hash_deep_dup_keeps_the_key_order
+          assert_equal [[1], :b], { [1] => 1, b: 2 }.deep_dup.keys
+        end
+
+        def test_hash_deep_dup_keeps_comparing_by_identity
+          assert_predicate({}.compare_by_identity.deep_dup, :compare_by_identity?)
+        end
       end
     end
   end

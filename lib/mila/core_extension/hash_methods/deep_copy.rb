@@ -34,12 +34,8 @@ module Mila
         end
 
         def self.copy_hash(hash)
-          hash.dup.tap do |result|
-            hash.each_pair do |key, value|
-              copied_key = copy_key(key)
-              result.delete(key) unless copied_key.equal?(key)
-              result[copied_key] = duplicate(value)
-            end
+          hash.each_pair.with_object(hash.dup.clear) do |(key, value), copy|
+            copy[copy_key(key)] = duplicate(value)
           end
         end
 
