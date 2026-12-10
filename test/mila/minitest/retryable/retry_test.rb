@@ -75,6 +75,14 @@ module Mila
           assert_includes out, "#test_flaky failed: failure 2. Retrying. Attempt 2 of 2"
         end
 
+        def test_run_announces_a_message_ending_in_a_period_with_one_period
+          test = Flaky.new(passes_on: 9)
+          test.failures = [::Minitest::Assertion.new("Expected 1 to be success?.")]
+          out, = capture_io { Retry.new(test).run }
+
+          assert_includes out, "failed: Expected 1 to be success?. Retrying. Attempt 1 of 2"
+        end
+
         def test_due
           assert_predicate Retry.new(Flaky.new(passes_on: 2)), :due?
         end

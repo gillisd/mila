@@ -26,7 +26,7 @@ orders = [{ id: 1, total: 20 }, { id: 2, total: 35 }]
 
 orders.to_csv                    # => "id,total\n1,20\n2,35\n"
 orders.to_tsv(headers: false)    # => "1\t20\n2\t35\n"
-orders.to_csv_table              # => #<CSV::Table>
+orders.to_csv_table.headers      # => [:id, :total]
 orders.write_csv($stdout, headers: [:order, :amount])
 ```
 

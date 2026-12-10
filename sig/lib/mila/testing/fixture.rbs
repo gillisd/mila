@@ -5,7 +5,7 @@ module Mila
 
       FORMATS: Hash[Symbol, Symbol]
 
-      type format = :auto | :string | :json
+      type format = :auto | :string | :json | :jsonl
 
       def self.included: (Module base) -> void
 
