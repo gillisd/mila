@@ -59,6 +59,14 @@ module Mila
 
           assert_empty hash[:missing]
         end
+
+        def test_reverse_merge_refuses_nil
+          assert_raises(ArgumentError) { {}.reverse_merge(nil) }
+        end
+
+        def test_reverse_merge_bang_refuses_nil
+          assert_raises(ArgumentError) { {}.reverse_merge!(nil) }
+        end
       end
     end
   end

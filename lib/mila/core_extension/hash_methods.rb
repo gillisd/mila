@@ -65,6 +65,8 @@ module Mila
       # { a: 1, b: { c: 1 } }.deep_merge(a: 2, b: { c: 2 }) { |_, x, y| x + y } # => {a: 3, b: {c: 3}}
       # ```
       def deep_merge(other, &)
+        raise ArgumentError, "deep_merge needs a hash, not #{other.inspect}" unless other.is_a?(::Hash)
+
         DeepMerge.merge!(dup, with: other, &)
       end
 
@@ -77,6 +79,8 @@ module Mila
       # hash # => {a: {b: 1, c: 2}}
       # ```
       def deep_merge!(other, &)
+        raise ArgumentError, "deep_merge! needs a hash, not #{other.inspect}" unless other.is_a?(::Hash)
+
         DeepMerge.merge!(self, with: other, &)
       end
 
@@ -98,6 +102,8 @@ module Mila
       # { size: 10 }.reverse_merge(size: 25, velocity: 10) # => {size: 10, velocity: 10}
       # ```
       def reverse_merge(other)
+        raise ArgumentError, "reverse_merge needs a hash, not #{other.inspect}" unless other.is_a?(::Hash)
+
         other.merge(self)
       end
 
@@ -114,6 +120,8 @@ module Mila
       # counts[:missing] # => 0
       # ```
       def reverse_merge!(other)
+        raise ArgumentError, "reverse_merge! needs a hash, not #{other.inspect}" unless other.is_a?(::Hash)
+
         replace(reverse_merge(other))
       end
 

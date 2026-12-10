@@ -4,6 +4,8 @@ module Mila
   module CoreExtension
     module HashMethods
       class DeepMergeTest < ::Minitest::Test
+        include Support::Rescue
+
         using Refinements::Hash
 
         def setup
@@ -87,6 +89,18 @@ module Mila
 
         def test_deep_merge_block_settles_hash_against_scalar
           assert_equal({ a: :settled }, { a: { b: 1 } }.deep_merge(a: 1) { :settled })
+        end
+
+        def test_deep_merge_refuses_nil
+          assert_raises(ArgumentError) { {}.deep_merge(nil) }
+        end
+
+        def test_deep_merge_bang_refuses_nil
+          assert_raises(ArgumentError) { {}.deep_merge!(nil) }
+        end
+
+        def test_deep_merge_names_what_it_was_given
+          assert_equal "deep_merge needs a hash, not nil", error_from { {}.deep_merge(nil) }.message
         end
       end
     end
