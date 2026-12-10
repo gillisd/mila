@@ -2,58 +2,61 @@ module Mila
   module CoreExtension
     module HashMethods
       # Lineage is the line of hashes and arrays from the top of a nested structure down to where a walk has
-      # reached. The first one entered is the top. Entering a hash or array already in the line raises CycleError,
-      # naming the keys that lead to it.
+      # reached, with the key or index the walk followed into each. The first one entered is the top, and its key
+      # is not part of the path. Entering a hash or array already in the line raises CycleError, naming the keys
+      # that lead to it.
       #
       # ```
       # inner = { b: 1 }
       # outer = { a: inner }
       # inner[:c] = outer
       # lineage = Lineage.new
-      # lineage.enter(outer)
-      # lineage.enter(inner)
-      # lineage.enter(outer) # raises CycleError: [:a, :c] refers back to a hash or array that contains it
+      # lineage.enter(outer, key: nil)
+      # lineage.enter(inner, key: :a)
+      # lineage.enter(outer, key: :c) # raises CycleError: [:a, :c] refers back to a hash or array that contains it
       # ```
       #
       class Lineage
         def initialize
           @ancestors = Set.new.compare_by_identity
+          @keys = []
         end
 
-        # Adds the value to the line when it is a hash or array, and ignores any other value. Raises CycleError
-        # when the value is already in the line.
+        # Adds the value, reached under `key`, to the line when it is a hash or array, and ignores any other
+        # value. Raises CycleError when the value is already in the line.
         #
         # ```
         # cyclic = {}
         # cyclic[:a] = cyclic
         # lineage = Lineage.new
-        # lineage.enter(cyclic)
-        # lineage.enter(cyclic) # raises CycleError: [:a] refers back to a hash or array that contains it
-        # lineage.enter(1)      # => nil
+        # lineage.enter(cyclic, key: nil)
+        # lineage.enter(cyclic, key: :a) # raises CycleError: [:a] refers back to a hash or array that contains it
+        # lineage.enter(1, key: :b)      # => nil
         # ```
-        def enter(value)
+        def enter(value, key:)
           case value
           when ::Hash, ::Array
-            verify_outside(value)
+            verify_outside(value, key:)
+            @keys.push(key) unless @ancestors.empty?
             @ancestors.add(value)
             nil
           end
         end
 
-        # Raises CycleError when the value is in the line.
+        # Raises CycleError when the value, reached under `key`, is in the line.
         #
         # ```
         # cyclic = [1]
         # cyclic << cyclic
         # lineage = Lineage.new
-        # lineage.enter(cyclic)
-        # lineage.verify_outside([2])       # => nil
-        # lineage.verify_outside(cyclic[1]) # raises CycleError: [1] refers back to a hash or array that contains it
+        # lineage.enter(cyclic, key: nil)
+        # lineage.verify_outside([2], key: 0)    # => nil
+        # lineage.verify_outside(cyclic, key: 1) # raises CycleError: [1] refers back to ...
         # ```
-        def verify_outside(value)
+        def verify_outside(value, key:)
           return unless @ancestors.include?(value)
 
-          raise CycleError, "#{trace(value).inspect} refers back to a hash or array that contains it"
+          raise CycleError, "#{(@keys + [key]).inspect} refers back to a hash or array that contains it"
         end
 
         # Takes the value, the last one entered, off the line again.
@@ -61,21 +64,16 @@ module Mila
         # ```
         # list = [1]
         # lineage = Lineage.new
-        # lineage.enter(list)
+        # lineage.enter(list, key: nil)
         # lineage.leave(list) # => nil
         # ```
         def leave(value)
           case value
           when ::Hash, ::Array
             @ancestors.delete(value)
+            @keys.pop unless @ancestors.empty?
             nil
           end
-        end
-
-        private
-
-        def trace(value)
-          (@ancestors.to_a << value).each_cons(2).map { |parent, child| Branch.find_key(parent, value: child) }
         end
       end
     end

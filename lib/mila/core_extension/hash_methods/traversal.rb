@@ -24,7 +24,7 @@ module Mila
         # # [:a, [:top, :a]]
         # ```
         def visit(object, path:)
-          @lineage.enter(object)
+          @lineage.enter(object, key: path.last)
           Branch.list_keys(object).each do
             next unless Branch.holds_key?(object, key: it)
 

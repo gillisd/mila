@@ -75,7 +75,7 @@ module Mila
         def self.list_from(object)
           listed = {}.compare_by_identity
           stack = [[object, list_children(object)]]
-          lineage = Lineage.new.tap { it.enter(object) }
+          lineage = Lineage.new.tap { it.enter(object, key: nil) }
           case object
           when Branch then listed[object] = true
           end
@@ -83,44 +83,34 @@ module Mila
           listed.keys
         end
 
-        # Returns the key or index under which the hash or array holds that very value, failing that the key that
-        # is that very value, or else nil.
-        #
-        # ```
-        # inner = [1]
-        # Branch.find_key({ a: [1], b: inner }, value: inner) # => :b
-        # Branch.find_key([0, inner], value: inner)           # => 1
-        # ```
-        def self.find_key(branch, value:)
-          case branch
-          when ::Hash
-            holding = branch.find { |_, held| held.equal?(value) }
-            holding ? holding.first : branch.each_key.find { it.equal?(value) }
-          else branch.index { it.equal?(value) }
-          end
-        end
-
         def self.advance(stack, lineage:, listed:)
           _, children = stack.last
           return lineage.leave(stack.pop.first) if children.empty?
 
-          child = children.pop
-          return lineage.verify_outside(child) if listed.key?(child)
+          key, child = children.pop
+          return lineage.verify_outside(child, key:) if listed.key?(child)
 
-          lineage.enter(child)
+          lineage.enter(child, key:)
           listed[child] = true
           stack.push([child, list_children(child)])
         end
 
         def self.list_children(object)
-          values = case object
-                   when ::Hash then object.values
-                   when ::Array then object
-                   else []
-                   end
-          values.grep(::Hash).concat(values.grep(::Array))
+          case object
+          when ::Hash then object.filter_map { |key, value| [key, value] if branch_value?(value) }
+          when ::Array then object.each_index.filter_map { [it, object[it]] if branch_value?(object[it]) }
+          else []
+          end
         end
-        private_class_method :advance, :list_children
+
+        def self.branch_value?(value)
+          case value
+          when ::Hash, ::Array then true
+          else false
+          end
+        end
+
+        private_class_method :advance, :list_children, :branch_value?
       end
     end
   end

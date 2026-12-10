@@ -38,8 +38,8 @@ module Mila
           case object
           when ::Hash then copy_hash(object)
           when ::Array
-            @lineage.enter(object)
-            object.map { copy(it) }.tap { @lineage.leave(object) }
+            @lineage.enter(object, key: @key)
+            Array.new(object.size) { copy(object[@key = it]) }.tap { @lineage.leave(object) }
           else copy_leaf(object)
           end
         end
@@ -47,16 +47,20 @@ module Mila
         private
 
         def copy_hash(hash)
-          @lineage.enter(hash)
+          @lineage.enter(hash, key: @key)
           result = hash.dup.clear
-          keys_kept = hash.compare_by_identity?
-          hash.each_pair { |key, value| result[keys_kept ? key : copy_key(key)] = copy(value) }
+          hash.each_pair do |key, value|
+            @key = key
+            copied_key = copy_key(key, from: hash)
+            @key = key
+            result[copied_key] = copy(value)
+          end
           @lineage.leave(hash)
           result
         end
 
-        def copy_key(key)
-          key.is_a?(::String) || key.is_a?(::Symbol) ? key : copy(key)
+        def copy_key(key, from:)
+          from.compare_by_identity? || key.is_a?(::String) || key.is_a?(::Symbol) ? key : copy(key)
         end
 
         def copy_leaf(object)

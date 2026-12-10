@@ -65,15 +65,6 @@ module Mila
 
           assert_raises(CycleError) { Branch.list_from(cyclic) }
         end
-
-        def test_find_key_prefers_the_key_holding_the_value_over_the_value_as_a_key
-          inner = {}
-          hash = {}.compare_by_identity
-          hash[inner] = 1
-          hash[:x] = inner
-
-          assert_equal :x, Branch.find_key(hash, value: inner)
-        end
       end
     end
   end

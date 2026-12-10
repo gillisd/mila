@@ -14,7 +14,6 @@ module Mila
 
         def self.list_from: (untyped object) -> Array[branch]
 
-        def self.find_key: (branch branch, value: untyped) -> untyped
       end
     end
   end

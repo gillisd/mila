@@ -4,9 +4,9 @@ module Mila
       class Lineage
         def initialize: () -> void
 
-        def enter: (untyped value) -> nil
+        def enter: (untyped value, key: untyped) -> nil
 
-        def verify_outside: (untyped value) -> nil
+        def verify_outside: (untyped value, key: untyped) -> nil
 
         def leave: (untyped value) -> nil
       end
