@@ -1,4 +1,5 @@
 require_relative "../../../test_helper"
+require "singleton"
 
 module Mila
   module CoreExtension
@@ -157,6 +158,12 @@ module Mila
           hash[key] = 1
 
           assert_equal 1, hash.deep_dup[key]
+        end
+
+        def test_hash_deep_dup_keeps_a_singleton_instance
+          single = Class.new { include ::Singleton }.instance
+
+          assert_same single, { a: single }.deep_dup[:a]
         end
       end
     end

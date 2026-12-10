@@ -1,3 +1,5 @@
+require "singleton"
+
 module Mila
   module CoreExtension
     module HashMethods
@@ -13,8 +15,9 @@ module Mila
       #
       class DeepCopy
         # Returns a deep copy of the object. Hashes and arrays are copied all the way down and other objects
-        # with `dup`. Named classes and modules, singleton classes and methods come back as they are, as in
-        # Active Support. A hash that compares keys by identity keeps its keys, so they still find their values.
+        # with `dup`. Named classes and modules, singleton classes and instances of a Singleton class come back as
+        # they are, as in Active Support, and so do methods. A hash that compares keys by identity keeps its keys,
+        # so they still find their values.
         #
         # ```
         # DeepCopy.copy({ a: [{ b: "c" }] })        # => {a: [{b: "c"}]}
@@ -68,7 +71,7 @@ module Mila
 
         def uncopyable?(object)
           case object
-          when ::Method, ::UnboundMethod then true
+          when ::Method, ::UnboundMethod, ::Singleton then true
           when ::Module then object.singleton_class? || !object.name.nil?
           else false
           end
