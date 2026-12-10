@@ -19,6 +19,7 @@ module Mila
         # # [0, 1, [:a, 0]]
         # ```
         def self.traverse(object, &)
+          Branch.verify_acyclic(object)
           walk(object, path: [], &)
         end
 

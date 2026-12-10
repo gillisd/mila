@@ -61,6 +61,35 @@ module Mila
           else []
           end
         end
+
+        # Raises CycleError when a hash or array inside the object contains one of the hashes or arrays it sits
+        # in. The same hash or array reached by two paths is fine.
+        #
+        # ```
+        # shared = { x: 1 }
+        # Branch.verify_acyclic({ a: shared, b: [shared] }) # => nil
+        #
+        # cyclic = {}
+        # cyclic[:a] = cyclic
+        # Branch.verify_acyclic(cyclic) # raises CycleError: [:a] refers back to a hash or array that contains it
+        # ```
+        def self.verify_acyclic(object)
+          verify_below(object, path: [], ancestors: Set.new.compare_by_identity.add(object))
+          nil
+        end
+
+        def self.verify_below(branch, path:, ancestors:)
+          list_keys(branch).each do
+            case branch[it]
+            when Branch
+              raise CycleError, "#{(path + [it]).inspect} refers back to a hash or array that contains it" if
+                ancestors.include?(branch[it])
+
+              verify_below(branch[it], path: path + [it], ancestors: ancestors.dup.add(branch[it]))
+            end
+          end
+        end
+        private_class_method :verify_below
       end
     end
   end

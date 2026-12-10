@@ -21,9 +21,14 @@ module Mila
         # DeepCopy.copy(Object.new.singleton_class) # => #<Class:#<Object:0x...>>, the same class
         # ```
         def self.copy(object)
+          Branch.verify_acyclic(object)
+          duplicate(object)
+        end
+
+        def self.duplicate(object)
           case object
           when ::Hash then copy_hash(object)
-          when ::Array then object.map { copy(it) }
+          when ::Array then object.map { duplicate(it) }
           else copy_leaf(object)
           end
         end
@@ -33,13 +38,13 @@ module Mila
             hash.each_pair do |key, value|
               copied_key = copy_key(key)
               result.delete(key) unless copied_key.equal?(key)
-              result[copied_key] = copy(value)
+              result[copied_key] = duplicate(value)
             end
           end
         end
 
         def self.copy_key(key)
-          key.is_a?(::String) || key.is_a?(::Symbol) ? key : copy(key)
+          key.is_a?(::String) || key.is_a?(::Symbol) ? key : duplicate(key)
         end
 
         def self.copy_leaf(object)
@@ -53,7 +58,7 @@ module Mila
           else false
           end
         end
-        private_class_method :copy_hash, :copy_key, :copy_leaf, :uncopyable?
+        private_class_method :duplicate, :copy_hash, :copy_key, :copy_leaf, :uncopyable?
       end
     end
   end

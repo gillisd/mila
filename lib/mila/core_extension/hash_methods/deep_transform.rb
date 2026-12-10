@@ -18,14 +18,8 @@ module Mila
         # DeepTransform.transform_keys({ a: { b: 1 } }, &:to_s) # => {"a" => {"b" => 1}}
         # ```
         def self.transform_keys(object, &)
-          case object
-          when ::Hash
-            object.each_with_object(build_empty(object)) do |(key, value), copy|
-              copy[yield(key)] = transform_keys(value, &)
-            end
-          when ::Array then object.map { transform_keys(it, &) }
-          else object
-          end
+          Branch.verify_acyclic(object)
+          rebuild_keys(object, &)
         end
 
         # Converts every hash key inside the object with the block, in place, and returns the object. The block
@@ -38,6 +32,7 @@ module Mila
         # hash # => {"a" => [{"b" => 1}]}
         # ```
         def self.transform_keys!(object)
+          Branch.verify_acyclic(object)
           renamed = list_hashes(object).each_with_object({}.compare_by_identity) do |hash, keys_by_hash|
             keys_by_hash[hash] = hash.keys.map { yield(it) }
           end
@@ -52,11 +47,8 @@ module Mila
         # DeepTransform.transform_values({ a: [1, { b: 2 }] }) { it * 10 } # => {a: [10, {b: 20}]}
         # ```
         def self.transform_values(object, &)
-          case object
-          when ::Hash then object.dup.transform_values! { transform_values(it, &) }
-          when ::Array then object.map { transform_values(it, &) }
-          else yield(object)
-          end
+          Branch.verify_acyclic(object)
+          rebuild_values(object, &)
         end
 
         # Converts every leaf value inside the object with the block, in place, and returns the object. The
@@ -73,6 +65,25 @@ module Mila
           verify_unfrozen(Branch.list_from(object))
           copy_leaves(object, from: converted)
           object
+        end
+
+        def self.rebuild_keys(object, &)
+          case object
+          when ::Hash
+            object.each_with_object(build_empty(object)) do |(key, value), copy|
+              copy[yield(key)] = rebuild_keys(value, &)
+            end
+          when ::Array then object.map { rebuild_keys(it, &) }
+          else object
+          end
+        end
+
+        def self.rebuild_values(object, &)
+          case object
+          when ::Hash then object.dup.transform_values! { rebuild_values(it, &) }
+          when ::Array then object.map { rebuild_values(it, &) }
+          else yield(object)
+          end
         end
 
         def self.list_hashes(object)
@@ -108,7 +119,8 @@ module Mila
             copy.default_proc = hash.default_proc if hash.default_proc
           end
         end
-        private_class_method :list_hashes, :verify_unfrozen, :rename_keys, :copy_leaves, :build_empty
+        private_class_method :rebuild_keys, :rebuild_values, :list_hashes, :verify_unfrozen, :rename_keys,
+                             :copy_leaves, :build_empty
       end
     end
   end

@@ -16,10 +16,16 @@ module Mila
         # DeepMerge.merge!({ a: 1, b: { c: 1 } }, with: { a: 2, b: { c: 2 } }) # => {a: 2, b: {c: 2}}
         # DeepMerge.merge!({ a: 1 }, with: { a: 2 }) { |_, x, y| x + y }     # => {a: 3}
         # ```
-        def self.merge!(hash, with:, &block)
+        def self.merge!(hash, with:, &)
+          Branch.verify_acyclic(hash)
+          Branch.verify_acyclic(with)
+          merge_into(hash, with:, &)
+        end
+
+        def self.merge_into(hash, with:, &block)
           hash.merge!(with) do |key, own_value, other_value|
             if own_value.is_a?(::Hash) && other_value.is_a?(::Hash)
-              merge!(own_value.dup, with: other_value, &block)
+              merge_into(own_value.dup, with: other_value, &block)
             elsif block
               yield(key, own_value, other_value)
             else
@@ -27,6 +33,7 @@ module Mila
             end
           end
         end
+        private_class_method :merge_into
       end
     end
   end

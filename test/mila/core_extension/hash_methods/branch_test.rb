@@ -45,6 +45,12 @@ module Mila
 
           assert_same inner, Branch.list_from({ a: inner }).last
         end
+
+        def test_verify_acyclic_passes_a_branch_reached_twice
+          shared = { x: 1 }
+
+          assert_nil Branch.verify_acyclic({ a: shared, b: [shared] })
+        end
       end
     end
   end

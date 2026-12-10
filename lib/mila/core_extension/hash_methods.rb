@@ -9,6 +9,10 @@ module Mila
     #
     # { "userInfo" => { "firstName" => "Rob" } }.deep_underscore_keys.deep_symbolize_keys
     # # => {user_info: {first_name: "Rob"}}
+    #
+    # hash = {}
+    # hash[:self] = hash
+    # hash.deep_dup # raises Mila::CoreExtension::HashMethods::CycleError
     # ```
     #
     module HashMethods
