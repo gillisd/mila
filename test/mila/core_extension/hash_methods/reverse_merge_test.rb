@@ -67,6 +67,14 @@ module Mila
         def test_reverse_merge_bang_refuses_nil
           assert_raises(ArgumentError) { {}.reverse_merge!(nil) }
         end
+
+        def test_reverse_merge_refuses_a_basic_object
+          assert_raises(ArgumentError) { {}.reverse_merge(BasicObject.new) }
+        end
+
+        def test_reverse_merge_bang_refuses_a_basic_object
+          assert_raises(ArgumentError) { {}.reverse_merge!(BasicObject.new) }
+        end
       end
     end
   end

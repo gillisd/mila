@@ -116,6 +116,14 @@ module Mila
           assert_instance_of Support::HashFixtures::SubclassedHash,
                              { a: Support::HashFixtures::SubclassedHash[b: 1] }.deep_merge(a: { c: 2 })[:a]
         end
+
+        def test_deep_merge_refuses_a_basic_object
+          assert_raises(ArgumentError) { {}.deep_merge(BasicObject.new) }
+        end
+
+        def test_deep_merge_bang_refuses_a_basic_object
+          assert_raises(ArgumentError) { {}.deep_merge!(BasicObject.new) }
+        end
       end
     end
   end
