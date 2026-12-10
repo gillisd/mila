@@ -150,6 +150,14 @@ module Mila
         def test_hash_deep_dup_keeps_the_default_proc
           assert_equal "x", Hash.new { |_, key| key.to_s }.deep_dup[:x]
         end
+
+        def test_hash_deep_dup_of_an_identity_hash_finds_values_by_the_original_keys
+          key = Object.new
+          hash = {}.compare_by_identity
+          hash[key] = 1
+
+          assert_equal 1, hash.deep_dup[key]
+        end
       end
     end
   end

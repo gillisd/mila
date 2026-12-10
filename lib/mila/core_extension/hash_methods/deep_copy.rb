@@ -13,7 +13,7 @@ module Mila
       module DeepCopy
         # Returns a deep copy of the object. Hashes and arrays are copied all the way down and other objects
         # with `dup`. Named classes and modules, singleton classes and methods come back as they are, as in
-        # Active Support.
+        # Active Support. A hash that compares keys by identity keeps its keys, so they still find their values.
         #
         # ```
         # DeepCopy.copy({ a: [{ b: "c" }] })        # => {a: [{b: "c"}]}
@@ -35,7 +35,7 @@ module Mila
 
         def self.copy_hash(hash)
           hash.each_pair.with_object(hash.dup.clear) do |(key, value), copy|
-            copy[copy_key(key)] = duplicate(value)
+            copy[hash.compare_by_identity? ? key : copy_key(key)] = duplicate(value)
           end
         end
 
