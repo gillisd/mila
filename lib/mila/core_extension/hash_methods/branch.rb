@@ -39,8 +39,9 @@ module Mila
           end
         end
 
-        # Returns whether the hash has the key, or the array has an element at the index. A key changed since it
-        # went into the hash, which the hash can no longer look up, still counts.
+        # Returns whether the hash holds the key object itself, as `list_keys` gives it, or the array has an element
+        # at the index. A key changed since it went into the hash, which the hash can no longer look up, still
+        # counts.
         #
         # ```
         # Branch.holds_key?({ a: nil }, key: :a) # => true
@@ -53,8 +54,8 @@ module Mila
           end
         end
 
-        # Returns the value under the key or index, finding it also under a key changed since it went into the
-        # hash.
+        # Returns the value under the key object itself, as `list_keys` gives it, or under the index. A key changed
+        # since it went into the hash still finds its value; where it is in the hash twice, the later entry wins.
         #
         # ```
         # key = [1]
@@ -105,10 +106,7 @@ module Mila
         end
 
         def self.find_entry(hash, key:)
-          entry = hash.assoc(key)
-          return entry if entry&.first.equal?(key)
-
-          hash.each_pair.find { |held, _| held.equal?(key) }
+          hash.to_a.rfind { |held, _| held.equal?(key) }
         end
 
         def self.advance(stack, lineage:, listed:)

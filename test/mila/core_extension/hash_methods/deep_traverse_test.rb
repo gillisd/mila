@@ -142,7 +142,7 @@ module Mila
 
         def test_deep_traverse_yields_the_value_under_a_key_changed_to_equal_another
           first = [1]
-          hash = { first => :x, [2] => :y }
+          hash = { first => :x, [2] => :y }.merge!((1..10).to_h { ["pad#{it}", it] })
           first[0] = 2
           values = []
           hash.deep_traverse { |key, value, *| values << value if key.equal?(first) }

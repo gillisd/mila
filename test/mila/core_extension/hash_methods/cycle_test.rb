@@ -148,7 +148,7 @@ module Mila
 
         def test_deep_traverse_raises_for_a_cycle_under_a_key_changed_to_equal_another
           first = [1]
-          hash = { first => nil, [2] => :y }
+          hash = { first => nil, [2] => :y }.merge!((1..10).to_h { ["pad#{it}", it] })
           hash[first] = hash
           first[0] = 2
 
