@@ -70,7 +70,7 @@ module Mila
       def deep_merge(other, &)
         raise ArgumentError, "deep_merge needs a hash, not #{other.inspect}" unless other.is_a?(::Hash)
 
-        DeepMerge.merge!(dup, with: other, &)
+        DeepMerge.merge(self, with: other, &)
       end
 
       # Merges `other` into the hash recursively, in place, and returns the hash. Nested hashes are replaced by

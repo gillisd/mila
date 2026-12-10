@@ -45,8 +45,70 @@ module Mila
           assert_raises(CycleError) { @cyclic.deep_merge(@cyclic) }
         end
 
-        def test_deep_merge_raises_for_a_cyclic_argument
-          assert_raises(CycleError) { {}.deep_merge(@cyclic) }
+        def test_deep_merge_raises_where_the_merge_follows_a_cyclic_argument
+          assert_raises(CycleError) { { a: {} }.deep_merge(@cyclic) }
+        end
+
+        def test_deep_merge_takes_a_cyclic_argument_it_never_follows
+          assert_same @cyclic, { b: 1 }.deep_merge(@cyclic)[:a]
+        end
+
+        def test_deep_merge_names_the_path_of_a_cyclic_receiver
+          assert_equal "[:a] refers back to a hash or array that contains it",
+                       error_from { @cyclic.deep_merge(@cyclic) }.message
+        end
+
+        def test_deep_merge_takes_a_deeply_nested_hash
+          deep = 0
+          6000.times { deep = { a: deep } }
+
+          assert_equal 1, deep.deep_merge(b: 1)[:b]
+        end
+
+        def test_deep_merge_follows_only_the_shared_keys_of_a_shared_tree
+          shared = { x: 1 }
+          40.times { shared = { l: shared, r: shared } }
+
+          assert_equal 1, Timeout.timeout(2) { shared.deep_merge(z: 1) }[:z]
+        end
+
+        def test_deep_traverse_raises_for_a_cycle_the_block_makes
+          hash = { a: { b: 1 } }
+
+          assert_raises(CycleError) { hash.deep_traverse { |key, _, _, parent| parent[key] = hash if key == :b } }
+        end
+
+        def test_deep_transform_values_raises_for_a_cycle_the_block_makes
+          hash = { a: [1, 2] }
+
+          assert_raises(CycleError) do
+            hash.deep_transform_values do
+              hash[:a] << hash[:a] if it == 1
+              it
+            end
+          end
+        end
+
+        def test_deep_transform_values_bang_refuses_a_block_that_makes_a_cycle
+          hash = { a: [1, 2] }
+
+          assert_raises(ArgumentError) do
+            hash.deep_transform_values! do
+              hash[:a] << hash[:a] if it == 1
+              it
+            end
+          end
+        end
+
+        def test_deep_transform_keys_raises_for_a_cycle_the_block_makes
+          hash = { a: { b: 1 } }
+
+          assert_raises(CycleError) do
+            hash.deep_transform_keys do
+              hash[:a][:c] = hash if it == :a
+              it
+            end
+          end
         end
 
         def test_deep_symbolize_keys_raises

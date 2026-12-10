@@ -49,17 +49,16 @@ module Mila
           branch.is_a?(::Hash) ? branch.key?(key) : key < branch.size
         end
 
-        # Returns the object, when it is a hash or array, and every hash and array inside it, parents first.
+        # Returns the object, when it is a hash or array, and every hash and array inside it, parents first and
+        # each once, however many paths lead to it.
         #
         # ```
-        # Branch.list_from({ a: [1] }) # => [{a: [1]}, [1]]
-        # Branch.list_from(1)          # => []
+        # Branch.list_from({ a: [1] })              # => [{a: [1]}, [1]]
+        # Branch.list_from({ a: (s = [1]), b: s }) # => [{a: [1], b: [1]}, [1]]
+        # Branch.list_from(1)                       # => []
         # ```
         def self.list_from(object)
-          case object
-          when Branch then [object] + list_keys(object).flat_map { list_from(object[it]) }
-          else []
-          end
+          gather(object, into: {}.compare_by_identity).keys
         end
 
         # Raises CycleError when a hash or array inside the object contains one of the hashes or arrays it sits
@@ -74,22 +73,32 @@ module Mila
         # Branch.verify_acyclic(cyclic) # raises CycleError: [:a] refers back to a hash or array that contains it
         # ```
         def self.verify_acyclic(object)
-          verify_below(object, path: [], ancestors: Set.new.compare_by_identity.add(object))
+          verify_below(object, lineage: Lineage.new(object), finished: Set.new.compare_by_identity)
           nil
         end
 
-        def self.verify_below(branch, path:, ancestors:)
-          list_keys(branch).each do
-            case branch[it]
-            when Branch
-              raise CycleError, "#{(path + [it]).inspect} refers back to a hash or array that contains it" if
-                ancestors.include?(branch[it])
-
-              verify_below(branch[it], path: path + [it], ancestors: ancestors.dup.add(branch[it]))
+        def self.gather(object, into:)
+          case object
+          when Branch
+            unless into.key?(object)
+              into[object] = true
+              list_keys(object).each { gather(object[it], into:) }
             end
           end
+          into
         end
-        private_class_method :verify_below
+
+        def self.verify_below(branch, lineage:, finished:)
+          list_keys(branch).each { verify_entry(branch[it], key: it, lineage:, finished:) }
+        end
+
+        def self.verify_entry(value, key:, lineage:, finished:)
+          return if finished.include?(value)
+
+          lineage.follow(value, key:) { verify_below(value, lineage:, finished:) }
+          finished.add(value)
+        end
+        private_class_method :gather, :verify_below, :verify_entry
       end
     end
   end

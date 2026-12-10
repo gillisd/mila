@@ -19,7 +19,7 @@ module Mila
         # ```
         def self.transform_keys(object, &)
           Branch.verify_acyclic(object)
-          rebuild_keys(object, &)
+          rebuild_keys(object, lineage: Lineage.new(object), &)
         end
 
         # Converts every hash key inside the object with the block, in place, and returns the object. The block
@@ -51,7 +51,7 @@ module Mila
         # ```
         def self.transform_values(object, &)
           Branch.verify_acyclic(object)
-          rebuild_values(object, &)
+          rebuild_values(object, lineage: Lineage.new(object), &)
         end
 
         # Converts every leaf value inside the object with the block, in place, and returns the object. The
@@ -67,30 +67,36 @@ module Mila
         def self.transform_values!(object, &)
           Branch.verify_acyclic(object)
           entries = capture_entries(object)
-          converted = rebuild_values(object, &)
+          converted = rebuild_watching(object, entries:, &)
           verify_untouched(entries)
           verify_unfrozen(entries.keys)
           copy_leaves(object, from: converted)
           object
         end
 
-        def self.rebuild_keys(object, &)
+        def self.rebuild_keys(object, lineage:, &)
           case object
           when ::Hash
             object.each_with_object(build_empty(object)) do |(key, value), copy|
-              copy[yield(key)] = rebuild_keys(value, &)
+              copy[yield(key)] = lineage.follow(value, key:) { rebuild_keys(value, lineage:, &) }
             end
-          when ::Array then object.map { rebuild_keys(it, &) }
+          when ::Array then lineage.follow_values(object) { rebuild_keys(it, lineage:, &) }
           else object
           end
         end
 
-        def self.rebuild_values(object, &)
+        def self.rebuild_values(object, lineage:, &)
           case object
-          when ::Hash then object.dup.transform_values! { rebuild_values(it, &) }
-          when ::Array then object.map { rebuild_values(it, &) }
+          when Branch then lineage.follow_values(object) { rebuild_values(it, lineage:, &) }
           else yield(object)
           end
+        end
+
+        def self.rebuild_watching(object, entries:, &)
+          rebuild_values(object, lineage: Lineage.new(object), &)
+        rescue CycleError
+          verify_untouched(entries)
+          raise
         end
 
         def self.capture_entries(object)
@@ -140,9 +146,9 @@ module Mila
             copy.default_proc = hash.default_proc if hash.default_proc
           end
         end
-        private_class_method :rebuild_keys, :rebuild_values, :capture_entries, :verify_untouched, :list_entries,
-                             :verify_unfrozen, :rename_keys,
-                             :copy_leaves, :build_empty
+        private_class_method :rebuild_keys, :rebuild_values, :rebuild_watching, :capture_entries,
+                             :verify_untouched, :list_entries, :verify_unfrozen, :rename_keys, :copy_leaves,
+                             :build_empty
       end
     end
   end

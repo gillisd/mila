@@ -51,6 +51,13 @@ module Mila
 
           assert_nil Branch.verify_acyclic({ a: shared, b: [shared] })
         end
+
+        def test_verify_acyclic_visits_a_shared_branch_once
+          shared = { x: 1 }
+          40.times { shared = { l: shared, r: shared } }
+
+          assert_nil Timeout.timeout(2) { Branch.verify_acyclic(shared) }
+        end
       end
     end
   end
