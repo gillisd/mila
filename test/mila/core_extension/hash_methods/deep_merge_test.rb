@@ -102,6 +102,20 @@ module Mila
         def test_deep_merge_names_what_it_was_given
           assert_equal "deep_merge needs a hash, not nil", error_from { {}.deep_merge(nil) }.message
         end
+
+        def test_deep_merge_keeps_a_subclass
+          assert_instance_of Support::HashFixtures::SubclassedHash,
+                             Support::HashFixtures::SubclassedHash[a: 1].deep_merge(b: 2)
+        end
+
+        def test_deep_merge_keeps_the_default_proc
+          assert_equal "x", Hash.new { |_, key| key.to_s }.merge!(a: 1).deep_merge(b: 2)[:x]
+        end
+
+        def test_deep_merge_keeps_a_nested_subclass_after_a_conflict
+          assert_instance_of Support::HashFixtures::SubclassedHash,
+                             { a: Support::HashFixtures::SubclassedHash[b: 1] }.deep_merge(a: { c: 2 })[:a]
+        end
       end
     end
   end

@@ -58,7 +58,7 @@ module Mila
         assert_equal [1, 2], [{ id: 1 }, { id: 2 }].each.pluck(:id)
       end
 
-      def test_pluck_on_a_lazy_chain_of_slices
+      def test_pluck_on_each_slice
         assert_equal [1, 2], [{ id: 1 }, { id: 2 }].each_slice(1).pluck(0).pluck(:id)
       end
 

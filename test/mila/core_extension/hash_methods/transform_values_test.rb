@@ -183,6 +183,25 @@ module Mila
 
           assert_equal "the block changed a hash or array it is transforming", error.message
         end
+
+        def test_deep_transform_values_bang_raises_for_a_frozen_nested_array
+          assert_raises(FrozenError) { { a: 1, b: [2].freeze }.deep_transform_values!(&:succ) }
+        end
+
+        def test_deep_transform_values_bang_leaves_the_hash_alone_when_a_nested_array_is_frozen
+          hash = { a: 1, b: [2].freeze }
+          error_from { hash.deep_transform_values!(&:succ) }
+
+          assert_equal 1, hash[:a]
+        end
+
+        def test_deep_transform_values_bang_raises_for_a_frozen_hash
+          assert_raises(FrozenError) { { a: 1 }.freeze.deep_transform_values!(&:succ) }
+        end
+
+        def test_deep_transform_values_keeps_the_instance_variables_of_a_subclass
+          assert_equal :tag, TaggedHash.new(:tag).merge!(a: 1).deep_transform_values(&:to_s).tag
+        end
       end
     end
   end

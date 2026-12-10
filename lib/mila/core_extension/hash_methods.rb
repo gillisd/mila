@@ -2,13 +2,16 @@ module Mila
   module CoreExtension
     # HashMethods are the methods that `using Mila::Refinements::Hash` adds to `Hash`: the key and value
     # transformations, `deep_merge`, `deep_dup` and `reverse_merge` of Active Support, along with `deep_traverse`
-    # and the `underscore_keys` and `camelize_keys` families.
+    # and the `underscore_keys` and `camelize_keys` families. Where two keys convert to the same key, the later
+    # one wins.
     #
     # ```
     # using Mila::Refinements::Hash
     #
     # { "userInfo" => { "firstName" => "Rob" } }.deep_underscore_keys.deep_symbolize_keys
     # # => {user_info: {first_name: "Rob"}}
+    #
+    # { firstName: 1, first_name: 2 }.underscore_keys # => {first_name: 2}
     #
     # hash = {}
     # hash[:self] = hash
@@ -140,7 +143,8 @@ module Mila
 
       # Converts every key with the block in place, nested ones included, and returns the hash. Nothing changes
       # when the block raises or a nested hash is frozen. The block must not add or remove entries: if it does,
-      # this raises ArgumentError and changes nothing itself.
+      # this raises ArgumentError and changes nothing itself. Unlike with `deep_transform_keys`, a hash that
+      # compares keys by identity still does afterwards.
       #
       # ```
       # hash = { person: { name: "Rob" } }

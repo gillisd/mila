@@ -101,10 +101,13 @@ module Mila
         end
 
         def test_deep_traverse_skips_an_entry_the_block_removes
-          hash = Hash.new { |inner, key| inner[key] = { auto: true } }.merge!(a: 1, b: 2)
-          hash.deep_traverse { |key, _value, _path, parent| parent.delete(:b) if key == :a }
+          keys = []
+          { a: 1, b: 2 }.deep_traverse do |key, _value, _path, parent|
+            keys << key
+            parent.delete(:b) if key == :a
+          end
 
-          assert_equal({ a: 1 }, hash)
+          assert_equal [:a], keys
         end
 
         def test_deep_traverse_skips_an_array_entry_the_block_removes
@@ -125,6 +128,16 @@ module Mila
           end
 
           assert_equal [[2, 3], 1, 3], values
+        end
+
+        def test_deep_traverse_walks_an_array_element_replaced_by_a_hash
+          paths = []
+          { list: [1] }.deep_traverse do |key, value, path, parent|
+            paths << path
+            parent[key] = { c: 2 } if value == 1
+          end
+
+          assert_equal [[:list], [:list, 0], [:list, 0, :c]], paths
         end
       end
     end

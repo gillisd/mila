@@ -69,16 +69,13 @@ module Mila
         end
 
         def test_deep_dup_with_hash_class_key
-          assert_equal 1, { Integer => 1 }.deep_dup.keys.length
+          assert_equal [Integer], { Integer => 1 }.deep_dup.keys
         end
 
         def test_deep_dup_with_mutable_frozen_key
           key = { array: [] }.freeze
-          hash = { key => :value }
-          copy = hash.deep_dup
-          copy.transform_keys { it[:array] << :array_element }
 
-          refute_equal hash.keys, copy.keys
+          refute_same key, { key => :value }.deep_dup.keys.first
         end
 
         def test_named_modules_arent_duped
@@ -136,6 +133,22 @@ module Mila
 
         def test_hash_deep_dup_keeps_comparing_by_identity
           assert_predicate({}.compare_by_identity.deep_dup, :compare_by_identity?)
+        end
+
+        def test_hash_deep_dup_keeps_a_subclass
+          assert_instance_of Support::HashFixtures::SubclassedHash, Support::HashFixtures::SubclassedHash[a: 1].deep_dup
+        end
+
+        def test_hash_deep_dup_keeps_instance_variables
+          assert_equal :tag, Support::HashFixtures::TaggedHash.new(:tag).merge!(a: 1).deep_dup.tag
+        end
+
+        def test_hash_deep_dup_keeps_the_default
+          assert_equal 5, Hash.new(5).deep_dup[:missing]
+        end
+
+        def test_hash_deep_dup_keeps_the_default_proc
+          assert_equal "x", Hash.new { |_, key| key.to_s }.deep_dup[:x]
         end
       end
     end

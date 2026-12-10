@@ -22,8 +22,8 @@ module Mila
           assert_equal({ a: 1, b: 2 }, @options)
         end
 
-        def test_reverse_merge_bang_returns_the_merged_hash
-          assert_equal @expected, @options.reverse_merge!(@defaults)
+        def test_reverse_merge_bang_returns_the_receiver
+          assert_same @options, @options.reverse_merge!(@defaults)
         end
 
         def test_reverse_merge_bang_replaces_options
