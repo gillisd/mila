@@ -28,8 +28,8 @@ module Mila
           Branch.list_keys(object).each do
             next unless Branch.holds_key?(object, key: it)
 
-            @block.call(it, object[it], path + [it], object)
-            visit(object[it], path: path + [it]) if Branch.holds_branch?(object, key: it)
+            @block.call(it, Branch.fetch_value(object, key: it), path + [it], object)
+            visit(Branch.fetch_value(object, key: it), path: path + [it]) if Branch.holds_branch?(object, key: it)
           end
           @lineage.leave(object)
         end

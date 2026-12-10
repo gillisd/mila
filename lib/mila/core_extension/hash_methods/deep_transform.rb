@@ -32,8 +32,8 @@ module Mila
         # ```
         def self.transform_keys!(object)
           recorded = Identity.record(object)
-          renamed = recorded.keys.grep(::Hash).each_with_object({}.compare_by_identity) do |hash, keys_by_hash|
-            keys_by_hash[hash] = hash.keys.map { yield(it) }
+          renamed = record_keys(recorded.keys).each_with_object({}.compare_by_identity) do |(hash, keys), keys_by_hash|
+            keys_by_hash[hash] = keys.map { yield(it) }
           end
           Identity.verify_unchanged(recorded)
           verify_unfrozen(renamed.keys)
@@ -67,6 +67,10 @@ module Mila
           verify_unfrozen(recorded.keys)
           copy_leaves(object, from: converted)
           object
+        end
+
+        def self.record_keys(branches)
+          branches.grep(::Hash).each_with_object({}.compare_by_identity) { |hash, keys| keys[hash] = hash.keys }
         end
 
         def self.verify_unfrozen(branches)
@@ -110,7 +114,7 @@ module Mila
           end
         end
 
-        private_class_method :verify_unfrozen, :rename_keys,
+        private_class_method :record_keys, :verify_unfrozen, :rename_keys,
                              :copy_leaves, :list_values, :restore
       end
     end

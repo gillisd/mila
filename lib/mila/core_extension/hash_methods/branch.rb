@@ -39,14 +39,35 @@ module Mila
           end
         end
 
-        # Returns whether the hash has the key, or the array has an element at the index.
+        # Returns whether the hash has the key, or the array has an element at the index. A key changed since it
+        # went into the hash, which the hash can no longer look up, still counts.
         #
         # ```
         # Branch.holds_key?({ a: nil }, key: :a) # => true
         # Branch.holds_key?([5], key: 1)         # => false
         # ```
         def self.holds_key?(branch, key:)
-          branch.is_a?(::Hash) ? branch.key?(key) : key < branch.size
+          case branch
+          when ::Hash then branch.key?(key) || branch.each_key.any? { it.equal?(key) }
+          else key < branch.size
+          end
+        end
+
+        # Returns the value under the key or index, finding it also under a key changed since it went into the
+        # hash.
+        #
+        # ```
+        # key = [1]
+        # hash = { key => :v }
+        # key << 2
+        # Branch.fetch_value(hash, key:)     # => :v
+        # Branch.fetch_value([5, 6], key: 1) # => 6
+        # ```
+        def self.fetch_value(branch, key:)
+          case branch
+          when ::Hash then branch.key?(key) ? branch[key] : branch.each_pair.find { |held, _| held.equal?(key) }&.last
+          else branch[key]
+          end
         end
 
         # Returns whether the hash or array holds a hash or array under the key or index.
@@ -57,7 +78,7 @@ module Mila
         # Branch.holds_branch?([1], key: 5)               # => false
         # ```
         def self.holds_branch?(branch, key:)
-          case branch[key]
+          case fetch_value(branch, key:)
           when ::Hash, ::Array then holds_key?(branch, key:)
           else false
           end

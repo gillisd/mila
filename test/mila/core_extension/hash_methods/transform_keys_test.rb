@@ -90,6 +90,17 @@ module Mila
         def test_deep_transform_keys_keeps_a_nested_subclass
           assert_instance_of SubclassedHash, { a: SubclassedHash[b: 1] }.deep_transform_keys(&:to_s)["a"]
         end
+
+        def test_deep_transform_keys_keeps_the_default_a_hash_had_before_the_block_ran
+          inner = Hash.new(0).merge!(x: 1)
+          converted = { a: 0, b: inner }.deep_transform_keys do
+            inner.default = 99 if it == :a
+            inner.default = 0 if it == :x
+            it
+          end
+
+          assert_equal 0, converted[:b].default
+        end
       end
     end
   end

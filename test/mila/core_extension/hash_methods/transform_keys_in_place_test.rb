@@ -180,6 +180,18 @@ module Mila
             end
           end
         end
+
+        def test_deep_transform_keys_bang_renames_the_keys_a_hash_had_before_the_block_ran
+          inner = { x: 1 }
+          hash = { a: 0, b: inner }
+          hash.deep_transform_keys! do
+            inner.delete(:x) && inner.store(:y, 2) && inner.store(:x, 1) if it == :a
+            inner.delete(:y) if it == :x
+            it.to_s
+          end
+
+          assert_equal({ "a" => 0, "b" => { "x" => 1 } }, hash)
+        end
       end
     end
   end

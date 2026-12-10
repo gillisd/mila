@@ -136,6 +136,15 @@ module Mila
 
           assert_kind_of CycleError, error
         end
+
+        def test_deep_traverse_raises_for_a_cycle_under_a_key_changed_after_insertion
+          key = [1]
+          hash = { key => { v: nil } }
+          hash[key][:v] = hash
+          key << 2
+
+          assert_raises(CycleError) { hash.deep_traverse { nil } }
+        end
       end
     end
   end

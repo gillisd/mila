@@ -49,7 +49,7 @@ module Mila
         def rebuild_keys(object)
           case object
           when ::Hash
-            @snapshots.fetch(object).each_with_object(build_empty(object)) do |(key, value), copy|
+            @snapshots.fetch(object).each_with_object(build_empty(@snapshots.fetch(object))) do |(key, value), copy|
               copy[@block.call(key)] = rebuild_keys(value)
             end
           when ::Array then @snapshots.fetch(object).map { rebuild_keys(it) }
