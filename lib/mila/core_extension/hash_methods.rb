@@ -70,7 +70,7 @@ module Mila
       def deep_merge(other, &)
         Argument.verify_hash(other, name: :deep_merge)
 
-        Merge.new(self, with: other, &).merge_into(dup)
+        Merge.new(self, &).merge_into(dup, with: other)
       end
 
       # Merges `other` into the hash recursively, in place, and returns the hash. Nested hashes are replaced by
@@ -84,7 +84,7 @@ module Mila
       def deep_merge!(other, &)
         Argument.verify_hash(other, name: :deep_merge!)
 
-        Merge.new(self, with: other, &).merge_into(self)
+        Merge.new(self, &).merge_into(self, with: other)
       end
 
       # Returns a copy of the hash that shares nothing with it: nested hashes, arrays and values are copied too.

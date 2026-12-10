@@ -31,7 +31,7 @@ module Mila
         # Identity.verify_unchanged(Identity.record({ a: 1 })) # => nil
         # ```
         def self.verify_unchanged(recorded)
-          unchanged = recorded.all? { |branch, contents| same_contents?(take_contents(branch), contents:) }
+          unchanged = recorded.all? { |branch, contents| matches_contents?(take_contents(branch), contents:) }
           raise ArgumentError, "the block changed a hash or array it is transforming" unless unchanged
         end
 
@@ -43,10 +43,10 @@ module Mila
           end
         end
 
-        def self.same_contents?(current, contents:)
+        def self.matches_contents?(current, contents:)
           current.size == contents.size && current.each_index.all? { current[it].equal?(contents[it]) }
         end
-        private_class_method :take_contents, :same_contents?
+        private_class_method :take_contents, :matches_contents?
       end
     end
   end
