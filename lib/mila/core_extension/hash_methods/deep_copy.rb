@@ -15,9 +15,9 @@ module Mila
       #
       class DeepCopy
         # Returns a deep copy of the object. Hashes and arrays are copied all the way down and other objects
-        # with `dup`. Named classes and modules, singleton classes and instances of a Singleton class come back as
-        # they are, as in Active Support, and so do methods. A hash that compares keys by identity keeps its keys,
-        # so they still find their values.
+        # with `dup`. Named classes and modules and instances of a Singleton class come back as they are, as in
+        # Active Support; so do singleton classes and methods, which Active Support refuses or copies. A hash that
+        # compares keys by identity keeps its keys, so they still find their values.
         #
         # ```
         # DeepCopy.copy({ a: [{ b: "c" }] })        # => {a: [{b: "c"}]}
