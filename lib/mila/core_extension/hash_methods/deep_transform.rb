@@ -25,7 +25,7 @@ module Mila
         # Converts every hash key inside the object with the block, in place, and returns the object. The block
         # runs for every key before any hash changes, so nothing changes when it raises or a hash is frozen.
         # Where two keys convert to the same key, the later one wins, as with `transform_keys`. The block must not
-        # add or remove entries: if it does, this raises ArgumentError and changes nothing itself.
+        # change what it converts: if it does, this raises ArgumentError and changes nothing itself.
         #
         # ```
         # hash = { a: [{ b: 1 }] }
@@ -56,7 +56,7 @@ module Mila
 
         # Converts every leaf value inside the object with the block, in place, and returns the object. The
         # block runs for every value before anything changes, so nothing changes when it raises or a hash or
-        # array is frozen. The block must not add or remove entries: if it does, this raises ArgumentError and
+        # array is frozen. The block must not change what it converts: if it does, this raises ArgumentError and
         # changes nothing itself.
         #
         # ```

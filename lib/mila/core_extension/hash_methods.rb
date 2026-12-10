@@ -142,7 +142,7 @@ module Mila
       end
 
       # Converts every key with the block in place, nested ones included, and returns the hash. Nothing changes
-      # when the block raises or a nested hash is frozen. The block must not add or remove entries: if it does,
+      # when the block raises or a nested hash is frozen. The block must not change what it converts: if it does,
       # this raises ArgumentError and changes nothing itself. Unlike with `deep_transform_keys`, a hash that
       # compares keys by identity still does afterwards.
       #
@@ -171,8 +171,8 @@ module Mila
       end
 
       # Converts every leaf value with the block in place, nested ones included, and returns the hash. Nothing
-      # changes when the block raises or a nested hash or array is frozen. The block must not add or remove
-      # entries: if it does, this raises ArgumentError and changes nothing itself.
+      # changes when the block raises or a nested hash or array is frozen. The block must not change what it
+      # converts: if it does, this raises ArgumentError and changes nothing itself.
       #
       # ```
       # hash = { person: { name: "Rob" } }

@@ -136,6 +136,17 @@ module Mila
 
           assert_equal ["x!"], shared.keys
         end
+
+        def test_deep_transform_keys_bang_refuses_a_block_that_replaces_a_value
+          hash = { a: 1, b: 2 }
+
+          assert_raises(ArgumentError) do
+            hash.deep_transform_keys! do
+              hash[:b] = 5 if it == :a
+              it.to_s
+            end
+          end
+        end
       end
     end
   end

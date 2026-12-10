@@ -202,6 +202,17 @@ module Mila
         def test_deep_transform_values_keeps_the_instance_variables_of_a_subclass
           assert_equal :tag, TaggedHash.new(:tag).merge!(a: 1).deep_transform_values(&:to_s).tag
         end
+
+        def test_deep_transform_values_bang_refuses_a_block_that_replaces_a_value
+          hash = { a: 1, b: 2 }
+
+          assert_raises(ArgumentError) do
+            hash.deep_transform_values! do
+              hash[:b] = 5 if it == 1
+              it
+            end
+          end
+        end
       end
     end
   end
