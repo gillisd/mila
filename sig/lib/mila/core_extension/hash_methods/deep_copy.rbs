@@ -3,16 +3,6 @@ module Mila
     module HashMethods
       module DeepCopy
         def self.copy: [T] (T object) -> T
-
-        private
-
-        def self.copy_hash: (::Hash[untyped, untyped] hash) -> ::Hash[untyped, untyped]
-
-        def self.copy_key: (untyped key) -> untyped
-
-        def self.copy_leaf: [T] (T object) -> T
-
-        def self.uncopyable?: (untyped object) -> bool
       end
     end
   end

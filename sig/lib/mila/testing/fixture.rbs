@@ -7,42 +7,13 @@ module Mila
 
       type format = :auto | :string | :json
 
-      interface _Source
-        def content: () -> String
-        def each_line: () -> Enumerator[String, void]
-        def extname: () -> String
-        def basename: () -> Pathname
-      end
-
       def self.included: (Module base) -> void
-
-      private def self.configured_fixtures_dir: () -> Pathname
 
       def fixtures_dir: () -> Pathname
 
       def load_fixture: (path name, ?format: format) -> untyped
 
       def with_fixture: [T] (path name, ?workdir: Pathname) { (FileProxy fixture) -> T } -> T
-
-      private
-
-      def read_fixture: (_Source io, format: format) -> untyped
-
-      def inflate: (FileProxy io) -> _Source
-
-      def read_auto: (_Source io) -> untyped
-
-      def read_text: (_Source io) -> String
-
-      def read_jsonl: (_Source io) -> Array[untyped]
-
-      def read_json: (_Source io) -> untyped
-
-      def inflate_gzip: (FileProxy io) -> InflatedFile
-
-      def parse_json: (String text) -> untyped
-
-      def naming_json_failures: [T] (String | Pathname label) { () -> T } -> T
     end
   end
 end

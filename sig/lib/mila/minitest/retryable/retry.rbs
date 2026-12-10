@@ -39,16 +39,6 @@ module Mila
         def run: () -> void
 
         def due?: () -> bool
-
-        private
-
-        def rerun: () -> void
-
-        def attempt: (Integer number) -> void
-
-        def restore: () -> void
-
-        def max_retry_count: () -> Integer
       end
     end
   end

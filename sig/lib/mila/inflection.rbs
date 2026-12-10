@@ -1,17 +1,9 @@
 module Mila
   module Inflection
-    WORD_BOUNDARY: Regexp
-
-    SEGMENT: Regexp
-
     def self.underscore: (_ToS term) -> String
 
     def self.camelize: (_ToS term, ?first_letter: :upper | :lower) -> String
 
     def self.verify_first_letter: (untyped first_letter) -> void
-
-    private
-
-    def self.case_first_letter: (String term, first_letter: Symbol) -> String
   end
 end
