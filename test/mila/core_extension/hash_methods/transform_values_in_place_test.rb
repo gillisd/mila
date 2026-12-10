@@ -141,15 +141,6 @@ module Mila
 
           assert_equal({ a: { b: 2 } }, { a: never_equal[b: 1] }.deep_transform_values! { 2 })
         end
-
-        def test_deep_transform_values_bang_converts_a_hash_whose_key_changed_after_insertion
-          key = [1]
-          hash = { key => 1, z: 2 }
-          key << 2
-          hash.deep_transform_values! { it * 10 }
-
-          assert_equal [10, 20], hash.values
-        end
       end
     end
   end

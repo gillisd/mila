@@ -139,55 +139,6 @@ module Mila
 
           assert_equal [[:list], [:list, 0], [:list, 0, :c]], paths
         end
-
-        def test_deep_traverse_yields_the_value_under_a_key_changed_to_equal_another
-          first = [1]
-          hash = { first => :x, [2] => :y }.merge!((1..10).to_h { ["pad#{it}", it] })
-          first[0] = 2
-          values = []
-          hash.deep_traverse { |key, value, *| values << value if key.equal?(first) }
-
-          assert_equal [:x], values
-        end
-
-        def test_deep_traverse_yields_both_entries_of_a_key_held_twice
-          key = [1]
-          hash = { key => :old }
-          key[0] = 9
-          hash[key] = :new
-          values = []
-          hash.deep_traverse { |held, value, *| values << value if held.equal?(key) }
-
-          assert_equal %i[old new], values
-        end
-
-        def test_deep_traverse_yields_a_changed_key_equal_to_another_after_the_block_removes_that_one
-          first = [1]
-          second = [2]
-          hash = { first => nil, second => nil }
-          second[0] = 1
-          keys = []
-          hash.deep_traverse do |key, _, _, parent|
-            keys << key
-            parent.delete(key) if key.equal?(first)
-          end
-
-          assert_same second, keys.last
-        end
-
-        def test_deep_traverse_yields_its_own_value_for_a_changed_key_equal_to_another
-          first = [1]
-          second = [2]
-          hash = { first => nil, second => nil }
-          second[0] = 1
-          values = []
-          hash.deep_traverse do |key, value, _, parent|
-            values << value if key.equal?(second)
-            parent[key] = { x: 1 } if key.equal?(first)
-          end
-
-          assert_equal [nil], values
-        end
       end
     end
   end

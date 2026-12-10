@@ -39,6 +39,35 @@ module Mila
           end
         end
 
+        # Returns whether the hash has the key, or the array has an element at the index.
+        #
+        # ```
+        # Branch.holds_key?({ a: nil }, key: :a) # => true
+        # Branch.holds_key?([5], key: 1)         # => false
+        # ```
+        def self.holds_key?(branch, key:)
+          case branch
+          when ::Hash then branch.key?(key)
+          else key < branch.size
+          end
+        end
+
+        # Returns whether the hash or array holds a hash or array under the key or index.
+        #
+        # ```
+        # Branch.holds_branch?({ a: [1], b: 1 }, key: :a) # => true
+        # Branch.holds_branch?({ a: [1], b: 1 }, key: :b) # => false
+        # Branch.holds_branch?([1], key: 5)               # => false
+        # ```
+        def self.holds_branch?(branch, key:)
+          return false unless holds_key?(branch, key:)
+
+          case branch[key]
+          when ::Hash, ::Array then true
+          else false
+          end
+        end
+
         # Returns the object, when it is a hash or array, and every hash and array inside it, each once however
         # many paths lead to it, parents before their children. Raises CycleError when one of them contains a hash
         # or array it sits in.

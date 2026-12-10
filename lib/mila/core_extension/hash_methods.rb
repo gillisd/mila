@@ -3,7 +3,8 @@ module Mila
     # HashMethods are the methods that `using Mila::Refinements::Hash` adds to `Hash`: the key and value
     # transformations, `deep_merge`, `deep_dup` and `reverse_merge` of Active Support, along with `deep_traverse`
     # and the `underscore_keys` and `camelize_keys` families. Where two keys convert to the same key, the later
-    # one wins.
+    # one wins. As with `Hash` itself, a hash whose keys were changed after they went in, before or during a
+    # call, must be rehashed first: until then lookups in it are undefined.
     #
     # ```
     # using Mila::Refinements::Hash
