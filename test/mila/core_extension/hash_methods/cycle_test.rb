@@ -155,30 +155,30 @@ module Mila
         end
 
         def test_deep_traverse_names_the_keys_it_followed_when_the_block_moves_an_ancestor
-          inner = { b: 1, c: 0 }
-          outer = { a: inner }
+          tail = {}
+          outer = { a: { b: 1 }, d: tail }
           error = error_from do
             outer.deep_traverse do |key, *|
               outer[:a] = 5 if key == :b
-              inner[:c] = outer if key == :b
+              tail[:z] = outer if key == :b
             end
           end
 
-          assert_equal "[:a, :c] refers back to a hash or array that contains it", error.message
+          assert_equal "[:d, :z] refers back to a hash or array that contains it", error.message
         end
 
         def test_deep_transform_keys_names_the_keys_it_followed_when_the_block_moves_an_ancestor
-          inner = { b: 1, c: 0 }
-          outer = { a: inner }
+          tail = {}
+          outer = { a: { b: 1 }, d: tail }
           error = error_from do
             outer.deep_transform_keys do
               outer[:a] = 5 if it == :b
-              inner[:c] = outer if it == :b
+              tail[:z] = outer if it == :b
               it
             end
           end
 
-          assert_equal "[:a, :c] refers back to a hash or array that contains it", error.message
+          assert_equal "[:d, :z] refers back to a hash or array that contains it", error.message
         end
       end
     end

@@ -16,8 +16,6 @@ module Mila
         def initialize(&block)
           @block = block
           @lineage = Lineage.new
-          @pending = []
-          @convert_child = build_child_conversion
         end
 
         # Returns a copy of the object with every hash key converted by the block. Like `Hash#transform_keys`,
@@ -27,16 +25,14 @@ module Mila
         # Conversion.new(&:to_s).convert_keys({ a: { b: 1 } }) # => {"a" => {"b" => 1}}
         # ```
         def convert_keys(object)
-          @lineage.enter(object, key: @key)
           case object
           when ::Hash
-            object.each_with_object(build_empty(object)) do |(key, value), copy|
-              @key = key
+            @lineage.enter_copy(object).each_with_object(build_empty(object)) do |(key, value), copy|
               copy[@block.call(key)] = convert_keys(value)
-            end
-          when ::Array then Array.new(object.size) { convert_keys(object[@key = it]) }
+            end.tap { @lineage.leave }
+          when ::Array then @lineage.enter_copy(object).map { convert_keys(it) }.tap { @lineage.leave }
           else object
-          end.tap { @lineage.leave(object) }
+          end
         end
 
         # Returns a copy of the object with every leaf value converted by the block.
@@ -45,31 +41,14 @@ module Mila
         # Conversion.new { it * 10 }.convert_values({ a: [1, { b: 2 }] }) # => {a: [10, {b: 20}]}
         # ```
         def convert_values(object)
-          @lineage.enter(object, key: @key)
-          @pending.push(Branch.list_keys(object))
           case object
-          when ::Hash then object.dup.transform_values!(&@convert_child)
-          when ::Array then object.dup.map!(&@convert_child)
+          when ::Hash then @lineage.enter_copy(object).transform_values! { convert_values(it) }.tap { @lineage.leave }
+          when ::Array then @lineage.enter_copy(object).map! { convert_values(it) }.tap { @lineage.leave }
           else @block.call(object)
-          end.tap { leave(object) }
-        end
-
-        private
-
-        def build_child_conversion
-          proc do
-            @key = @pending.last.shift
-            case it
-            when ::Hash, ::Array then convert_values(it)
-            else @block.call(it)
-            end
           end
         end
 
-        def leave(object)
-          @pending.pop
-          @lineage.leave(object)
-        end
+        private
 
         def build_empty(hash)
           hash.class.allocate.tap do |copy|

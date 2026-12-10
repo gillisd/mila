@@ -24,22 +24,17 @@ module Mila
         def self.copy(object)
           new.copy(object)
         end
+        private_class_method :new
 
         def initialize
           @lineage = Lineage.new
         end
 
-        # Returns a deep copy of the object, as `DeepCopy.copy` does.
-        #
-        # ```
-        # DeepCopy.new.copy([{ a: 1 }]) # => [{a: 1}]
-        # ```
+        # Returns a deep copy of the object, for `DeepCopy.copy`, which makes a new DeepCopy for every copy.
         def copy(object)
           case object
-          when ::Hash then copy_hash(object)
-          when ::Array
-            @lineage.enter(object, key: @key)
-            Array.new(object.size) { copy(object[@key = it]) }.tap { @lineage.leave(object) }
+          when ::Hash then copy_hash(@lineage.enter(object)).tap { @lineage.leave }
+          when ::Array then @lineage.enter(object).map { copy(it) }.tap { @lineage.leave }
           else copy_leaf(object)
           end
         end
@@ -47,15 +42,8 @@ module Mila
         private
 
         def copy_hash(hash)
-          @lineage.enter(hash, key: @key)
           result = hash.dup.clear
-          hash.each_pair do |key, value|
-            @key = key
-            copied_key = copy_key(key, from: hash)
-            @key = key
-            result[copied_key] = copy(value)
-          end
-          @lineage.leave(hash)
+          hash.each_pair { |key, value| result[copy_key(key, from: hash)] = copy(value) }
           result
         end
 
