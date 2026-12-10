@@ -19,8 +19,7 @@ module Mila
         # # [0, 1, [:a, 0]]
         # ```
         def self.traverse(object, &)
-          Branch.verify_acyclic(object)
-          walk(object, lineage: Lineage.new(object), &)
+          Traversal.new(&).visit(object, path: [])
         end
 
         # Returns an enumerator over the entries `traverse` yields for the object, because
@@ -34,18 +33,6 @@ module Mila
             traverse(object) { |*entry| yielder.yield(*entry) }
           end
         end
-
-        def self.walk(object, lineage:, &block)
-          Branch.list_keys(object).each do |key|
-            next unless Branch.holds_key?(object, key:)
-
-            yield key, object[key], lineage.path + [key], object
-            next unless Branch.holds_key?(object, key:)
-
-            lineage.follow(object[key], key:) { walk(object[key], lineage:, &block) }
-          end
-        end
-        private_class_method :walk
       end
     end
   end

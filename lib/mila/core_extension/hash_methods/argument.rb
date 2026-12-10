@@ -23,9 +23,10 @@ module Mila
         end
 
         def self.describe(value)
-          case value
-          when ::Object then value.inspect
-          else ::Kernel.instance_method(:inspect).bind_call(value)
+          if ::Kernel.instance_method(:respond_to?).bind_call(value, :inspect)
+            value.inspect
+          else
+            ::Kernel.instance_method(:inspect).bind_call(value)
           end
         end
         private_class_method :describe

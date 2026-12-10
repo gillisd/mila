@@ -45,8 +45,12 @@ module Mila
           assert_raises(CycleError) { @cyclic.deep_merge(@cyclic) }
         end
 
-        def test_deep_merge_raises_where_the_merge_follows_a_cyclic_argument
-          assert_raises(CycleError) { { a: {} }.deep_merge(@cyclic) }
+        def test_deep_merge_takes_a_cyclic_argument_where_only_one_side_repeats
+          assert_same @cyclic, { a: {} }.deep_merge(@cyclic)[:a][:a]
+        end
+
+        def test_deep_merge_takes_a_cyclic_receiver_where_only_one_side_repeats
+          assert_equal 1, @cyclic.deep_merge(a: { b: 1 })[:a][:b]
         end
 
         def test_deep_merge_takes_a_cyclic_argument_it_never_follows
@@ -78,12 +82,12 @@ module Mila
           assert_raises(CycleError) { hash.deep_traverse { |key, _, _, parent| parent[key] = hash if key == :b } }
         end
 
-        def test_deep_transform_values_raises_for_a_cycle_the_block_makes
-          hash = { a: [1, 2] }
+        def test_deep_transform_values_raises_for_a_cycle_the_block_makes_ahead_of_it
+          hash = { a: 1, b: { x: 2 } }
 
           assert_raises(CycleError) do
             hash.deep_transform_values do
-              hash[:a] << hash[:a] if it == 1
+              hash[:b][:c] = hash if it == 1
               it
             end
           end
@@ -124,13 +128,6 @@ module Mila
           cyclic_array << cyclic_array
 
           assert_raises(CycleError) { { a: [cyclic_array] }.deep_dup }
-        end
-
-        def test_deep_traverse_yields_nothing_before_raising
-          calls = 0
-          error_from { @cyclic.deep_traverse { calls += 1 } }
-
-          assert_equal 0, calls
         end
 
         def test_cycle_error_is_a_mila_error

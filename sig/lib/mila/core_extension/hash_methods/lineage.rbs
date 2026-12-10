@@ -2,13 +2,13 @@ module Mila
   module CoreExtension
     module HashMethods
       class Lineage
-        def initialize: (untyped root) -> void
+        def initialize: () -> void
 
-        def path: () -> Array[untyped]
+        def enter: (untyped value) -> nil
 
-        def follow: [T] (untyped value, key: untyped) { () -> T } -> T
+        def verify_outside: (untyped value) -> nil
 
-        def follow_values: (::Hash[untyped, untyped] | Array[untyped] branch) { (untyped value) -> untyped } -> (::Hash[untyped, untyped] | Array[untyped])
+        def leave: (untyped value) -> nil
       end
     end
   end

@@ -1,8 +1,12 @@
 module Mila
   module CoreExtension
     module HashMethods
-      module DeepCopy
+      class DeepCopy
         def self.copy: [T] (T object) -> T
+
+        def initialize: () -> void
+
+        def copy: [T] (T object) -> T
       end
     end
   end

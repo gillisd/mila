@@ -49,8 +49,23 @@ module Mila
           branch.is_a?(::Hash) ? branch.key?(key) : key < branch.size
         end
 
-        # Returns the object, when it is a hash or array, and every hash and array inside it, parents first and
-        # each once, however many paths lead to it.
+        # Returns whether the hash or array holds a hash or array under the key or index.
+        #
+        # ```
+        # Branch.holds_branch?({ a: [1], b: 1 }, key: :a) # => true
+        # Branch.holds_branch?({ a: [1], b: 1 }, key: :b) # => false
+        # Branch.holds_branch?([1], key: 5)               # => false
+        # ```
+        def self.holds_branch?(branch, key:)
+          case branch[key]
+          when ::Hash, ::Array then holds_key?(branch, key:)
+          else false
+          end
+        end
+
+        # Returns the object, when it is a hash or array, and every hash and array inside it, each once however
+        # many paths lead to it, parents before their children. Raises CycleError when one of them contains a hash
+        # or array it sits in.
         #
         # ```
         # Branch.list_from({ a: [1] })              # => [{a: [1]}, [1]]
@@ -58,51 +73,51 @@ module Mila
         # Branch.list_from(1)                       # => []
         # ```
         def self.list_from(object)
-          gather(object, into: {}.compare_by_identity).keys
-        end
-
-        # Raises CycleError when a hash or array inside the object contains one of the hashes or arrays it sits
-        # in. The same hash or array reached by two paths is fine.
-        #
-        # ```
-        # shared = { x: 1 }
-        # Branch.verify_acyclic({ a: shared, b: [shared] }) # => nil
-        #
-        # cyclic = {}
-        # cyclic[:a] = cyclic
-        # Branch.verify_acyclic(cyclic) # raises CycleError: [:a] refers back to a hash or array that contains it
-        # ```
-        def self.verify_acyclic(object)
-          verify_below(object, lineage: Lineage.new(object), finished: Set.new.compare_by_identity)
-          nil
-        end
-
-        def self.gather(object, into:)
+          listed = {}.compare_by_identity
+          stack = [[object, list_children(object)]]
+          lineage = Lineage.new.tap { it.enter(object) }
           case object
-          when Branch
-            unless into.key?(object)
-              into[object] = true
-              list_keys(object).each { gather(object[it], into:) }
-            end
+          when Branch then listed[object] = true
           end
-          into
+          advance(stack, lineage:, listed:) until stack.empty?
+          listed.keys
         end
 
-        def self.verify_below(branch, lineage:, finished:)
-          list_keys(branch).each do
-            case branch[it]
-            when Branch then verify_entry(branch[it], key: it, lineage:, finished:)
-            end
+        # Returns the key or index under which the hash or array holds that very value, or nil.
+        #
+        # ```
+        # inner = [1]
+        # Branch.find_key({ a: [1], b: inner }, value: inner) # => :b
+        # Branch.find_key([0, inner], value: inner)           # => 1
+        # ```
+        def self.find_key(branch, value:)
+          case branch
+          when ::Hash then branch.find { |_, held| held.equal?(value) }&.first
+          else branch.index { it.equal?(value) }
           end
         end
 
-        def self.verify_entry(value, key:, lineage:, finished:)
-          return if finished.include?(value)
+        def self.advance(stack, lineage:, listed:)
+          _, children = stack.last
+          return lineage.leave(stack.pop.first) if children.empty?
 
-          lineage.follow(value, key:) { verify_below(value, lineage:, finished:) }
-          finished.add(value)
+          child = children.pop
+          return lineage.verify_outside(child) if listed.key?(child)
+
+          lineage.enter(child)
+          listed[child] = true
+          stack.push([child, list_children(child)])
         end
-        private_class_method :gather, :verify_below, :verify_entry
+
+        def self.list_children(object)
+          values = case object
+                   when ::Hash then object.values
+                   when ::Array then object
+                   else []
+                   end
+          values.grep(::Hash).concat(values.grep(::Array))
+        end
+        private_class_method :advance, :list_children
       end
     end
   end

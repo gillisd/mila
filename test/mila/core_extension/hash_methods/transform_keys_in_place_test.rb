@@ -147,6 +147,28 @@ module Mila
             end
           end
         end
+
+        def test_deep_transform_keys_bang_refuses_a_block_that_reorders_the_hash
+          hash = { a: 1, b: 2 }
+
+          assert_raises(ArgumentError) do
+            hash.deep_transform_keys! do
+              hash[:a] = hash.delete(:a) if it == :a
+              it.to_s
+            end
+          end
+        end
+
+        def test_deep_transform_keys_bang_refuses_a_block_that_swaps_in_an_equal_hash
+          hash = { a: { y: 1 }, b: 2 }
+
+          assert_raises(ArgumentError) do
+            hash.deep_transform_keys! do
+              hash[:a] = { y: 1 } if it == :b
+              it.to_s
+            end
+          end
+        end
       end
     end
   end

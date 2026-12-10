@@ -124,6 +124,16 @@ module Mila
         def test_deep_merge_bang_refuses_a_basic_object
           assert_raises(ArgumentError) { {}.deep_merge!(BasicObject.new) }
         end
+
+        def test_deep_merge_names_a_basic_object_by_its_own_inspect
+          named = Class.new(BasicObject) do
+            def inspect
+              "named"
+            end
+          end
+
+          assert_equal "deep_merge needs a hash, not named", error_from { {}.deep_merge(named.new) }.message
+        end
       end
     end
   end

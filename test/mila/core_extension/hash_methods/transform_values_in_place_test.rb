@@ -164,6 +164,27 @@ module Mila
             end
           end
         end
+
+        def test_deep_transform_values_bang_converts_an_array_the_block_takes_apart_and_restores
+          list = [1, 2, 3]
+          { x: list }.deep_transform_values! do
+            list.delete_at(1) if it == 1
+            list.insert(1, 2) if it == 3 && list.size == 2
+            it * 10
+          end
+
+          assert_equal [10, 20, 30], list
+        end
+
+        def test_deep_transform_values_bang_takes_a_hash_whose_equality_never_holds
+          never_equal = Class.new(::Hash) do
+            def ==(_other)
+              false
+            end
+          end
+
+          assert_equal({ a: { b: 2 } }, { a: never_equal[b: 1] }.deep_transform_values! { 2 })
+        end
       end
     end
   end

@@ -46,17 +46,24 @@ module Mila
           assert_same inner, Branch.list_from({ a: inner }).last
         end
 
-        def test_verify_acyclic_passes_a_branch_reached_twice
+        def test_list_from_lists_a_branch_reached_twice_once
           shared = { x: 1 }
 
-          assert_nil Branch.verify_acyclic({ a: shared, b: [shared] })
+          assert_equal 3, Branch.list_from({ a: shared, b: [shared] }).size
         end
 
-        def test_verify_acyclic_visits_a_shared_branch_once
+        def test_list_from_visits_a_shared_branch_once
           shared = { x: 1 }
           40.times { shared = { l: shared, r: shared } }
 
-          assert_nil Timeout.timeout(2) { Branch.verify_acyclic(shared) }
+          assert_equal 41, Timeout.timeout(2) { Branch.list_from(shared) }.size
+        end
+
+        def test_list_from_raises_for_a_cycle
+          cyclic = [1]
+          cyclic << { back: cyclic }
+
+          assert_raises(CycleError) { Branch.list_from(cyclic) }
         end
       end
     end

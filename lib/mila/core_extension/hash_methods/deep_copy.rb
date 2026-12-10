@@ -1,7 +1,8 @@
 module Mila
   module CoreExtension
     module HashMethods
-      # DeepCopy copies objects all the way down for `deep_dup`, as Active Support's `deep_dup` does.
+      # DeepCopy copies objects all the way down for `deep_dup`, as Active Support's `deep_dup` does, and raises
+      # CycleError for a hash or array that contains itself.
       #
       # ```
       # original = { a: ["b"] }
@@ -10,7 +11,7 @@ module Mila
       # original # => {a: ["b"]}
       # ```
       #
-      module DeepCopy
+      class DeepCopy
         # Returns a deep copy of the object. Hashes and arrays are copied all the way down and other objects
         # with `dup`. Named classes and modules, singleton classes and methods come back as they are, as in
         # Active Support. A hash that compares keys by identity keeps its keys, so they still find their values.
@@ -21,40 +22,54 @@ module Mila
         # DeepCopy.copy(Object.new.singleton_class) # => #<Class:#<Object:0x...>>, the same class
         # ```
         def self.copy(object)
-          Branch.verify_acyclic(object)
-          duplicate(object)
+          new.copy(object)
         end
 
-        def self.duplicate(object)
+        def initialize
+          @lineage = Lineage.new
+        end
+
+        # Returns a deep copy of the object, as `DeepCopy.copy` does.
+        #
+        # ```
+        # DeepCopy.new.copy([{ a: 1 }]) # => [{a: 1}]
+        # ```
+        def copy(object)
           case object
           when ::Hash then copy_hash(object)
-          when ::Array then object.map { duplicate(it) }
+          when ::Array
+            @lineage.enter(object)
+            object.map { copy(it) }.tap { @lineage.leave(object) }
           else copy_leaf(object)
           end
         end
 
-        def self.copy_hash(hash)
-          hash.each_pair.with_object(hash.dup.clear) do |(key, value), copy|
-            copy[hash.compare_by_identity? ? key : copy_key(key)] = duplicate(value)
-          end
+        private
+
+        def copy_hash(hash)
+          @lineage.enter(hash)
+          result = hash.dup.clear
+          keys_kept = hash.compare_by_identity?
+          hash.each_pair { |key, value| result[keys_kept ? key : copy_key(key)] = copy(value) }
+          @lineage.leave(hash)
+          result
         end
 
-        def self.copy_key(key)
-          key.is_a?(::String) || key.is_a?(::Symbol) ? key : duplicate(key)
+        def copy_key(key)
+          key.is_a?(::String) || key.is_a?(::Symbol) ? key : copy(key)
         end
 
-        def self.copy_leaf(object)
+        def copy_leaf(object)
           uncopyable?(object) ? object : object.dup
         end
 
-        def self.uncopyable?(object)
+        def uncopyable?(object)
           case object
           when ::Method, ::UnboundMethod then true
           when ::Module then object.singleton_class? || !object.name.nil?
           else false
           end
         end
-        private_class_method :duplicate, :copy_hash, :copy_key, :copy_leaf, :uncopyable?
       end
     end
   end
