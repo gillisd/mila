@@ -17,7 +17,6 @@ module Mila
         def initialize(source, &block)
           @source = source
           @block = block
-          @trail = {}
         end
 
         # Merges `with` into `target` and returns `target`.
@@ -27,24 +26,20 @@ module Mila
         # Merge.new(hash) { |_, x, y| x + y }.merge_into(hash, with: { a: 2 }) # => {a: 3}
         # ```
         def merge_into(target, with:)
-          open_trail(with:)
+          @trail = { [@source.__id__, with.__id__] => @source }
+          merge_level(target, with:)
+        end
+
+        private
+
+        def merge_level(target, with:)
           target.merge!(with) do |key, own_value, other_value|
             next settle(key, own: own_value, other: other_value) unless
               own_value.is_a?(::Hash) && other_value.is_a?(::Hash)
 
             enter_pair(own_value, other: other_value)
-            merge_into(own_value.dup, with: other_value).tap { leave_pair(own_value, other: other_value) }
-          end.tap { close_trail }
-        end
-
-        private
-
-        def open_trail(with:)
-          @trail[[@source.__id__, with.__id__]] = @source if @trail.empty?
-        end
-
-        def close_trail
-          @trail.clear if @trail.size == 1
+            merge_level(own_value.dup, with: other_value).tap { leave_pair(own_value, other: other_value) }
+          end
         end
 
         def enter_pair(own, other:)
