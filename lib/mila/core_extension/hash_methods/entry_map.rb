@@ -3,8 +3,8 @@ module Mila
     module HashMethods
       # EntryMap finds the entries of a hash or array by position, for a walk whose block may change them. It lists
       # the keys once; after that, an entry is read as it is now, or not at all if it has gone. A key the hash
-      # holds twice, or one changed since it went into the hash, is found by the key object itself and by which
-      # of its entries the position is, so each of its entries is read once.
+      # cannot look up, or one now equal to another key or held twice, is found by the key object itself and by
+      # which of its entries the position is, so each entry is read as its own.
       #
       # ```
       # key = [1]
@@ -54,15 +54,15 @@ module Mila
           else return irregular
           end
 
-          counts = count_keys
-          @branch.each_pair do |key, value|
-            irregular.add(key) if counts[key] > 1 || !@branch.key?(key) || !@branch[key].equal?(value)
-          end
+          group_alike_keys.each_value { irregular.merge(it) if it.size > 1 }
+          @keys.each { irregular.add(it) unless @branch.key?(it) }
           irregular
         end
 
-        def count_keys
-          @keys.each_with_object(Hash.new(0).compare_by_identity) { |key, counts| counts[key] += 1 }
+        def group_alike_keys
+          groups = @branch.compare_by_identity? ? {}.compare_by_identity : {}
+          @keys.each { (groups[it] ||= []) << it }
+          groups
         end
 
         def find_irregular_entry(key, position:)
