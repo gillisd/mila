@@ -131,7 +131,8 @@ module Mila
       end
 
       # Converts every key with the block in place, nested ones included, and returns the hash. Nothing changes
-      # when the block raises or a nested hash is frozen.
+      # when the block raises or a nested hash is frozen. The block must not add or remove entries: if it does,
+      # this raises ArgumentError and changes nothing itself.
       #
       # ```
       # hash = { person: { name: "Rob" } }
@@ -158,7 +159,8 @@ module Mila
       end
 
       # Converts every leaf value with the block in place, nested ones included, and returns the hash. Nothing
-      # changes when the block raises or a nested hash or array is frozen.
+      # changes when the block raises or a nested hash or array is frozen. The block must not add or remove
+      # entries: if it does, this raises ArgumentError and changes nothing itself.
       #
       # ```
       # hash = { person: { name: "Rob" } }

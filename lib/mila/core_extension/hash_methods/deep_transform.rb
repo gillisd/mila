@@ -24,7 +24,8 @@ module Mila
 
         # Converts every hash key inside the object with the block, in place, and returns the object. The block
         # runs for every key before any hash changes, so nothing changes when it raises or a hash is frozen.
-        # Where two keys convert to the same key, the later one wins, as with `transform_keys`.
+        # Where two keys convert to the same key, the later one wins, as with `transform_keys`. The block must not
+        # add or remove entries: if it does, this raises ArgumentError and changes nothing itself.
         #
         # ```
         # hash = { a: [{ b: 1 }] }
@@ -33,9 +34,11 @@ module Mila
         # ```
         def self.transform_keys!(object)
           Branch.verify_acyclic(object)
-          renamed = list_hashes(object).each_with_object({}.compare_by_identity) do |hash, keys_by_hash|
+          entries = capture_entries(object)
+          renamed = entries.keys.grep(::Hash).each_with_object({}.compare_by_identity) do |hash, keys_by_hash|
             keys_by_hash[hash] = hash.keys.map { yield(it) }
           end
+          verify_untouched(entries)
           verify_unfrozen(renamed.keys)
           renamed.each { |hash, keys| rename_keys(hash, keys:) }
           object
@@ -53,7 +56,8 @@ module Mila
 
         # Converts every leaf value inside the object with the block, in place, and returns the object. The
         # block runs for every value before anything changes, so nothing changes when it raises or a hash or
-        # array is frozen.
+        # array is frozen. The block must not add or remove entries: if it does, this raises ArgumentError and
+        # changes nothing itself.
         #
         # ```
         # hash = { a: [1, { b: 2 }] }
@@ -61,8 +65,11 @@ module Mila
         # hash # => {a: [10, {b: 20}]}
         # ```
         def self.transform_values!(object, &)
-          converted = transform_values(object, &)
-          verify_unfrozen(Branch.list_from(object))
+          Branch.verify_acyclic(object)
+          entries = capture_entries(object)
+          converted = rebuild_values(object, &)
+          verify_untouched(entries)
+          verify_unfrozen(entries.keys)
           copy_leaves(object, from: converted)
           object
         end
@@ -86,8 +93,22 @@ module Mila
           end
         end
 
-        def self.list_hashes(object)
-          Branch.list_from(object).grep(::Hash)
+        def self.capture_entries(object)
+          Branch.list_from(object).each_with_object({}.compare_by_identity) do |branch, entries|
+            entries[branch] = list_entries(branch)
+          end
+        end
+
+        def self.verify_untouched(entries_by_branch)
+          untouched = entries_by_branch.all? do |branch, entries|
+            current = list_entries(branch)
+            current.size == entries.size && current.zip(entries).all? { |now, before| now.equal?(before) }
+          end
+          raise ArgumentError, "the block changed a hash or array it is transforming" unless untouched
+        end
+
+        def self.list_entries(branch)
+          Branch.list_keys(branch).flat_map { [it, branch[it]] }
         end
 
         def self.verify_unfrozen(branches)
@@ -119,7 +140,8 @@ module Mila
             copy.default_proc = hash.default_proc if hash.default_proc
           end
         end
-        private_class_method :rebuild_keys, :rebuild_values, :list_hashes, :verify_unfrozen, :rename_keys,
+        private_class_method :rebuild_keys, :rebuild_values, :capture_entries, :verify_untouched, :list_entries,
+                             :verify_unfrozen, :rename_keys,
                              :copy_leaves, :build_empty
       end
     end

@@ -126,6 +126,63 @@ module Mila
         def test_deep_transform_values_bang_passes_basic_objects_to_the_block
           assert_equal({ a: 0 }, { a: BasicObject.new }.deep_transform_values! { 0 })
         end
+
+        def test_deep_transform_values_bang_refuses_a_block_that_adds_an_entry
+          hash = { a: 1, b: 2 }
+
+          assert_raises(ArgumentError) do
+            hash.deep_transform_values! do
+              hash[:z] = 9
+              it
+            end
+          end
+        end
+
+        def test_deep_transform_values_bang_refuses_a_block_that_deletes_an_entry
+          hash = { a: 1, b: 2 }
+
+          assert_raises(ArgumentError) do
+            hash.deep_transform_values! do
+              hash.delete(:b)
+              it + 1
+            end
+          end
+        end
+
+        def test_deep_transform_values_bang_refuses_a_block_that_shrinks_an_array
+          hash = { a: [1, 2] }
+
+          assert_raises(ArgumentError) do
+            hash.deep_transform_values! do
+              hash[:a].pop
+              it
+            end
+          end
+        end
+
+        def test_deep_transform_values_bang_keeps_only_the_blocks_own_change
+          hash = { a: 1, b: 2 }
+          error_from do
+            hash.deep_transform_values! do
+              hash[:z] ||= 9
+              it + 1
+            end
+          end
+
+          assert_equal({ a: 1, b: 2, z: 9 }, hash)
+        end
+
+        def test_deep_transform_values_bang_says_the_block_changed_the_hash
+          hash = { a: 1 }
+          error = error_from do
+            hash.deep_transform_values! do
+              hash[:z] = 9
+              it
+            end
+          end
+
+          assert_equal "the block changed a hash or array it is transforming", error.message
+        end
       end
     end
   end

@@ -172,6 +172,28 @@ module Mila
 
           assert_equal :tag, hash.deep_transform_keys(&:to_s).tag
         end
+
+        def test_deep_transform_keys_bang_refuses_a_block_that_deletes_an_entry
+          hash = { a: 1, b: 2, c: 3 }
+
+          assert_raises(ArgumentError) do
+            hash.deep_transform_keys! do
+              hash.delete(:c) if it == :a
+              it.to_s
+            end
+          end
+        end
+
+        def test_deep_transform_keys_bang_refuses_a_block_that_adds_an_entry
+          hash = { a: 1 }
+
+          assert_raises(ArgumentError) do
+            hash.deep_transform_keys! do
+              hash[:z] = 9
+              it.to_s
+            end
+          end
+        end
       end
     end
   end
