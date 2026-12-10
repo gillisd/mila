@@ -41,7 +41,7 @@ module Mila
 
         def start(target, with:, source:)
           outer_trail = @trail
-          @trail = { [source.__id__, with.__id__] => source }
+          @trail = { [source.__id__, with.__id__] => nil }
           merge_level(target, with:)
         ensure
           @trail = outer_trail
@@ -52,16 +52,16 @@ module Mila
             next settle(key, own: own_value, other: other_value) unless
               own_value.is_a?(::Hash) && other_value.is_a?(::Hash)
 
-            enter_pair(own_value, other: other_value)
+            enter_pair(own_value, other: other_value, key:)
             merge_level(own_value.dup, with: other_value).tap { leave_pair(own_value, other: other_value) }
           end
         end
 
-        def enter_pair(own, other:)
+        def enter_pair(own, other:, key:)
           pair = [own.__id__, other.__id__]
-          raise CycleError, describe_cycle(own) if @trail.key?(pair)
+          raise CycleError, describe_cycle(key) if @trail.key?(pair)
 
-          @trail[pair] = own
+          @trail[pair] = key
         end
 
         def leave_pair(own, other:)
@@ -72,12 +72,8 @@ module Mila
           @block ? @block.call(key, own, other) : other
         end
 
-        def describe_cycle(source)
-          "#{trace(source).inspect} refers back to a hash or array that contains it"
-        end
-
-        def trace(source)
-          (@trail.values << source).each_cons(2).map { |parent, child| Branch.find_key(parent, value: child) }
+        def describe_cycle(key)
+          "#{(@trail.values.drop(1) << key).inspect} refers back to a hash or array that contains it"
         end
       end
     end

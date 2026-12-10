@@ -69,6 +69,17 @@ module Mila
           assert_equal "[:x] refers back to a hash or array that contains it",
                        error_from { Merge.new.merge_into(cyclic, with: cyclic) }.message
         end
+
+        def test_merge_copy_of_names_the_keys_it_followed_when_a_hash_is_also_a_key
+          inner = {}
+          outer = {}.compare_by_identity
+          outer[inner] = 1
+          outer[:x] = inner
+          inner[:y] = outer
+
+          assert_equal "[:x, :y] refers back to a hash or array that contains it",
+                       error_from { Merge.new.merge_copy_of(outer, with: outer) }.message
+        end
       end
     end
   end
