@@ -4,13 +4,11 @@ module Mila
       class Lineage
         def initialize: () -> void
 
-        def enter: [T] (T value, ?key: untyped) -> T
+        def enter: (untyped value, key: untyped) -> nil
 
-        def enter_copy: [B < ::Hash[untyped, untyped] | Array[untyped]] (B branch) -> B
+        def verify_outside: (untyped value, key: untyped) -> nil
 
-        def verify_outside: (untyped value, ?key: untyped) -> nil
-
-        def leave: () -> nil
+        def leave: (untyped value) -> nil
       end
     end
   end

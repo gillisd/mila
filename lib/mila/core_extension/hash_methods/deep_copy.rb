@@ -33,8 +33,8 @@ module Mila
         # Returns a deep copy of the object, for `DeepCopy.copy`, which makes a new DeepCopy for every copy.
         def copy(object)
           case object
-          when ::Hash then copy_hash(@lineage.enter(object)).tap { @lineage.leave }
-          when ::Array then @lineage.enter(object).map { copy(it) }.tap { @lineage.leave }
+          when ::Hash then copy_hash(object).tap { @lineage.leave(object) }
+          when ::Array then copy_array(object).tap { @lineage.leave(object) }
           else copy_leaf(object)
           end
         end
@@ -42,9 +42,20 @@ module Mila
         private
 
         def copy_hash(hash)
+          @lineage.enter(hash, key: @key)
           result = hash.dup.clear
-          hash.each_pair { |key, value| result[copy_key(key, from: hash)] = copy(value) }
+          hash.each_pair do |key, value|
+            @key = key
+            copied_key = copy_key(key, from: hash)
+            @key = key
+            result[copied_key] = copy(value)
+          end
           result
+        end
+
+        def copy_array(array)
+          @lineage.enter(array, key: @key)
+          Array.new(array.size) { copy(array[@key = it]) }
         end
 
         def copy_key(key, from:)

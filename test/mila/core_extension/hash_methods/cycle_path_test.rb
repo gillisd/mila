@@ -55,18 +55,13 @@ module Mila
           assert_equal "[:d, :z] refers back to a hash or array that contains it", error.message
         end
 
-        def test_deep_transform_keys_names_the_keys_it_followed_when_the_block_moves_an_ancestor
-          tail = {}
-          outer = { a: { b: 1 }, d: tail }
-          error = error_from do
-            outer.deep_transform_keys do
-              outer[:a] = 5 if it == :b
-              tail[:z] = outer if it == :b
-              it
-            end
-          end
+        def test_deep_transform_keys_names_the_index_it_followed_into_a_shared_array
+          shared = [1]
+          hash = { a: [shared, shared] }
+          shared << hash
 
-          assert_equal "[:d, :z] refers back to a hash or array that contains it", error.message
+          assert_equal "[:a, 1, 1] refers back to a hash or array that contains it",
+                       error_from { hash.deep_transform_keys(&:to_s) }.message
         end
 
         def test_deep_transform_values_names_the_key_it_followed_when_the_block_returns_the_hash

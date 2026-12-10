@@ -12,8 +12,6 @@ module Mila
 
         def self.holds_branch?: (branch branch, key: untyped) -> bool
 
-        def self.find_key: (branch branch, value: untyped) -> untyped
-
         def self.list_from: (untyped object) -> Array[branch]
 
       end

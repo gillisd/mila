@@ -31,7 +31,7 @@ module Mila
             @block.call(it, object[it], path + [it], object)
             visit(object[it], path: path + [it]) if Branch.holds_branch?(object, key: it)
           end
-          @lineage.leave
+          @lineage.leave(object)
         end
       end
     end

@@ -60,6 +60,18 @@ module Mila
             end
           end
         end
+
+        def test_deep_transform_values_bang_converts_what_was_there_before_the_block_ran
+          list = [1, 2]
+          hash = { x: 0, a: list }
+          hash.deep_transform_values! do
+            list[1] = { deep: 3 } if it.zero?
+            list[1] = 2 if it == 1
+            it
+          end
+
+          assert_equal({ x: 0, a: [1, 2] }, hash)
+        end
       end
     end
   end

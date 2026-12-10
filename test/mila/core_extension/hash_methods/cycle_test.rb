@@ -77,15 +77,14 @@ module Mila
           assert_raises(CycleError) { hash.deep_traverse { |key, _, _, parent| parent[key] = hash if key == :b } }
         end
 
-        def test_deep_transform_values_raises_for_a_cycle_the_block_makes_ahead_of_it
+        def test_deep_transform_values_converts_the_hash_as_it_was_before_the_block_made_a_cycle
           hash = { a: 1, b: { x: 2 } }
-
-          assert_raises(CycleError) do
-            hash.deep_transform_values do
-              hash[:b][:c] = hash if it == 1
-              it
-            end
+          converted = hash.deep_transform_values do
+            hash[:b][:c] = hash if it == 1
+            it * 10
           end
+
+          assert_equal({ a: 10, b: { x: 20 } }, converted)
         end
 
         def test_deep_transform_values_bang_refuses_a_block_that_makes_a_cycle
@@ -99,15 +98,14 @@ module Mila
           end
         end
 
-        def test_deep_transform_keys_raises_for_a_cycle_the_block_makes
+        def test_deep_transform_keys_converts_the_hash_as_it_was_before_the_block_made_a_cycle
           hash = { a: { b: 1 } }
-
-          assert_raises(CycleError) do
-            hash.deep_transform_keys do
-              hash[:a][:c] = hash if it == :a
-              it
-            end
+          converted = hash.deep_transform_keys do
+            hash[:a][:c] = hash if it == :a
+            it.to_s
           end
+
+          assert_equal({ "a" => { "b" => 1 } }, converted)
         end
 
         def test_deep_symbolize_keys_raises

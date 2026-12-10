@@ -62,18 +62,11 @@ module Mila
         # ```
         def self.transform_values!(object, &)
           recorded = Identity.record(object)
-          converted = rebuild_watching(object, recorded:, &)
+          converted = Conversion.new(&).convert_values(object)
           Identity.verify_unchanged(recorded)
           verify_unfrozen(recorded.keys)
           copy_leaves(object, from: converted)
           object
-        end
-
-        def self.rebuild_watching(object, recorded:, &)
-          Conversion.new(&).convert_values(object)
-        rescue CycleError
-          Identity.verify_unchanged(recorded)
-          raise
         end
 
         def self.verify_unfrozen(branches)
@@ -117,8 +110,7 @@ module Mila
           end
         end
 
-        private_class_method :rebuild_watching,
-                             :verify_unfrozen, :rename_keys,
+        private_class_method :verify_unfrozen, :rename_keys,
                              :copy_leaves, :list_values, :restore
       end
     end
