@@ -142,6 +142,17 @@ module Mila
           assert_equal "[#{key.inspect}, :h] refers back to a hash or array that contains it",
                        error_from { hash.deep_dup }.message
         end
+
+        def test_message_names_the_values_followed_when_a_hash_is_also_a_key
+          inner = {}
+          outer = {}.compare_by_identity
+          outer[inner] = 1
+          outer[:x] = inner
+          inner[:y] = outer
+
+          assert_equal "[:x, :y] refers back to a hash or array that contains it",
+                       error_from { outer.deep_transform_values(&:itself) }.message
+        end
       end
     end
   end
