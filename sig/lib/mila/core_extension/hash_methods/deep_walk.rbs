@@ -2,14 +2,6 @@ module Mila
   module CoreExtension
     module HashMethods
       module DeepWalk
-        def self.transform_keys: (untyped object) { (untyped key) -> untyped } -> untyped
-
-        def self.transform_keys!: (untyped object) { (untyped key) -> untyped } -> untyped
-
-        def self.transform_values: (untyped object) { (untyped value) -> untyped } -> untyped
-
-        def self.transform_values!: (untyped object) { (untyped value) -> untyped } -> untyped
-
         def self.traverse: (untyped object) { (untyped key, untyped value, Array[untyped] path, untyped parent) -> void } -> void
 
         def self.enumerate: (untyped object) -> Enumerator[[untyped, untyped, Array[untyped], untyped], void]

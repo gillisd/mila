@@ -123,7 +123,7 @@ module Mila
       def deep_transform_keys(&)
         raise ArgumentError, "deep_transform_keys needs a block" unless block_given?
 
-        DeepWalk.transform_keys(self, &)
+        DeepTransform.transform_keys(self, &)
       end
 
       # Converts every key with the block in place, nested ones included, and returns the hash. Nothing changes
@@ -137,7 +137,7 @@ module Mila
       def deep_transform_keys!(&)
         raise ArgumentError, "deep_transform_keys! needs a block" unless block_given?
 
-        DeepWalk.transform_keys!(self, &)
+        DeepTransform.transform_keys!(self, &)
       end
 
       # Returns a new hash with every leaf value converted by the block, including those inside nested hashes
@@ -150,7 +150,7 @@ module Mila
       def deep_transform_values(&)
         raise ArgumentError, "deep_transform_values needs a block" unless block_given?
 
-        DeepWalk.transform_values(self, &)
+        DeepTransform.transform_values(self, &)
       end
 
       # Converts every leaf value with the block in place, nested ones included, and returns the hash. Nothing
@@ -164,7 +164,7 @@ module Mila
       def deep_transform_values!(&)
         raise ArgumentError, "deep_transform_values! needs a block" unless block_given?
 
-        DeepWalk.transform_values!(self, &)
+        DeepTransform.transform_values!(self, &)
       end
 
       # Returns a new hash with every key that responds to `to_sym` converted to a symbol, nested ones included.
