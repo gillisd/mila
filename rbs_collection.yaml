@@ -22,3 +22,5 @@ gems:
 - name: rinda
 - name: socket
 - name: delegate
+- name: rbs
+  ignore: true
