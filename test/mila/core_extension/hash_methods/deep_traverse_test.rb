@@ -4,6 +4,8 @@ module Mila
   module CoreExtension
     module HashMethods
       class DeepTraverseTest < ::Minitest::Test
+        parallelize_me!
+
         using Refinements::Hash
 
         def setup

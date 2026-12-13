@@ -5,6 +5,8 @@ module Mila
   module CoreExtension
     module HashMethods
       class DeepDupTest < ::Minitest::Test
+        parallelize_me!
+
         include Support::Rescue
 
         using Refinements::Hash

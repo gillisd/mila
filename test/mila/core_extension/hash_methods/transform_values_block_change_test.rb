@@ -4,6 +4,8 @@ module Mila
   module CoreExtension
     module HashMethods
       class TransformValuesBlockChangeTest < ::Minitest::Test
+        parallelize_me!
+
         using Refinements::Hash
 
         def test_deep_transform_values_bang_refuses_a_block_that_adds_an_entry

@@ -4,6 +4,8 @@ module Mila
   module CoreExtension
     module HashMethods
       class CaseKeysTest < ::Minitest::Test
+        parallelize_me!
+
         include Support::Rescue
 
         using Refinements::Hash

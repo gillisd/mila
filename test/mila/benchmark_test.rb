@@ -3,6 +3,8 @@ require_relative "../test_helper"
 
 module Mila
   class BenchmarkTest < ::Minitest::Test
+    parallelize_me!
+
     HEADER_AND_COLUMNS = /\ABenchmarking .+:\d+\n\s+user/
 
     def test_benchmark_returns_the_block_result

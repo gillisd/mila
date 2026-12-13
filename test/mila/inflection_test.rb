@@ -2,6 +2,8 @@ require_relative "../test_helper"
 
 module Mila
   class InflectionTest < ::Minitest::Test
+    parallelize_me!
+
     include Support::Rescue
 
     CAMEL_TO_UNDERSCORE = {

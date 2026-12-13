@@ -3,6 +3,8 @@ require_relative "../../test_helper"
 module Mila
   module Keepa
     class ProductHistoryTest < ::Minitest::Test
+      parallelize_me!
+
       include ::Mila::Testing::Subject
       include Support::Rescue
 

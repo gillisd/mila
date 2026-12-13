@@ -4,6 +4,8 @@ module Mila
   module CoreExtension
     module HashMethods
       class KeyTest < ::Minitest::Test
+        parallelize_me!
+
         include Support::Rescue
 
         def test_underscore_keeps_a_symbol_a_symbol

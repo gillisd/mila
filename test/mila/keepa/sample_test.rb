@@ -3,6 +3,8 @@ require_relative "../../test_helper"
 module Mila
   module Keepa
     class SampleTest < ::Minitest::Test
+      parallelize_me!
+
       def subject
         @subject ||= Sample.new(4_891_940, 1999)
       end

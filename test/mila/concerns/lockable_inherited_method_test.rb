@@ -3,6 +3,8 @@ require_relative "../../test_helper"
 
 module Mila
   class LockableInheritedMethodTest < ::Minitest::Test
+    parallelize_me!
+
     class Canvas
       attr_reader :stretched
 

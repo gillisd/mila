@@ -3,6 +3,8 @@ require_relative "../../test_helper"
 module Mila
   module Refinements
     class StringTest < ::Minitest::Test
+      parallelize_me!
+
       include Support::Rescue
 
       using Refinements::String

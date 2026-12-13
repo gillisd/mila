@@ -4,6 +4,8 @@ require_relative "../../test_helper"
 module Mila
   module Keepa
     class EpochTest < ::Minitest::Test
+      parallelize_me!
+
       include Support::Rescue
 
       def time

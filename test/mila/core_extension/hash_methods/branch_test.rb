@@ -4,6 +4,8 @@ module Mila
   module CoreExtension
     module HashMethods
       class BranchTest < ::Minitest::Test
+        parallelize_me!
+
         def test_case_equality_takes_a_hash
           assert_operator Branch, :===, {}
         end

@@ -4,6 +4,8 @@ module Mila
   module CoreExtension
     module HashMethods
       class ReverseMergeTest < ::Minitest::Test
+        parallelize_me!
+
         using Refinements::Hash
 
         def setup

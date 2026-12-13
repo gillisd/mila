@@ -3,6 +3,8 @@ require_relative "../../test_helper"
 module Mila
   module Testing
     class SubjectTest < ::Minitest::Test
+      parallelize_me!
+
       include Testing::Subject
       include ::Support::Rescue
 

@@ -4,6 +4,8 @@ module Mila
   module CoreExtension
     module HashMethods
       class DeepStringifyKeysTest < ::Minitest::Test
+        parallelize_me!
+
         include Support::HashFixtures
 
         using Refinements::Hash

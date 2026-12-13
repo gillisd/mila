@@ -3,6 +3,8 @@ require_relative "../../test_helper"
 module Mila
   module CSV
     class EnumerableMethodsTest < ::Minitest::Test
+      parallelize_me!
+
       class Shelf
         include ::Enumerable
         include EnumerableMethods

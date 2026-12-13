@@ -3,6 +3,8 @@ require_relative "../../test_helper"
 module Mila
   module Benchmark
     class LedgerTest < ::Minitest::Test
+      parallelize_me!
+
       include Support::Rescue
 
       class Stopwatch

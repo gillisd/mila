@@ -3,6 +3,8 @@ require_relative "../../test_helper"
 module Mila
   module Benchmark
     class LineupTest < ::Minitest::Test
+      parallelize_me!
+
       class Stopwatch
         attr_reader :names, :blocks
 

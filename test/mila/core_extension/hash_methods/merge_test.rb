@@ -4,6 +4,8 @@ module Mila
   module CoreExtension
     module HashMethods
       class MergeTest < ::Minitest::Test
+        parallelize_me!
+
         include Support::Rescue
 
         def test_merge_copy_of_names_the_cycle_of_its_source

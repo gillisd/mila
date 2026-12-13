@@ -4,6 +4,8 @@ module Mila
   module CoreExtension
     module HashMethods
       class TransformKeysTest < ::Minitest::Test
+        parallelize_me!
+
         include Support::HashFixtures
         include Support::Rescue
 

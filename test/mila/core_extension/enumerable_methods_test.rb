@@ -3,6 +3,8 @@ require_relative "../../test_helper"
 module Mila
   module CoreExtension
     class EnumerableMethodsTest < ::Minitest::Test
+      parallelize_me!
+
       include Support::Rescue
 
       using Refinements::Enumerable

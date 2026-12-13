@@ -3,6 +3,8 @@ require_relative "../../test_helper"
 module Mila
   module CSV
     class DocumentColumnTest < ::Minitest::Test
+      parallelize_me!
+
       include Support::Rescue
 
       def test_to_s_keeps_every_value_under_repeated_headers
