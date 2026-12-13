@@ -4,3 +4,4 @@ dependencies:
   - name: json
   - name: pathname
   - name: stringio
+  - name: minitest
