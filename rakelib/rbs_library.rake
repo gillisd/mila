@@ -11,10 +11,10 @@ require "yaml"
 class DependentProject
   include Rake::FileUtilsExt
 
-  ROOT = File.expand_path("..", __dir__)
+  ROOT = Pathname(__dir__).parent
 
   def initialize(dir)
-    @dir = dir
+    @dir = Pathname(dir)
   end
 
   # Installs the project's gems and RBS collection, then validates every signature it loads, mila's included.
@@ -31,17 +31,17 @@ class DependentProject
   private
 
   def write_gemfile
-    File.write(File.join(@dir, "Gemfile"), <<~GEMFILE)
+    (@dir / "Gemfile").write(<<~GEMFILE)
       source "https://rubygems.org"
-      gem "mila", path: #{ROOT.dump}
+      gem "mila", path: #{ROOT.to_s.dump}
       gem "rbs"
     GEMFILE
   end
 
   def write_collection
-    collection = YAML.load_file(File.join(ROOT, "rbs_collection.yaml")).slice("sources", "path")
+    collection = YAML.load_file(ROOT / "rbs_collection.yaml").slice("sources", "path")
     collection["gems"] = [{ "name" => "rbs", "ignore" => true }]
-    File.write(File.join(@dir, "rbs_collection.yaml"), YAML.dump(collection))
+    (@dir / "rbs_collection.yaml").write(YAML.dump(collection))
   end
 
   def run(*command)
