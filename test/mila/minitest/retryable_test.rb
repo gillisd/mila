@@ -78,7 +78,7 @@ module Mila
       end
 
       def run_test(name, klass: Flaky)
-        fresh = self.class.build_test_class_from(klass)
+        fresh = klass.clone
         result = nil
         out, = capture_io { result = fresh.new(name).run }
         [result, out, fresh.attempts]
