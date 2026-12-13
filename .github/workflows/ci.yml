@@ -28,3 +28,5 @@ jobs:
       run: bundle exec rake rubocop
     - name: Validate RBS
       run: bundle exec rake rbs:validate
+    - name: Validate RBS as a dependency
+      run: bundle exec rake rbs:library
