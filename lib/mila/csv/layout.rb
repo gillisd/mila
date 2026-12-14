@@ -23,7 +23,8 @@ module Mila
       def header_item?
         return false unless @first.positional?
 
-        @headers == true || (@headers.is_a?(Array) && @first.item.map(&:to_s) == @headers.map(&:to_s))
+        @headers == true || (@headers.is_a?(Array) && @first.item.all? { it in String | Symbol } &&
+                             @first.item.map(&:to_sym) == given_names)
       end
 
       # Returns the header row: the given headers or the first item's names.
@@ -88,6 +89,7 @@ module Mila
       def find_columns
         reject_empty
         return verify_text_names("was taken as headers; pass headers: false to write it as data") if header_item?
+        return given_names if @headers.is_a?(Array) && @first.positional?
         return [] if @first.positional?
         return given_names if @headers.is_a?(Array) && given_names.sort == @first.column_names.sort
 
@@ -127,7 +129,7 @@ module Mila
 
       def build_positional_row(record)
         values = record.values
-        width = @headers.is_a?(Array) && @first.positional? ? @headers.size : column_names.size
+        width = column_names.size
         return values if width.zero?
         return values.values_at(0...width) if values.size <= width
 

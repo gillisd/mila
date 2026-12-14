@@ -93,6 +93,10 @@ module Mila
         assert_equal 'row ["1", "2", "3"] has more fields than the header line names',
                      error_from { "a\n1,2,3\n".each_csv_record.to_a }.message
       end
+
+      def test_malformed_csv_raises_a_mila_error
+        assert_kind_of(Error, error_from { "a\n\"1\n".each_csv_record.to_a })
+      end
     end
   end
 end
