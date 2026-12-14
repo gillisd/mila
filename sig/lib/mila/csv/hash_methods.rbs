@@ -1,0 +1,7 @@
+module Mila
+  module CSV
+    module HashMethods : ::Hash[untyped, untyped]
+      def to_csv_document: (?headers: headers, **untyped options) -> Document
+    end
+  end
+end

@@ -23,6 +23,7 @@ module Mila
 
       ::Enumerable.prepend EnumerableMethods
       ::Array.prepend EnumerableMethods
+      ::Hash.prepend HashMethods
     end
   end
 end

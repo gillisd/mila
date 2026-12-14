@@ -10,6 +10,7 @@ module Mila
     # Set[{ id: 1 }].to_csv           # => "id\n1\n"
     # [[:id, :total], [1, 20]].to_csv # => "id,total\n1,20\n"
     # [1, 20].to_csv                  # => "1,20\n"
+    # { id: 1, total: 20 }.to_csv     # => "id,total\n1,20\n"
     # ```
     #
     module Refinements
@@ -19,6 +20,10 @@ module Mila
 
       refine ::Array do
         import_methods EnumerableMethods
+      end
+
+      refine ::Hash do
+        import_methods EnumerableMethods, HashMethods
       end
     end
   end
