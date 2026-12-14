@@ -42,6 +42,18 @@ module Mila
       def test_write_headers_false_leaves_out_the_header_row
         assert_equal "1\n", Document.for([{ a: 1 }], write_headers: false).to_s
       end
+
+      def test_given_headers_that_do_not_fit_raise_without_a_header_row
+        assert_equal "headers [:x] do not fit the fields of the first item, {a: 1, b: 2}",
+                     error_from { Document.for([{ a: 1, b: 2 }], headers: [:x], write_headers: false).to_s }.message
+      end
+
+      def test_given_headers_that_do_not_fit_positional_rows_raise_before_writing
+        io = StringIO.new
+        error_from { Document.for([[1, 2, 3], [4, 5, 6]], headers: [:a, :b], write_headers: false).write(io) }
+
+        assert_equal "", io.string
+      end
     end
   end
 end

@@ -10,6 +10,7 @@ module Mila
         @first = first
         @headers = headers
         @column_names = values? ? reject_given_headers : find_columns
+        reject_misfit_headers if @headers.is_a?(Array) && !values?
         freeze
       end
 
@@ -20,7 +21,9 @@ module Mila
 
       # Returns whether the first item is the header row rather than data.
       def header_item?
-        @headers == true && @first.positional?
+        return false unless @first.positional?
+
+        @headers == true || (@headers.is_a?(Array) && @first.item.map(&:to_s) == @headers.map(&:to_s))
       end
 
       # Returns the header row: the given headers or the first item's names.
@@ -29,10 +32,7 @@ module Mila
           raise Error, "first item #{@first.item.inspect} has no names to use as table headers; " \
                        "pass headers: true or an Array"
         end
-        return names unless @headers in Array
-
-        reject_misfit_headers
-        given_names
+        @headers.is_a?(Array) ? given_names : names
       end
 
       # Returns the row the first item is written as, or the start of the line of values.

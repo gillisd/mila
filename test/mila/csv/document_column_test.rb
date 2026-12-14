@@ -57,6 +57,10 @@ module Mila
       def test_given_headers_with_new_names_rename_by_position
         assert_equal "x,y\n2,1\n", Document.for([{ b: 2, a: 1 }], headers: [:x, :y]).to_s
       end
+
+      def test_given_headers_matching_a_header_row_write_it_once
+        assert_equal "a,b\n1,2\n", Document.for([[:a, :b], [1, 2]], headers: [:a, :b]).to_s
+      end
     end
   end
 end
