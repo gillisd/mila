@@ -2,6 +2,8 @@ require_relative "../../test_helper"
 
 module Mila
   class LockableTest < ::Minitest::Test
+    parallelize_me!
+
     include Support::Rescue
 
     class Paint

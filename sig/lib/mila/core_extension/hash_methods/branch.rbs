@@ -1,0 +1,19 @@
+module Mila
+  module CoreExtension
+    module HashMethods
+      module Branch
+        type branch = ::Hash[untyped, untyped] | Array[untyped]
+
+        def self.===: (untyped object) -> bool
+
+        def self.list_keys: (untyped object) -> Array[untyped]
+
+        def self.holds_key?: (branch branch, key: untyped) -> bool
+
+        def self.holds_branch?: (branch branch, key: untyped) -> bool
+
+        def self.list_from: (untyped object) -> Array[branch]
+      end
+    end
+  end
+end

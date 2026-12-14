@@ -1,0 +1,15 @@
+module Mila
+  module CoreExtension
+    module HashMethods
+      module DeepTransform
+        def self.transform_keys: (untyped object) { (untyped key) -> untyped } -> untyped
+
+        def self.transform_keys!: (untyped object) { (untyped key) -> untyped } -> untyped
+
+        def self.transform_values: (untyped object) { (untyped value) -> untyped } -> untyped
+
+        def self.transform_values!: (untyped object) { (untyped value) -> untyped } -> untyped
+      end
+    end
+  end
+end

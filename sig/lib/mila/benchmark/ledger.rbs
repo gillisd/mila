@@ -8,10 +8,6 @@ module Mila
       def initialize: (Lineup::_Reporter reporter) -> void
 
       def report: (*String) { () -> untyped } -> untyped
-
-      private
-
-      def record: [T] () { () -> T } -> T
     end
   end
 end

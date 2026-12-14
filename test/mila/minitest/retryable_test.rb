@@ -3,6 +3,8 @@ require_relative "../../test_helper"
 module Mila
   module Minitest
     class RetryableTest < ::Minitest::Test
+      parallelize_me!
+
       include Support::Rescue
 
       class Flaky < ::Minitest::Test
@@ -76,10 +78,14 @@ module Mila
       end
 
       def run_test(name, klass: Flaky)
-        klass.attempts = 0
+        fresh = klass.clone
         result = nil
-        out, = capture_io { result = klass.new(name).run }
-        [result, out]
+        out, = capture_io { result = fresh.new(name).run }
+        [result, out, fresh.attempts]
+      end
+
+      def count_attempts(name, klass: Flaky)
+        run_test(name, klass:).last
       end
 
       def test_passing_retry_passes_the_test
@@ -95,9 +101,7 @@ module Mila
       end
 
       def test_passing_retry_stops_retrying
-        run_test("test_passes_on_second_attempt")
-
-        assert_equal 2, Flaky.attempts
+        assert_equal 2, count_attempts("test_passes_on_second_attempt")
       end
 
       def test_passing_retry_keeps_its_assertions
@@ -119,9 +123,7 @@ module Mila
       end
 
       def test_failing_retries_use_every_attempt
-        run_test("test_never_passes")
-
-        assert_equal 3, Flaky.attempts
+        assert_equal 3, count_attempts("test_never_passes")
       end
 
       def test_failing_retries_keep_the_first_failure
@@ -131,33 +133,23 @@ module Mila
       end
 
       def test_errors_are_retried
-        run_test("test_raises")
-
-        assert_equal 3, Flaky.attempts
+        assert_equal 3, count_attempts("test_raises")
       end
 
       def test_passing_test_is_not_retried
-        run_test("test_passes")
-
-        assert_equal 1, Flaky.attempts
+        assert_equal 1, count_attempts("test_passes")
       end
 
       def test_skipped_test_is_not_retried
-        run_test("test_skips")
-
-        assert_equal 1, Flaky.attempts
+        assert_equal 1, count_attempts("test_skips")
       end
 
       def test_test_without_retries_is_not_retried
-        run_test("test_fails_without_retries")
-
-        assert_equal 1, Flaky.attempts
+        assert_equal 1, count_attempts("test_fails_without_retries")
       end
 
       def test_retries_are_inherited
-        run_test("test_never_passes", klass: Inherited)
-
-        assert_equal 3, Inherited.attempts
+        assert_equal 3, count_attempts("test_never_passes", klass: Inherited)
       end
 
       def test_retry_specification

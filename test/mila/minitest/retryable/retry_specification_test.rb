@@ -4,6 +4,8 @@ module Mila
   module Minitest
     module Retryable
       class RetrySpecificationTest < ::Minitest::Test
+        parallelize_me!
+
         Named = Struct.new(:name)
 
         def subject

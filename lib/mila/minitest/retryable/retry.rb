@@ -14,7 +14,7 @@ module Mila
       # end
       #
       # result = CheckoutTest.new("test_payment_gateway").run
-      # # CheckoutTest#test_payment_gateway failed: Expected #<Charge> to be success?. Retrying. Attempt 1 of 3
+      # # CheckoutTest#test_payment_gateway failed: Expected #<Charge:0x...> to be success?. Retrying. Attempt 1 of 3
       # result.passed? # => true
       # ```
       #
@@ -66,8 +66,8 @@ module Mila
         # end
         #
         # result = CheckoutTest.new("test_payment_gateway").run
-        # # CheckoutTest#test_payment_gateway failed: Expected #<Charge> to be success?. Retrying. Attempt 1 of 3
-        # # CheckoutTest#test_payment_gateway failed: Expected #<Charge> to be success?. Retrying. Attempt 2 of 3
+        # # CheckoutTest#test_payment_gateway failed: Expected #<Charge:0x...> to be success?. Retrying. Attempt 1 of 3
+        # # CheckoutTest#test_payment_gateway failed: Expected #<Charge:0x...> to be success?. Retrying. Attempt 2 of 3
         # result.passed? # => true
         #
         # result = CheckoutTest.new("test_refund").run
@@ -108,7 +108,7 @@ module Mila
         end
 
         def attempt(number)
-          puts "#{@test.class}##{@test.name} failed: #{@test.failures.first.message}. " \
+          puts "#{@test.class}##{@test.name} failed: #{@test.failures.first.message.delete_suffix(".")}. " \
                "Retrying. Attempt #{number} of #{max_retry_count}"
           @test.failures.clear
           @test.assertions = 0

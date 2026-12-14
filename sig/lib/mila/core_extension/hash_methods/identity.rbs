@@ -1,0 +1,11 @@
+module Mila
+  module CoreExtension
+    module HashMethods
+      module Identity
+        def self.record: (untyped object) -> ::Hash[::Hash[untyped, untyped] | Array[untyped], Array[untyped]]
+
+        def self.verify_unchanged: (::Hash[::Hash[untyped, untyped] | Array[untyped], Array[untyped]] recorded) -> nil
+      end
+    end
+  end
+end

@@ -3,6 +3,7 @@ ENV["MT_NO_PLUGINS"] = "1" unless ENV["RM_INFO"]
 require "bundler/setup"
 require "minitest/autorun"
 require "minitest/mock"
+require "timeout"
 require "zeitwerk"
 
 autoload :Forwardable, "forwardable"

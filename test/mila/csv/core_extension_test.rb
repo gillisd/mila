@@ -3,6 +3,8 @@ require_relative "../../test_helper"
 module Mila
   module CSV
     class CoreExtensionTest < ::Minitest::Test
+      parallelize_me!
+
       def run_ruby(script)
         Shell.capture(RbConfig.ruby, "-I", Testing.configuration.lib_dir, "-r", "mila", "-e", script)
       end

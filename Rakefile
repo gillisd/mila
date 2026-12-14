@@ -16,4 +16,4 @@ Gempilot::ZeitwerkTask.new
 require "gempilot/rbs_task"
 Gempilot::RBSTask.new
 
-task default: [:test, :rubocop, "rbs:validate"]
+task default: [:test, :rubocop, "rbs:validate", "rbs:library"]

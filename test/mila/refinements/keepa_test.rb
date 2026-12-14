@@ -5,6 +5,8 @@ module Mila
   module Refinements
     module KeepaTest
       class TimeTest < ::Minitest::Test
+        parallelize_me!
+
         include Support::Rescue
 
         using Keepa
@@ -35,6 +37,8 @@ module Mila
       end
 
       class DateTimeTest < ::Minitest::Test
+        parallelize_me!
+
         include Support::Rescue
 
         using Keepa

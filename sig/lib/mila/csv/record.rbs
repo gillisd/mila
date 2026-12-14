@@ -20,12 +20,6 @@ module Mila
       def values: () -> Array[untyped]
 
       def values_at: (*Symbol names) -> Array[untyped]
-
-      private
-
-      def check_names: (Array[untyped] names) -> Array[interned]
-
-      def unsupported_item_message: () -> String
     end
   end
 end

@@ -1,0 +1,11 @@
+module Mila
+  module CoreExtension
+    module HashMethods
+      module DeepWalk
+        def self.traverse: (untyped object) { (untyped key, untyped value, Array[untyped] path, untyped parent) -> void } -> void
+
+        def self.enumerate: (untyped object) -> Enumerator[[untyped, untyped, Array[untyped], untyped], void]
+      end
+    end
+  end
+end

@@ -4,6 +4,8 @@ require "minitest/spec"
 module Mila
   module Minitest
     class MockRefutationTest < ::Minitest::Test
+      parallelize_me!
+
       include MockRefutation
       include ::Minitest::Spec::DSL::InstanceMethods
 

@@ -2,10 +2,6 @@ module Mila
   module Keepa
     class Client
       def fetch_product_response: (string asin) -> Response
-
-      private
-
-      def raise_reported_error: (String? stdout) -> void
     end
   end
 end

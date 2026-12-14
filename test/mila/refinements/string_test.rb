@@ -3,6 +3,8 @@ require_relative "../../test_helper"
 module Mila
   module Refinements
     class StringTest < ::Minitest::Test
+      parallelize_me!
+
       include Support::Rescue
 
       using Refinements::String
@@ -13,6 +15,10 @@ module Mila
 
       def test_camelize_single_word
         assert_equal "Person", "person".camelize
+      end
+
+      def test_camelize_keeps_existing_camel_case
+        assert_equal "PriceHistory", "PriceHistory".camelize
       end
 
       def test_camelize_empty
@@ -41,6 +47,22 @@ module Mila
 
       def test_underscore_empty
         assert_empty "".underscore
+      end
+
+      def test_camelize_lower
+        assert_equal "camelCaseString", "camel_case_string".camelize(first_letter: :lower)
+      end
+
+      def test_camelize_slash_to_module_separator
+        assert_equal "Mila::Shell", "mila/shell".camelize
+      end
+
+      def test_underscore_module_separator
+        assert_equal "mila/shell", "Mila::Shell".underscore
+      end
+
+      def test_underscore_dash
+        assert_equal "price_list", "price-list".underscore
       end
 
       def test_dasherize

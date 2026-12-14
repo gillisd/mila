@@ -3,6 +3,8 @@ require_relative "../../test_helper"
 module Mila
   module CSV
     class RefinementsTest < ::Minitest::Test
+      parallelize_me!
+
       using Refinements::Enumerable
 
       def records

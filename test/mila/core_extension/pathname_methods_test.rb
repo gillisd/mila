@@ -3,6 +3,8 @@ require_relative "../../test_helper"
 module Mila
   module CoreExtension
     class PathnameMethodsTest < ::Minitest::Test
+      parallelize_me!
+
       using Refinements::Pathname
 
       def subject

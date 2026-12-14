@@ -1,0 +1,13 @@
+module Mila
+  module CoreExtension
+    module HashMethods
+      class Conversion
+        def initialize: () { (untyped) -> untyped } -> void
+
+        def convert_keys: (untyped object) -> untyped
+
+        def convert_values: (untyped object) -> untyped
+      end
+    end
+  end
+end

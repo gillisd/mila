@@ -4,6 +4,8 @@ module Mila
   module Testing
     module Fixture
       class FileProxyTest < ::Minitest::Test
+        parallelize_me!
+
         def path
           Testing.configuration.fixtures_dir / "note.txt"
         end

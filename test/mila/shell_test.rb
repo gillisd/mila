@@ -2,6 +2,8 @@ require_relative "../test_helper"
 
 module Mila
   class ShellTest < ::Minitest::Test
+    parallelize_me!
+
     include Support::Rescue
 
     class Terminal

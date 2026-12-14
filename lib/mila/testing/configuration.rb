@@ -130,6 +130,7 @@ module Mila
       # configuration.fixtures_dir = "spec/data"
       # configuration.fixtures_dir # => #<Pathname:/project/spec/data>
       #
+      # configuration.test_dir = "test"
       # configuration.include_helper :fixture
       # configuration.apply
       # configuration.fixtures_dir = "elsewhere"
@@ -177,6 +178,7 @@ module Mila
       # Includes the named helpers in every test of the framework, each helper once however often it is applied.
       #
       # ```
+      # configuration.test_dir = "test"
       # configuration.include_helper :fixture
       # configuration.apply
       #

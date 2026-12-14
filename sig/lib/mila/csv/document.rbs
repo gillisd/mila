@@ -28,41 +28,6 @@ module Mila
       def to_table: () -> ::CSV::Table[::CSV::Row]
 
       def to_s: () -> String
-
-      private
-
-      def each_row: (?named: bool) { (Array[untyped]) -> void } -> void
-
-      def yield_records: (named: bool) { (Array[untyped]) -> void } -> Array[Symbol]?
-
-      def verify_col_sep: (untyped separator) -> void
-
-      def verify_headers: (untyped headers) -> void
-                  | (?named: bool) -> Enumerator[Array[untyped], void]
-
-      def yield_first_item: (Record record, named: bool) { (Array[untyped]) -> void } -> Array[Symbol]
-
-      def find_columns: (Record record) -> Array[Symbol]
-
-      def find_names: (Record record) -> Array[Symbol]
-
-      def read_header_row: (Record record) -> Array[Symbol]
-
-      def reject_empty: (Record record) -> void
-
-      def holds_text_names?: (Record record) -> bool
-
-      def select_values: (Record record, columns: Array[Symbol]) -> Array[untyped]
-
-      def select_positional_values: (Record record, columns: Array[Symbol]) -> Array[untyped]
-
-      def build_header_row: (Record record) -> Array[Symbol]
-
-      def reject_misfit_headers: (Record record) -> void
-
-      def given_header_values: () -> Array[Symbol]
-
-      def taken_as_headers?: (Record record) -> bool
     end
   end
 end
