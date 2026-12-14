@@ -14,15 +14,16 @@ If bundler is not being used to manage dependencies, install the gem by executin
 
 ## Usage
 
-Everything is autoloaded, so `require "mila"` is all that is needed. Core extensions are refinements and only
-apply where they are activated with `using`.
+Everything is autoloaded, so `require "mila"` is all that is needed. Core extensions apply only where they are
+activated with `using`, or everywhere once their file under `mila/core_extension` is required, as with Active
+Support's `core_ext`. `require "mila/core_extension/all"` adds them all.
 
 ### CSV
 
 CSV that works like `to_json`: any hash or collection writes itself, and records stream in and out of any IO.
 
 ```ruby
-require "mila/core_ext/csv"  # adds the methods everywhere, like Active Support's core_ext
+require "mila/core_extension/csv"  # adds the methods everywhere, like Active Support's core_ext
 using Mila::CSV::Refinements # or adds them only in this file
 
 { id: 1, total: 20 }.to_csv                    # => "id,total\n1,20\n"
@@ -51,11 +52,11 @@ $stdin.each_csv_record
 ```
 
 ```sh
-tail -f orders.csv | ruby -rmila/core_ext/csv -e '$stdout.sync = true; $stdin.each_csv_record.map { it.merge(seen: true) }.write_csv($stdout)'
+tail -f orders.csv | ruby -rmila/core_extension/csv -e '$stdout.sync = true; $stdin.each_csv_record.map { it.merge(seen: true) }.write_csv($stdout)'
 ```
 
 Hashes, arrays, structs, data objects and CSV rows can all be written. In a Gemfile, `gem "mila", require:
-"mila/core_ext/csv"` adds the methods everywhere. Output to a pipe is buffered, as in mlr; `$stdout.sync = true`
+"mila/core_extension/csv"` adds the methods everywhere. Output to a pipe is buffered, as in mlr; `$stdout.sync = true`
 writes each row as soon as it is made.
 
 ### Lockable
@@ -216,14 +217,15 @@ raises `ArgumentError` under `:rspec`, which has its own `subject`.
 
 ### Refinements
 
-| Refinement | Adds |
-| --- | --- |
-| `Mila::Refinements::String` | `camelize`, `underscore`, `dasherize`, `titleize`, `to_pathname`, `parse_json`, `increment_version` |
-| `Mila::Refinements::Hash` | Active Support's `symbolize_keys`, `stringify_keys`, `deep_merge`, `deep_dup`, `reverse_merge`, `deep_transform_keys` and `deep_transform_values` families, plus `deep_traverse`, `underscore_keys` and `camelize_keys` |
-| `Mila::Refinements::Enumerable` | `pluck`, on arrays, hashes, sets, enumerators and anything else that is `Enumerable` |
-| `Mila::Refinements::Pathname` | `Pathname#to_pathname`, `Pathname.home` |
-| `Mila::Refinements::JSON` | `JSON.parse_symbolized`, which parses with symbolized names |
-| `Mila::Refinements::Keepa` | `to_keepa_minute` and `at_keepa_minute` on `Time` and `DateTime` |
+| Refinement | Everywhere | Adds |
+| --- | --- | --- |
+| `Mila::Refinements::String` | `mila/core_extension/string` | `camelize`, `underscore`, `dasherize`, `titleize`, `to_pathname`, `parse_json`, `increment_version` |
+| `Mila::Refinements::Hash` | `mila/core_extension/hash` | Active Support's `symbolize_keys`, `stringify_keys`, `deep_merge`, `deep_dup`, `reverse_merge`, `deep_transform_keys` and `deep_transform_values` families, plus `deep_traverse`, `underscore_keys` and `camelize_keys` |
+| `Mila::Refinements::Enumerable` | `mila/core_extension/enumerable` | `pluck`, on arrays, hashes, sets, enumerators and anything else that is `Enumerable` |
+| `Mila::Refinements::Pathname` | `mila/core_extension/pathname` | `Pathname#to_pathname`, `Pathname.home` |
+| `Mila::Refinements::JSON` | `mila/core_extension/json` | `JSON.parse_symbolized`, which parses with symbolized names |
+| `Mila::Refinements::Keepa` | `mila/core_extension/time` | `to_keepa_minute` and `at_keepa_minute` on `Time` and `DateTime` |
+| `Mila::CSV::Refinements` | `mila/core_extension/csv` | `to_csv`, `to_tsv`, `write_csv`, `to_csv_table` on collections |
 
 ```ruby
 using Mila::Refinements::Hash

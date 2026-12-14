@@ -3,7 +3,7 @@ require "stringio"
 module Mila
   module CSV
     # StringMethods read CSV records from a string, for `using Mila::CSV::Refinements` and
-    # `require "mila/core_ext/csv"`.
+    # `require "mila/core_extension/csv"`.
     #
     # ```
     # using Mila::CSV::Refinements

@@ -1,7 +1,7 @@
 module Mila
   module CSV
     # IOMethods read CSV records from an IO or a StringIO, for `using Mila::CSV::Refinements` and
-    # `require "mila/core_ext/csv"`.
+    # `require "mila/core_extension/csv"`.
     #
     # ```
     # using Mila::CSV::Refinements

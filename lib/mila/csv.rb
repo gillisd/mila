@@ -3,7 +3,7 @@ module Mila
   # string or file, a line at a time.
   #
   # ```
-  # require "mila/core_ext/csv"
+  # require "mila/core_extension/csv"
   #
   # [{ id: 1, total: 20 }].to_csv                                # => "id,total\n1,20\n"
   # { id: 1, total: 20 }.to_csv                                  # => "id,total\n1,20\n"
@@ -13,7 +13,7 @@ module Mila
   module CSV
     # Adds the CSV methods everywhere, without `using`: writing to every enumerable, hash, struct and data object,
     # and reading to every IO, StringIO, String and Pathname. Calling it again changes nothing.
-    # `require "mila/core_ext/csv"` calls it. It replaces the csv gem's own `Array#to_csv` in the whole process,
+    # `require "mila/core_extension/csv"` calls it. It replaces the csv gem's own `Array#to_csv` in the whole process,
     # so an array of rows is written as rows, not as one line.
     #
     # ```

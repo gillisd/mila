@@ -1,7 +1,7 @@
 module Mila
   module CSV
     # PathnameMethods read CSV records from the file at a path, for `using Mila::CSV::Refinements` and
-    # `require "mila/core_ext/csv"`.
+    # `require "mila/core_extension/csv"`.
     #
     # ```
     # using Mila::CSV::Refinements

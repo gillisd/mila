@@ -1,7 +1,7 @@
 module Mila
   module CSV
     # TSVMethods read tab separated records from anything that reads CSV records with `each_csv_record`, for
-    # `using Mila::CSV::Refinements` and `require "mila/core_ext/csv"`.
+    # `using Mila::CSV::Refinements` and `require "mila/core_extension/csv"`.
     #
     # ```
     # using Mila::CSV::Refinements
