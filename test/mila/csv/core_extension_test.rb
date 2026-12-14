@@ -5,8 +5,16 @@ module Mila
     class CoreExtensionTest < ::Minitest::Test
       parallelize_me!
 
-      def run_ruby(script)
-        Shell.capture(RbConfig.ruby, "-I", Testing.configuration.lib_dir, "-r", "mila", "-e", script)
+      def run_ruby(script, library: "mila")
+        Shell.capture(RbConfig.ruby, "-I", Testing.configuration.lib_dir, "-r", library, "-e", script)
+      end
+
+      def test_requiring_core_ext_patches_enumerables
+        assert_equal "name\na\n", run_ruby(%(print [{ name: "a" }].to_csv), library: "mila/core_ext/csv")
+      end
+
+      def test_requiring_core_ext_patches_lazy_collections
+        assert_equal "name\na\n", run_ruby(%(print [{ name: "a" }].lazy.to_csv), library: "mila/core_ext/csv")
       end
 
       def test_referencing_mila_csv_leaves_enumerables_unpatched

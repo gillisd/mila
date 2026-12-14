@@ -34,6 +34,7 @@ module Mila
   LOADER = Zeitwerk::Loader.for_gem(warn_on_extra_files: false).tap do
     it.inflector.inflect INFLECTIONS
     it.collapse "#{__dir__}/mila/concerns"
+    it.ignore "#{__dir__}/mila/core_ext"
     it.setup
   end
 

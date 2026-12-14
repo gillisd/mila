@@ -2,11 +2,11 @@ require "csv"
 
 module Mila
   module CSV
-    # ArrayMethods are the methods that `using Mila::CSV::Refinements::Enumerable` and Mila::CSV.extend_core!
+    # ArrayMethods are the methods that `using Mila::CSV::Refinements` and Mila::CSV.extend_core!
     # add to `Array`, on top of EnumerableMethods.
     #
     # ```
-    # using Mila::CSV::Refinements::Enumerable
+    # using Mila::CSV::Refinements
     #
     # [[1, 20], [2, 35]].to_csv(headers: false) # => "1,20\n2,35\n"
     # [1, 20].to_csv                            # => "1,20\n"

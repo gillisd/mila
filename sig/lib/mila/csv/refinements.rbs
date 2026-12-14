@@ -1,8 +1,6 @@
 module Mila
   module CSV
     module Refinements
-      module Enumerable
-      end
     end
   end
 end
