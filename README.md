@@ -19,20 +19,45 @@ apply where they are activated with `using`.
 
 ### CSV
 
+CSV that works like `to_json`: any hash or collection writes itself, and records stream in and out of any IO.
+
 ```ruby
-require "mila/core_ext/csv" # adds the methods everywhere, like Active Support's core_ext
+require "mila/core_ext/csv"  # adds the methods everywhere, like Active Support's core_ext
 using Mila::CSV::Refinements # or adds them only in this file
+
+{ id: 1, total: 20 }.to_csv                    # => "id,total\n1,20\n"
+{ id: 1, buyer: { name: "Ada" } }.to_csv       # => "id,buyer.name\n1,Ada\n"
+[1, 20].to_csv                                 # => "1,20\n"
 
 orders = [{ id: 1, total: 20 }, { id: 2, total: 35 }]
 
-orders.to_csv                    # => "id,total\n1,20\n2,35\n"
-orders.to_tsv(headers: false)    # => "1\t20\n2\t35\n"
-orders.to_csv_table.headers      # => [:id, :total]
-orders.write_csv($stdout, headers: [:order, :amount])
+orders.to_csv                                  # => "id,total\n1,20\n2,35\n"
+orders.to_tsv(headers: false)                  # => "1\t20\n2\t35\n"
+orders.to_csv(headers: [:order, :amount])      # => "order,amount\n1,20\n2,35\n"
+orders.to_csv_table.headers                    # => [:id, :total]
+orders.write_csv($stdout)
+
+"id,total\n1,20\n".each_csv_record.to_a        # => [{id: "1", total: "20"}]
+Pathname("orders.csv").each_csv_record.first   # => {id: "1", total: "20"}
+```
+
+Records stream lazily, a line at a time, so a pipeline handles CSV the way mlr or gawk do, even from a pipe that
+is still open:
+
+```ruby
+$stdin.each_csv_record
+      .select { it[:total].to_i > 10 }
+      .map { it.merge(tax: it[:total].to_i / 10) }
+      .write_csv($stdout)
+```
+
+```sh
+tail -f orders.csv | ruby -rmila/core_ext/csv -e '$stdout.sync = true; $stdin.each_csv_record.map { it.merge(seen: true) }.write_csv($stdout)'
 ```
 
 Hashes, arrays, structs, data objects and CSV rows can all be written. In a Gemfile, `gem "mila", require:
-"mila/core_ext/csv"` adds the methods everywhere; in a one-liner, `ruby -rmila/core_ext/csv -e '...'`.
+"mila/core_ext/csv"` adds the methods everywhere. Output to a pipe is buffered, as in mlr; `$stdout.sync = true`
+writes each row as soon as it is made.
 
 ### Lockable
 
