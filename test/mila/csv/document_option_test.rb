@@ -101,6 +101,10 @@ module Mila
       def test_a_nested_key_csv_cannot_write_raises_a_csv_error
         assert_kind_of(Error, error_from { Document.for([{ a: { "k".encode(Encoding::UTF_16LE) => 1 } }]).to_s })
       end
+
+      def test_other_cells_in_a_row_written_as_bytes_are_written_as_bytes_too
+        assert_equal "a,b\n#{latin.b},#{accented.b}\n".b, Document.for([{ a: latin, b: Pathname(accented) }]).to_s.b
+      end
     end
   end
 end

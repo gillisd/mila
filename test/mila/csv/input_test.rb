@@ -165,6 +165,19 @@ module Mila
       def test_given_headers_with_a_blank_name_are_misuse
         assert_raises(ArgumentError) { "a,b\n1,2\n".each_csv_record(headers: "x,") }
       end
+
+      def test_more_than_one_empty_header_name_raises
+        assert_equal "the header line has more than one empty name; read with headers: false to keep every field",
+                     error_from { "a,,\n1,2,3\n".each_csv_record.to_a }.message
+      end
+
+      def test_header_names_lose_punctuation_around_words
+        assert_equal [{ total: "1", change: "2" }], "Total ($),% Change\n1,2\n".each_csv_record.to_a
+      end
+
+      def test_given_headers_with_a_blank_string_are_misuse
+        assert_raises(ArgumentError) { "1\n".each_csv_record(headers: [" "]) }
+      end
     end
   end
 end

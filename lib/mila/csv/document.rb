@@ -60,6 +60,10 @@ module Mila
       # Mila::CSV::Document.for([{ id: 1, total: 20 }]).write(StringIO.new).string # => "id,total\n1,20\n"
       # ```
       def write(io)
+        unless io.respond_to?(:write) && !io.is_a?(::Pathname)
+          raise ArgumentError, "write takes an IO; open a file to write to it, not #{io.inspect}"
+        end
+
         csv = ::CSV.new(io, **options)
         rows.each { csv << prepare_row(it) }
         io
@@ -112,7 +116,7 @@ module Mila
         end
         return row if texts.all? { it.to_s.ascii_only? }
 
-        row.map { (it in ::String | ::Symbol) ? it.to_s.b : it }
+        row.map { it.nil? ? it : it.to_s.b }
       end
 
       def rows(named: headers != false && options.fetch(:write_headers, true))

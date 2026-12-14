@@ -14,7 +14,7 @@ module Mila
     #
     module InputMethods
       SYMBOL_HEADER = lambda do
-        name = it.encode(Encoding::UTF_8).strip.downcase.gsub(/[^[:word:]\s]/, "").gsub(/\s+/, "_")
+        name = it.encode(Encoding::UTF_8).downcase.gsub(/[^[:word:]\s]/, "").strip.gsub(/\s+/, "_")
         name.empty? ? it.strip.to_sym : name.to_sym
       rescue EncodingError => e
         raise Error, "header #{it.inspect} cannot be read as a symbol: #{e.message}"
@@ -50,7 +50,7 @@ module Mila
       def self.verify_headers(headers, options:) # :nodoc:
         names = split_headers(headers, options:)
         return unless names.is_a?(Array)
-        return if names.any? && names.none?(&:nil?) && names.map(&:to_s).uniq.size == names.size
+        return if names.any? && names.none? { it.to_s.strip.empty? } && names.map(&:to_s).uniq.size == names.size
 
         raise ArgumentError, "headers must name each column once, not #{headers.inspect}"
       end
@@ -79,7 +79,8 @@ module Mila
         return record if record.size == row.size
 
         repeated = names.tally.find { |_, count| count > 1 }.first
-        raise Error, "the header names #{repeated.inspect} more than once; read with headers: false to keep every field"
+        named = repeated.nil? ? "line has more than one empty name" : "names #{repeated.inspect} more than once"
+        raise Error, "the header #{named}; read with headers: false to keep every field"
       end
 
       # Yields each record and returns the receiver, or returns the records as an `Enumerator::Lazy`. With the
