@@ -1,3 +1,4 @@
+require "json"
 require "csv"
 
 module Mila
@@ -46,7 +47,8 @@ module Mila
         positional? || HEADER_SOURCES.any? { item.respond_to?(it) }
       end
 
-      # Returns the field names of the item as symbols.
+      # Returns the field names of the item as symbols. A nested hash adds one name per field inside it, joined
+      # with a dot, as mlr does.
       #
       # ```
       # Point = Struct.new(:x, :y)
@@ -54,18 +56,19 @@ module Mila
       # Mila::CSV::Record.new({ "id" => 1, "total" => 20 }).column_names # => [:id, :total]
       # Mila::CSV::Record.new(["id", "total"]).column_names              # => [:id, :total]
       # Mila::CSV::Record.new(Point.new(1, 2)).column_names              # => [:x, :y]
+      # Mila::CSV::Record.new({ id: 1, buyer: { name: "a" } }).column_names # => [:id, :"buyer.name"]
       # Mila::CSV::Record.new(1).column_names                            # => raises Mila::CSV::Error
       # ```
       def column_names
         return item.map(&:to_sym) if positional?
 
-        source = HEADER_SOURCES.find { item.respond_to?(it) }
-        raise Error, unsupported_item_message unless source
+        raise Error, unsupported_item_message unless names_source
 
-        check_names(item.public_send(source)).map(&:to_sym)
+        fields.map(&:first)
       end
 
-      # Returns the field values of the item.
+      # Returns the field values of the item, the fields of nested hashes included. An array or hash that
+      # stays a single value is written as JSON.
       #
       # ```
       # Point = Struct.new(:x, :y)
@@ -73,14 +76,13 @@ module Mila
       # Mila::CSV::Record.new({ id: 1, total: 20 }).values # => [1, 20]
       # Mila::CSV::Record.new([1, 20]).values              # => [1, 20]
       # Mila::CSV::Record.new(Point.new(1, 2)).values      # => [1, 2]
+      # Mila::CSV::Record.new({ buyer: { name: "a" }, tags: ["x"] }).values # => ["a", "[\"x\"]"]
       # Mila::CSV::Record.new(1).values                    # => raises Mila::CSV::Error
       # ```
       def values
-        source = VALUE_SOURCES.find { item.respond_to?(it) }
-        return item.public_send(source) if source
-        return item.deconstruct_keys(nil).values if item.respond_to?(:deconstruct_keys)
+        return read_values.map { flatten_cell(it) } if positional? || names_source.nil?
 
-        raise Error, unsupported_item_message
+        fields.map(&:last)
       end
 
       # Returns the values of the fields called `names`, in that order.
@@ -98,6 +100,33 @@ module Mila
       end
 
       private
+
+      def names_source
+        HEADER_SOURCES.find { item.respond_to?(it) }
+      end
+
+      def fields
+        names = check_names(item.public_send(names_source))
+        names.zip(read_values).flat_map { |name, value| flatten(name.to_sym, value) }
+      end
+
+      def flatten(name, value)
+        return [[name, flatten_cell(value)]] unless value.is_a?(::Hash) && !value.empty?
+
+        value.flat_map { |key, inner| flatten(:"#{name}.#{key}", inner) }
+      end
+
+      def flatten_cell(value)
+        value.is_a?(::Array) || value.is_a?(::Hash) ? ::JSON.generate(value) : value
+      end
+
+      def read_values
+        source = VALUE_SOURCES.find { item.respond_to?(it) }
+        return item.public_send(source) if source
+        return item.deconstruct_keys(nil).values if item.respond_to?(:deconstruct_keys)
+
+        raise Error, unsupported_item_message
+      end
 
       def check_names(names)
         others = names.grep_v(::String).grep_v(::Symbol)
