@@ -1,3 +1,5 @@
+require "stringio"
+
 module Mila
   # CSV writes any hash, struct, data object or collection as CSV, and streams CSV records in from any IO,
   # string or file, a line at a time.
@@ -11,6 +13,20 @@ module Mila
   # ```
   #
   module CSV
+    # The core classes CSV extends, each with the modules that extend it, later ones taking precedence.
+    EXTENSIONS = {
+      ::Enumerable => [EnumerableMethods],
+      ::Array => [EnumerableMethods],
+      ::Hash => [EnumerableMethods, RecordMethods],
+      ::Struct => [EnumerableMethods, RecordMethods],
+      ::Data => [EnumerableMethods, RecordMethods],
+      ::IO => [IOMethods, TSVMethods],
+      ::StringIO => [IOMethods, TSVMethods],
+      ::String => [StringMethods, TSVMethods],
+      ::Pathname => [PathnameMethods, TSVMethods],
+    }.freeze
+    private_constant :EXTENSIONS
+
     # Adds the CSV methods everywhere, without `using`: writing to every enumerable, hash, struct and data object,
     # and reading to every IO, StringIO, String and Pathname. Calling it again changes nothing.
     # `require "mila/core_extension/csv"` calls it. It replaces the csv gem's own `Array#to_csv` in the whole process,
@@ -32,13 +48,9 @@ module Mila
     def self.extend_core!
       return if ::Enumerable <= EnumerableMethods
 
-      ::Enumerable.prepend EnumerableMethods
-      ::Array.prepend EnumerableMethods
-      [::Hash, ::Struct].each { it.prepend RecordMethods }
-      ::Data.prepend RecordMethods, EnumerableMethods
-      [::IO, ::StringIO].each { it.prepend IOMethods, TSVMethods }
-      ::String.prepend StringMethods, TSVMethods
-      ::Pathname.prepend PathnameMethods, TSVMethods
+      EXTENSIONS.each do |target, extensions|
+        extensions.each { target.prepend(it) }
+      end
     end
   end
 end

@@ -16,40 +16,8 @@ module Mila
     # ```
     #
     module Refinements
-      refine ::Enumerable do
-        import_methods EnumerableMethods
-      end
-
-      refine ::Array do
-        import_methods EnumerableMethods
-      end
-
-      refine ::Hash do
-        import_methods EnumerableMethods, RecordMethods
-      end
-
-      refine ::Struct do
-        import_methods EnumerableMethods, RecordMethods
-      end
-
-      refine ::Data do
-        import_methods EnumerableMethods, RecordMethods
-      end
-
-      refine ::IO do
-        import_methods IOMethods, TSVMethods
-      end
-
-      refine ::StringIO do
-        import_methods IOMethods, TSVMethods
-      end
-
-      refine ::String do
-        import_methods StringMethods, TSVMethods
-      end
-
-      refine ::Pathname do
-        import_methods PathnameMethods, TSVMethods
+      EXTENSIONS.each do |target, extensions|
+        refine(target) { import_methods(*extensions) }
       end
     end
   end
