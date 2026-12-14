@@ -41,8 +41,7 @@ orders.write_csv($stdout)
 Pathname("orders.csv").each_csv_record.first   # => {id: "1", total: "20"}
 ```
 
-Records stream lazily, a line at a time, so a pipeline handles CSV the way mlr or gawk do, even from a pipe that
-is still open:
+Records stream lazily, one at a time, so a pipeline handles CSV the way mlr or gawk do:
 
 ```ruby
 $stdin.each_csv_record

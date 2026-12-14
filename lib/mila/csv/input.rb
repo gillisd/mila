@@ -2,8 +2,7 @@ require "csv"
 
 module Mila
   module CSV
-    # Input reads CSV records from an IO a line at a time, so records arrive as soon as their line does, even
-    # from a pipe that is still open.
+    # Input reads CSV records from an IO with stdlib CSV, one record at a time.
     #
     # ```
     # input = Mila::CSV::Input.for(StringIO.new("id,total\n1,20\n"))
@@ -13,6 +12,9 @@ module Mila
     # ```
     #
     class Input < Data.define(:io, :headers, :options)
+      BYTE_ORDER_MARK = [0xEF, 0xBB, 0xBF].pack("C*")
+      private_constant :BYTE_ORDER_MARK
+
       # Returns an input that reads records from `io`, taking any `CSV` option except those for writing.
       #
       # ```
@@ -55,13 +57,12 @@ module Mila
       def each_record(&block)
         return enum_for(__method__).lazy unless block
 
-        csv = ::CSV.new(LineStream.new(io), **options.except(:header_converters))
         names = given_names
-        while (fields = shift(csv))
+        each_row do |fields, row|
           next names = read_names(fields) if names.nil?
           next if blank_skipped?(fields, names:)
 
-          yield build_record(fields, names:, row: csv.lineno)
+          yield build_record(fields, names:, row:)
         end
         self
       end
@@ -80,22 +81,33 @@ module Mila
         fields.empty? && !(names && names.size == 1)
       end
 
+      def each_row
+        csv = ::CSV.new(io, **options.except(:header_converters))
+        while (fields = shift(csv))
+          yield fields, csv.lineno
+        end
+      end
+
       def shift(csv)
         csv.shift
       rescue ::CSV::MalformedCSVError => e
         raise Error, "row #{e.line_number} is malformed: #{e.message.sub(/ in line \d+\.\z/, "")}"
-      rescue ArgumentError, EncodingError => e
-        raise Error, "row #{csv.lineno + 1} is malformed: #{e.message}"
       end
 
       def read_names(fields)
         return nil if fields.empty?
 
-        names = fields.map { convert_header(it).to_s.to_sym }
+        names = [drop_byte_order_mark(fields.first), *fields.drop(1)].map { convert_header(it).to_s.to_sym }
         repeated, count = names.tally.find { |_, count| count > 1 }
         return names unless repeated
 
         raise Error, "header names #{repeated.inspect} #{count == 2 ? "twice" : "#{count} times"}"
+      end
+
+      def drop_byte_order_mark(field)
+        return field unless field.is_a?(::String) && field.b.start_with?(BYTE_ORDER_MARK)
+
+        field.byteslice(BYTE_ORDER_MARK.bytesize..)
       end
 
       def convert_header(field)
