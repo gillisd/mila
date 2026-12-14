@@ -24,6 +24,7 @@ module Mila
       # anew each time, for #each_csv_record.
       def self.read_records(source, **options) # :nodoc:
         options = { headers: true, **options }
+        verify_headers(options[:headers])
         options = { header_converters: SYMBOL_HEADER, **options } if options[:headers] == true
         Enumerator.new { read(source, options:, &it) }.lazy
       end
@@ -42,6 +43,14 @@ module Mila
         csv.shift
       rescue ::CSV::MalformedCSVError => e
         raise Error, e.message
+      end
+
+      # Raises ArgumentError when the given `headers` name a column more than once.
+      def self.verify_headers(headers) # :nodoc:
+        names = headers.is_a?(::String) ? ::CSV.parse_line(headers) : headers
+        return unless names.is_a?(Array) && names.map(&:to_s).uniq.size < names.size
+
+        raise ArgumentError, "headers must name each column once, not #{headers.inspect}"
       end
 
       # Yields a `CSV` reading `source`, closing it afterwards when it opened a file.

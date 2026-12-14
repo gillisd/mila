@@ -61,10 +61,8 @@ module Mila
       # ```
       def write(io)
         csv = ::CSV.new(io, **options)
-        rows.each { csv << it }
+        rows.each { csv << prepare_row(it) }
         io
-      rescue Encoding::CompatibilityError => e
-        raise Error, "cells must be in an ASCII-compatible encoding: #{e.message}"
       end
 
       # Returns the CSV as a string.
@@ -105,6 +103,16 @@ module Mila
         return if headers.is_a?(Array) && headers.any? && headers.all? { it in String | Symbol }
 
         raise ArgumentError, "headers must be true, false or an Array of Strings or Symbols, not #{headers.inspect}"
+      end
+
+      def prepare_row(row)
+        strings = row.grep(::String)
+        if (cell = strings.find { !it.encoding.ascii_compatible? })
+          raise Error, "cell #{cell.inspect} is in #{cell.encoding}, which CSV cannot write"
+        end
+        return row if strings.map(&:encoding).uniq.size < 2
+
+        row.map { it.is_a?(::String) ? it.b : it }
       end
 
       def rows(named: headers != false && options.fetch(:write_headers, true))

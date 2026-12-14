@@ -65,6 +65,13 @@ module Mila
       def test_cells_csv_cannot_write_raise_a_csv_error
         assert_kind_of(Error, error_from { Document.for([{ a: "a".encode(Encoding::UTF_16LE) }]).to_s })
       end
+
+      def test_cells_of_two_encodings_in_one_row_are_written_as_their_bytes
+        accented = 0xE9.chr(Encoding::UTF_8)
+        latin = 0xE9.chr.force_encoding(Encoding::ISO_8859_1)
+
+        assert_equal "a,b\n#{accented.b},#{latin.b}\n".b, Document.for([{ a: accented, b: latin }]).to_s.b
+      end
     end
   end
 end

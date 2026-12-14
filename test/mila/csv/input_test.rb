@@ -120,6 +120,10 @@ module Mila
         assert_kind_of(Encoding::CompatibilityError,
                        error_from { "a\n1\n".each_csv_record(header_converters: failing).to_a })
       end
+
+      def test_given_headers_repeating_a_name_are_misuse
+        assert_raises(ArgumentError) { "a,b\n1,2\n".each_csv_record(headers: [:x, :x]) }
+      end
     end
   end
 end
