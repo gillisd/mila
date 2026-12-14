@@ -122,13 +122,13 @@ module Mila
       end
 
       def stands_for_nested?(name, value:)
-        (value.nil? || Record.empty?(value)) && column_names.any? { it.start_with?("#{name}.") }
+        (value.nil? || Record.empty_hash?(value)) && column_names.any? { it.start_with?("#{name}.") }
       end
 
       def build_positional_row(record)
         values = record.values
-        return values.values_at(0...column_names.size) if column_names.any? && values.size <= column_names.size
         return values if column_names.empty?
+        return values.values_at(0...column_names.size) if values.size <= column_names.size
 
         raise Error, "item #{record.item.inspect} has more values than the first item has columns"
       end

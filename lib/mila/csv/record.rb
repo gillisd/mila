@@ -14,7 +14,7 @@ module Mila
       attr_reader :item, :fields
 
       # Returns whether `cell` stands for an empty nested hash.
-      def self.empty?(cell)
+      def self.empty_hash?(cell)
         cell.equal?(EMPTY)
       end
 

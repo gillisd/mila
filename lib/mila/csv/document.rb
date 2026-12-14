@@ -86,9 +86,9 @@ module Mila
       # ```
       def to_table
         sequence = rows(named: true)
-        header_row, *rows = sequence.to_a
+        header_row, *body = sequence.to_a
         sequence.layout&.verify_table
-        ::CSV::Table.new(rows.map { ::CSV::Row.new(header_row, it) }, headers: header_row.to_a)
+        ::CSV::Table.new(body.map { ::CSV::Row.new(header_row, it) }, headers: header_row.to_a)
       end
 
       private
