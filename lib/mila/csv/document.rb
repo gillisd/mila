@@ -35,16 +35,16 @@ module Mila
         super
       end
 
-      # Returns the given headers, or else the field names of the first item, which a source that can only be
-      # read once then no longer holds.
+      # Returns the given headers, or else the field names of the first item. Reading them uses up the first item
+      # of a source that can only be read once.
       #
       # ```
-      # Mila::CSV::Document.for([{ id: 1, total: 20 }]).column_names                     # => [:id, :total]
-      # Mila::CSV::Document.for([[:id, :total], [1, 20]]).column_names                   # => [:id, :total]
+      # Mila::CSV::Document.for([{ id: 1, total: 20 }]).column_names                    # => [:id, :total]
+      # Mila::CSV::Document.for([[:id, :total], [1, 20]]).column_names                  # => [:id, :total]
       # Mila::CSV::Document.for([{ id: 1, total: 20 }], headers: [:a, :b]).column_names # => [:a, :b]
-      # Mila::CSV::Document.for([1, 2]).column_names                                     # => []
-      # Mila::CSV::Document.for([[1, 20]], headers: false).column_names                  # => []
-      # Mila::CSV::Document.for([]).column_names                                         # => []
+      # Mila::CSV::Document.for([1, 2]).column_names                                    # => []
+      # Mila::CSV::Document.for([[1, 20]], headers: false).column_names                 # => []
+      # Mila::CSV::Document.for([]).column_names                                        # => []
       # ```
       def column_names
         return headers.map(&:to_sym) if headers in Array
@@ -82,8 +82,10 @@ module Mila
       # ```
       # orders = [{ id: 1, total: 20 }, { id: 2, total: 35 }]
       #
-      # Mila::CSV::Document.for(orders).to_table[:total]               # => [20, 35]
+      # Mila::CSV::Document.for(orders).to_table[:total]              # => [20, 35]
       # Mila::CSV::Document.for(orders, headers: false).to_table.to_a # => [[:id, :total], [1, 20], [2, 35]]
+      # Mila::CSV::Document.for([1, 2]).to_table
+      # # => raises Mila::CSV::Error, "the first item, 1, is a value, so there are no columns to make a table from"
       # ```
       def to_table
         sequence = rows(named: true)

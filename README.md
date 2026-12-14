@@ -23,23 +23,23 @@ Support's `core_ext`. `require "mila/core_extension/all"` adds them all.
 CSV that works like `to_json`: any hash or collection writes itself, and records stream in and out of any IO.
 
 ```ruby
-require "mila/core_extension/csv"  # adds the methods everywhere, like Active Support's core_ext
-using Mila::Refinements::CSV # or adds them only in this file
+require "mila/core_extension/csv" # adds the methods everywhere, like Active Support's core_ext
+using Mila::Refinements::CSV      # or adds them only in this file
 
-{ id: 1, total: 20 }.to_csv                    # => "id,total\n1,20\n"
-{ id: 1, buyer: { name: "Ada" } }.to_csv       # => "id,buyer.name\n1,Ada\n"
-[1, 20].to_csv                                 # => "1,20\n"
+{ id: 1, total: 20 }.to_csv              # => "id,total\n1,20\n"
+{ id: 1, buyer: { name: "Ada" } }.to_csv # => "id,buyer.name\n1,Ada\n"
+[1, 20].to_csv                           # => "1,20\n"
 
 orders = [{ id: 1, total: 20 }, { id: 2, total: 35 }]
 
-orders.to_csv                                  # => "id,total\n1,20\n2,35\n"
-orders.to_tsv(headers: false)                  # => "1\t20\n2\t35\n"
-orders.to_csv(headers: [:order, :amount])      # => "order,amount\n1,20\n2,35\n"
-orders.to_csv_table.headers                    # => [:id, :total]
+orders.to_csv                             # => "id,total\n1,20\n2,35\n"
+orders.to_tsv(headers: false)             # => "1\t20\n2\t35\n"
+orders.to_csv(headers: [:order, :amount]) # => "order,amount\n1,20\n2,35\n"
+orders.to_csv_table.headers               # => [:id, :total]
 orders.write_csv($stdout)
 
-"id,total\n1,20\n".each_csv_record.to_a        # => [{id: "1", total: "20"}]
-Pathname("orders.csv").each_csv_record.first   # => {id: "1", total: "20"}
+"id,total\n1,20\n".each_csv_record.to_a      # => [{id: "1", total: "20"}]
+Pathname("orders.csv").each_csv_record.first # => {id: "1", total: "20"}
 ```
 
 Records stream lazily, one at a time, so a pipeline handles CSV the way mlr or gawk do:
@@ -229,8 +229,8 @@ using Mila::Refinements::Enumerable
 payload = { "userInfo" => { "firstName" => "Rob" } }.deep_underscore_keys.deep_symbolize_keys
 # => {user_info: {first_name: "Rob"}}
 
-payload.deep_merge(user_info: { age: 28 })        # => {user_info: {first_name: "Rob", age: 28}}
-payload.deep_camelize_keys(first_letter: :lower)  # => {userInfo: {firstName: "Rob"}}
+payload.deep_merge(user_info: { age: 28 })         # => {user_info: {first_name: "Rob", age: 28}}
+payload.deep_camelize_keys(first_letter: :lower)   # => {userInfo: {firstName: "Rob"}}
 payload.deep_traverse.map { |_, _, path, _| path } # => [[:user_info], [:user_info, :first_name]]
 
 [{ id: 1, name: "Rob" }, { id: 2, name: "Ann" }].pluck(:id)        # => [1, 2]

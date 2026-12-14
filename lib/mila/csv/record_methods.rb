@@ -23,7 +23,8 @@ module Mila
       # { id: 1 }.to_csv_table.to_a                 # => [[:id], [1]]
       # Point.new(1, 2).to_csv                      # => "x,y\n1,2\n"
       # Size.new(width: 3).to_csv                   # => "width\n3\n"
-      # {}.to_csv # => raises Mila::CSV::Error, "first item {} has no fields to use as columns"
+      # {}.to_csv
+      # # => raises Mila::CSV::Error, "first item {} has no fields to use as columns"
       # ```
       def to_csv_document(**)
         Document.for([self], **)

@@ -24,16 +24,16 @@ module Mila
         options[:headers] ? rows.map(&:to_h) : rows
       end
 
-      # Yields each record and returns the receiver, or returns the records as an `Enumerator::Lazy`. A record is
-      # a hash keyed by the header line's names as symbols, or an array of fields with `headers: false`. Takes any
-      # option of `CSV.new`.
+      # Yields each record and returns the receiver, or returns the records as an `Enumerator::Lazy`. With the
+      # default `headers: true`, a record is a hash keyed by the header line's names as symbols; with
+      # `headers: false`, an array of fields. Takes any option of `CSV.new`.
       #
       # ```
       # "id,total\n1,20\n".each_csv_record.to_a                 # => [{id: "1", total: "20"}]
       # "Order ID\n1\n".each_csv_record.to_a                    # => [{order_id: "1"}]
       # "id,total\n1,20\n".each_csv_record(headers: false).to_a # => [["id", "total"], ["1", "20"]]
       # "a\n1\n".each_csv_record(converters: :numeric).first    # => {a: 1}
-      # Pathname("orders.csv").each_csv_record.first           # => {id: "1", total: "20"}
+      # Pathname("orders.csv").each_csv_record.first            # => {id: "1", total: "20"}
       # ```
       def each_csv_record(**options, &block)
         records = InputMethods.read_records(self, **options)

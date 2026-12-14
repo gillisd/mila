@@ -57,8 +57,8 @@ module Mila
       # ```
       # orders = [{ id: 1, total: 20 }, { id: 2, total: 35 }]
       #
-      # orders.to_tsv                 # => "id\ttotal\n1\t20\n2\t35\n"
-      # orders.to_tsv(headers: false) # => "1\t20\n2\t35\n"
+      # orders.to_tsv                                 # => "id\ttotal\n1\t20\n2\t35\n"
+      # orders.to_tsv(headers: false)                 # => "1\t20\n2\t35\n"
       # orders.to_tsv(force_quotes: true).lines.first # => "\"id\"\t\"total\"\n"
       # ```
       def to_tsv(**)
@@ -87,9 +87,9 @@ module Mila
       # ```
       # document = [{ id: 1, total: 20 }, { id: 2, total: 35 }].to_csv_document
       #
-      # document.to_s              # => "id,total\n1,20\n2,35\n"
-      # document.column_names      # => [:id, :total]
-      # document.to_table[:total]  # => [20, 35]
+      # document.to_s             # => "id,total\n1,20\n2,35\n"
+      # document.column_names     # => [:id, :total]
+      # document.to_table[:total] # => [20, 35]
       # ```
       def to_csv_document(**)
         Document.for(self, **)
