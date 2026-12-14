@@ -19,7 +19,8 @@ module Mila
     # [{ id: 1, total: 20 }].to_csv              # => "id,total\n1,20\n"
     # { id: 1, total: 20 }.to_csv                # => "id,total\n1,20\n"
     # [1, 20].to_csv                             # => "1,20\n"
-    # [[:id, :total], [1, 20]].to_csv            # => "id,total\n1,20\n" (the csv gem gives "\"[:id, :total]\",\"[1, 20]\"\n")
+    # [[:id, :total], [1, 20]].to_csv            # => "id,total\n1,20\n", where the csv gem gives
+    #                                            #    "\"[:id, :total]\",\"[1, 20]\"\n"
     # [[1, 2]].to_csv
     # # => raises Mila::CSV::Error, "first item [1, 2] was taken as headers; pass headers: false to write it as data"
     # [{ id: 1, total: 20 }].to_csv_table.to_csv # => "id,total\n1,20\n"
