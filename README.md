@@ -51,13 +51,8 @@ $stdin.each_csv_record
       .write_csv($stdout)
 ```
 
-```sh
-tail -f orders.csv | ruby -rmila/core_extension/csv -e '$stdout.sync = true; $stdin.each_csv_record.map { it.merge(seen: true) }.write_csv($stdout)'
-```
-
 Hashes, arrays, structs, data objects and CSV rows can all be written. In a Gemfile, `gem "mila", require:
-"mila/core_extension/csv"` adds the methods everywhere. Output to a pipe is buffered, as in mlr; `$stdout.sync = true`
-writes each row as soon as it is made.
+"mila/core_extension/csv"` adds the methods everywhere.
 
 ### Lockable
 

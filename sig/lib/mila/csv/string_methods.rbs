@@ -1,8 +1,0 @@
-module Mila
-  module CSV
-    module StringMethods
-      def each_csv_record: (?headers: headers, **untyped options) { (record) -> void } -> self
-                         | (?headers: headers, **untyped options) -> Enumerator::Lazy[record, void]
-    end
-  end
-end

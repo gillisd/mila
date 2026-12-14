@@ -1,6 +1,6 @@
 module Mila
   module CSV
-    # HeaderOption checks the `headers:` option that Document and Input take.
+    # HeaderOption checks the `headers:` option that Document takes.
     #
     # ```
     # Mila::CSV::HeaderOption.verify([:id, :total]) # => nil

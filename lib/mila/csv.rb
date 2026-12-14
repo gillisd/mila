@@ -1,8 +1,8 @@
 require "stringio"
 
 module Mila
-  # CSV writes any hash, struct, data object or collection as CSV, and streams CSV records in from any IO,
-  # string or file, a line at a time.
+  # CSV writes any hash, struct, data object or collection as CSV, and reads CSV records from any IO, string or
+  # file.
   #
   # ```
   # require "mila/core_extension/csv"
@@ -20,10 +20,10 @@ module Mila
       ::Hash => [EnumerableMethods, RecordMethods],
       ::Struct => [EnumerableMethods, RecordMethods],
       ::Data => [EnumerableMethods, RecordMethods],
-      ::IO => [IOMethods, TSVMethods],
-      ::StringIO => [IOMethods, TSVMethods],
-      ::String => [StringMethods, TSVMethods],
-      ::Pathname => [PathnameMethods, TSVMethods],
+      ::IO => [InputMethods],
+      ::StringIO => [InputMethods],
+      ::String => [InputMethods],
+      ::Pathname => [InputMethods],
     }.freeze
     private_constant :EXTENSIONS
 

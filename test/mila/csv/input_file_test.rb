@@ -23,6 +23,20 @@ module Mila
         assert_equal [{ id: "1" }], path.each_csv_record.to_a
       end
 
+      def test_reads_a_file_with_given_headers
+        path.write("1,2\n")
+
+        assert_equal [{ a: "1", b: "2" }], path.each_csv_record(headers: [:a, :b]).to_a
+      end
+
+      def test_reads_a_file_again
+        path.write("id\n1\n")
+        records = path.each_csv_record
+        records.to_a
+
+        assert_equal [{ id: "1" }], records.to_a
+      end
+
       def test_partial_read_closes_the_file
         path.write("id\n1\n2\n")
         before = open_files
