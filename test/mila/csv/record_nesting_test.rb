@@ -79,6 +79,29 @@ module Mila
 
         assert_equal "1\n", deep.to_csv.lines.last
       end
+
+      def test_nested_struct
+        assert_equal "id,at.x,at.y\n1,2,3\n", { id: 1, at: Struct.new(:x, :y).new(2, 3) }.to_csv
+      end
+
+      def test_set_value
+        assert_equal "tags\n\"[\"\"a\"\"]\"\n", { tags: Set["a"] }.to_csv
+      end
+
+      def test_value_json_cannot_write_raises
+        assert_kind_of(Error, error_from { { a: [Float::NAN] }.to_csv })
+      end
+
+      def test_literal_braces_after_a_nested_hash_are_kept
+        records = [{ buyer: { name: "a" } }, { buyer: "{}" }]
+
+        assert_equal "item {buyer: \"{}\"} has fields [:buyer] that the first item has no column for",
+                     error_from { records.to_csv }.message
+      end
+
+      def test_nested_field_missing_from_a_later_item
+        assert_equal "b.n,b.c\na,x\nb,\n", [{ b: { n: "a", c: "x" } }, { b: { n: "b" } }].to_csv
+      end
     end
   end
 end

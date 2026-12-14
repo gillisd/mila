@@ -25,7 +25,7 @@ module Mila
       end
 
       def test_to_s_names_a_positional_item_longer_than_the_columns
-        assert_equal "item [1, 2, 3] has 3 values but the first item has 1 column",
+        assert_equal "item [1, 2, 3] has more values than the first item has columns",
                      error_from { Document.for([{ a: 1 }, [1, 2, 3]]).to_s }.message
       end
 

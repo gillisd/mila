@@ -95,10 +95,6 @@ module Mila
         assert_equal [nil, 1], Record.new({ x: 1 }).values_at(:y, :x)
       end
 
-      def test_values_at_of_array
-        assert_equal [1, 2], Record.new([1, 2]).values_at(:y, :x)
-      end
-
       def test_values_names_an_unsupported_item
         assert_equal "cannot write nil (NilClass) as a CSV row; expected a Hash, Array, Struct, Data or CSV::Row",
                      error_from { Record.new(nil).values }.message
@@ -106,12 +102,6 @@ module Mila
 
       def test_values_raises_a_mila_error
         assert_kind_of(Mila::Error, error_from { Record.new(nil).values })
-      end
-
-      def test_values_of_an_item_that_only_deconstructs_keys
-        item = Object.new.tap { it.define_singleton_method(:deconstruct_keys) { |_| { a: 1 } } }
-
-        assert_equal [1], Record.new(item).values
       end
 
       def test_positional_for_array

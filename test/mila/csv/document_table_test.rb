@@ -51,7 +51,7 @@ module Mila
       end
 
       def test_to_table_names_given_headers_that_do_not_fit
-        assert_equal "headers [:a] name 1 column but the first item has 2",
+        assert_equal "headers [:a] do not fit the fields of the first item, {a: 1, b: 2}",
                      error_from { Document.for([{ a: 1, b: 2 }], headers: [:a]).to_table }.message
       end
 

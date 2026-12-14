@@ -11,7 +11,7 @@ module Mila
     # ```
     #
     module EnumerableMethods
-      # Writes the collection to `io` as CSV, taking the same options as #to_csv.
+      # Writes the collection to `io` as CSV and returns `io`, taking the same options as #to_csv.
       #
       # ```
       # orders = [{ id: 1, total: 20 }, { id: 2, total: 35 }]
@@ -22,9 +22,8 @@ module Mila
       #
       # File.open("orders.csv", "w") { orders.write_csv(it, headers: [:order, :amount]) }
       # ```
-      def write_csv(io, headers: true, **options)
-        to_csv_document(headers:, **options)
-          .write(io)
+      def write_csv(io, **)
+        to_csv_document(**).write(io)
       end
 
       # Returns the collection as a CSV string.
@@ -49,9 +48,8 @@ module Mila
       #
       # [Point.new(1, 2)].to_csv # => "x,y\n1,2\n"
       # ```
-      def to_csv(headers: true, **options)
-        to_csv_document(headers:, **options)
-          .to_s
+      def to_csv(**)
+        to_csv_document(**).to_s
       end
 
       # Returns the collection as a string of tab separated values, taking any other `CSV` option.
@@ -62,17 +60,9 @@ module Mila
       # orders.to_tsv                 # => "id\ttotal\n1\t20\n2\t35\n"
       # orders.to_tsv(headers: false) # => "1\t20\n2\t35\n"
       # orders.to_tsv(force_quotes: true).lines.first # => "\"id\"\t\"total\"\n"
-      # orders.to_tsv(col_sep: ",")   # => raises ArgumentError
       # ```
-      def to_tsv(headers: true, **options)
-        if options.key?(:col_sep)
-          raise ArgumentError,
-                "to_tsv separates columns with tabs; call to_csv(col_sep: #{options[:col_sep].inspect}) instead"
-        end
-
-        to_csv_document(headers:, **options)
-          .with_col_sep("\t")
-          .to_s
+      def to_tsv(**)
+        to_csv(**, col_sep: "\t")
       end
 
       # Returns the collection as a `CSV::Table`.
@@ -87,9 +77,8 @@ module Mila
       #
       # orders.to_csv_table(headers: false).to_a # => [[:id, :total], [1, 20], [2, 35]]
       # ```
-      def to_csv_table(headers: true)
-        to_csv_document(headers:)
-          .to_table
+      def to_csv_table(**)
+        to_csv_document(**).to_table
       end
 
       # Returns the Document for the collection, which can be written more than one way. Each write, and
@@ -102,8 +91,8 @@ module Mila
       # document.to_s                   # => "id,total\n1,20\n2,35\n"
       # document.with_col_sep("|").to_s # => "id|total\n1|20\n2|35\n"
       # ```
-      def to_csv_document(headers: true, **options)
-        Document.for(self, headers:, **options)
+      def to_csv_document(**)
+        Document.for(self, **)
       end
     end
   end

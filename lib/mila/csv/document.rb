@@ -13,7 +13,8 @@ module Mila
     # ```
     #
     class Document < Data.define(:source, :headers, :options)
-      # Returns a document for `enum`. Columns follow the field order of the first item.
+      # Returns a document for `source`, taking any option of `CSV.new`. Columns follow the field order of the
+      # first item.
       #
       # ```
       # orders = [{ id: 1, total: 20 }, { total: 35, id: 2 }]
@@ -22,142 +23,78 @@ module Mila
       # Mila::CSV::Document.for(orders, headers: false).to_s             # => "1,20\n2,35\n"
       # Mila::CSV::Document.for(orders, headers: [:order, :amount]).to_s # => "order,amount\n1,20\n2,35\n"
       # Mila::CSV::Document.for(orders, col_sep: ";").to_s               # => "id;total\n1;20\n2;35\n"
-      # Mila::CSV::Document.for([{ id: 1 }], force_quotes: true).to_s    # => "\"id\"\n\"1\"\n"
       # Mila::CSV::Document.for([]).to_s                                 # => ""
       # Mila::CSV::Document.for(orders, headers: nil)                    # => raises ArgumentError
-      # Mila::CSV::Document.for(orders, headers: [1, 2])                 # => raises ArgumentError
       # ```
-      def self.for(enum, headers: true, **options)
-        new(source: enum, headers:, options:)
+      def self.for(source, headers: true, **options)
+        new(source:, headers:, options:)
       end
 
       def initialize(source:, headers:, options:) # :nodoc:
-        raise ArgumentError, "source must be Enumerable, not #{source.inspect}" unless source.respond_to?(:each)
-
-        verify_col_sep(options.fetch(:col_sep, ","))
         HeaderOption.verify(headers)
         super
       end
 
-      # Returns the column separator.
-      #
-      # ```
-      # Mila::CSV::Document.for([]).col_sep               # => ","
-      # Mila::CSV::Document.for([], col_sep: ";").col_sep # => ";"
-      # ```
-      def col_sep
-        options.fetch(:col_sep, ",")
-      end
-
-      # Returns a document that takes its headers from the first item.
-      #
-      # ```
-      # document = Mila::CSV::Document.for([{ id: 1, total: 20 }], headers: false)
-      #
-      # document.to_s              # => "1,20\n"
-      # document.with_headers.to_s # => "id,total\n1,20\n"
-      #
-      # Mila::CSV::Document.for([[:id, :total], [1, 20]], headers: false).with_headers.to_s # => "id,total\n1,20\n"
-      # ```
-      def with_headers
-        with(headers: true)
-      end
-
-      # Returns the given headers, or else the field names of the first item. Reading that item from the
-      # source means a source that can only be read once no longer holds it for the next write.
+      # Returns the given headers, or else the field names of the first item, which a source that can only be
+      # read once then no longer holds.
       #
       # ```
       # Mila::CSV::Document.for([{ id: 1, total: 20 }]).column_names                     # => [:id, :total]
       # Mila::CSV::Document.for([[:id, :total], [1, 20]]).column_names                   # => [:id, :total]
       # Mila::CSV::Document.for([{ id: 1, total: 20 }], headers: [:a, :b]).column_names # => [:a, :b]
+      # Mila::CSV::Document.for([1, 2]).column_names                                     # => []
       # Mila::CSV::Document.for([]).column_names                                         # => []
-      #
-      # lines = StringIO.new("x\ny\n").each_line.lazy.map { { v: it.chomp } }
-      # document = Mila::CSV::Document.for(lines)
-      # document.column_names # => [:v]
-      # document.to_s          # => "v\ny\n"
       # ```
       def column_names
         return headers.map(&:to_sym) if headers in Array
 
-        source.first(1).flat_map { Layout.for(Record.new(it), headers:).header_names }
+        source.first(1).flat_map { Layout.new(Record.new(it), headers:).header_names }
       end
 
-      # Returns a document that separates columns with `char`.
+      # Writes the CSV to `io` and returns `io`.
       #
       # ```
-      # document = Mila::CSV::Document.for([{ id: 1, total: 20 }])
-      #
-      # document.with_col_sep("|").to_s  # => "id|total\n1|20\n"
-      # document.with_col_sep("\t").to_s # => "id\ttotal\n1\t20\n"
-      # ```
-      def with_col_sep(char)
-        with(options: options.merge(col_sep: char))
-      end
-
-      # Writes the CSV to `io` and returns the `CSV` that wrote it.
-      #
-      # ```
-      # io = StringIO.new
-      #
-      # Mila::CSV::Document.for([{ id: 1, total: 20 }]).write(io)
-      # io.string # => "id,total\n1,20\n"
+      # Mila::CSV::Document.for([{ id: 1, total: 20 }]).write(StringIO.new).string # => "id,total\n1,20\n"
       # ```
       def write(io)
-        ::CSV.new(io, **options).tap { |csv| each_row { csv << it } }
+        csv = ::CSV.new(io, **options)
+        rows.each { csv << it }
+        io
       end
 
       # Returns the CSV as a string.
       #
       # ```
-      # Mila::CSV::Document.for([{ id: 1, total: 20 }]).to_s # => "id,total\n1,20\n"
-      #
       # Mila::CSV::Document.for([{ id: 1, total: 20 }, { total: 35, id: 2 }, { total: 50 }]).to_s
       # # => "id,total\n1,20\n2,35\n,50\n"
       #
       # Mila::CSV::Document.for([[1, 20]]).to_s
       # # => raises Mila::CSV::Error, "first item [1, 20] was taken as headers; pass headers: false to write it as data"
-      #
-      # Mila::CSV::Document.for([{ id: 1, total: 20 }], headers: [:id]).to_s
-      # # => raises Mila::CSV::Error, "headers [:id] name 1 column but the first item has 2"
       # ```
       def to_s
-        ::CSV.generate(**options) { |csv| each_row { csv << it } }
+        ::CSV.generate(**options) { |csv| rows.each { csv << it } }
       end
 
-      # Returns the collection as a `CSV::Table`, whose headers are the given headers or the field names of
-      # the first item, even with `headers: false`.
+      # Returns the collection as a `CSV::Table`, whose headers are the given headers or the field names of the
+      # first item, even with `headers: false`.
       #
       # ```
       # orders = [{ id: 1, total: 20 }, { id: 2, total: 35 }]
-      # table = Mila::CSV::Document.for(orders).to_table
       #
-      # table[:total] # => [20, 35]
-      # table.to_a    # => [[:id, :total], [1, 20], [2, 35]]
-      #
+      # Mila::CSV::Document.for(orders).to_table[:total]               # => [20, 35]
       # Mila::CSV::Document.for(orders, headers: false).to_table.to_a # => [[:id, :total], [1, 20], [2, 35]]
-      # Mila::CSV::Document.for([[1, 20]], headers: false).to_table
-      # # => raises Mila::CSV::Error, "first item [1, 20] has no names to use as table headers; ..."
       # ```
       def to_table
-        rows = []
-        each_row(named: true) { rows << it }&.verify_table
-        header_row, *rows = rows
+        sequence = rows(named: true)
+        header_row, *rows = sequence.to_a
+        sequence.layout&.verify_table
         ::CSV::Table.new(rows.map { ::CSV::Row.new(header_row, it) }, headers: header_row.to_a)
       end
 
       private
 
-      def verify_col_sep(separator)
-        return if separator.is_a?(String) && !separator.empty?
-
-        raise ArgumentError, "col_sep must be a non-empty String, not #{separator.inspect}"
-      end
-
-      def each_row(named: headers != false, &)
-        return enum_for(__method__, named:) unless block_given?
-
-        RowSequence.new(source, headers:, named:).each(&)
+      def rows(named: headers != false)
+        RowSequence.new(source, headers:, named:)
       end
     end
   end

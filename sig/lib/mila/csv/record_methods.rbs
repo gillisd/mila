@@ -1,7 +1,7 @@
 module Mila
   module CSV
     module RecordMethods
-      def to_csv_document: (?headers: headers, **untyped options) -> Document
+      def to_csv_document: (**untyped options) -> Document
     end
   end
 end

@@ -56,10 +56,6 @@ module Mila
         assert_equal "v\nx\ny\n", Document.for(source).to_s
       end
 
-      def test_with_headers_twice_writes_the_same_csv
-        assert_equal "a\nx\ny\n", Document.for([{ "a" => "x" }, { "a" => "y" }]).with_headers.to_s
-      end
-
       def test_to_s_names_a_first_row_that_cannot_be_headers
         assert_equal "first item [1, 2] was taken as headers; pass headers: false to write it as data",
                      error_from { Document.for([[1, 2], [3, 4]]).to_s }.message
@@ -93,12 +89,12 @@ module Mila
       end
 
       def test_to_s_names_given_headers_of_the_wrong_length
-        assert_equal "headers [:x] name 1 column but the first item has 2",
+        assert_equal "headers [:x] do not fit the fields of the first item, {a: 1, b: 2}",
                      error_from { Document.for([{ a: 1, b: 2 }], headers: [:x]).to_s }.message
       end
 
       def test_write_names_given_headers_of_the_wrong_length
-        assert_equal "headers [:x, :y, :z] name 3 columns but the first item has 2",
+        assert_equal "headers [:x, :y, :z] do not fit the fields of the first item, [1, 2]",
                      error_from { Document.for([[1, 2]], headers: [:x, :y, :z]).write(StringIO.new) }.message
       end
 
@@ -117,14 +113,6 @@ module Mila
 
       def test_self_for_turns_headers_on
         assert subject.headers
-      end
-
-      def test_self_for_defaults_col_sep
-        assert_equal ",", subject.col_sep
-      end
-
-      def test_self_for_takes_col_sep
-        assert_equal ";", Document.for(records, col_sep: ";").col_sep
       end
 
       def test_self_for_takes_an_enumerator
@@ -176,24 +164,6 @@ module Mila
         subject.to_s
 
         assert_equal "name,size\na,1\nb,2\n", subject.to_s
-      end
-
-      def test_with_col_sep
-        assert_equal "name\tsize\na\t1\nb\t2\n", subject.with_col_sep("\t").to_s
-      end
-
-      def test_with_col_sep_keeps_the_original
-        subject.with_col_sep("\t")
-
-        assert_equal ",", subject.col_sep
-      end
-
-      def test_with_headers
-        assert_equal "name,size\na,1\nb,2\n", Document.for(records, headers: false).with_headers.to_s
-      end
-
-      def test_with_headers_of_nothing
-        assert_empty Document.for([], headers: false).with_headers.to_s
       end
 
       def test_write

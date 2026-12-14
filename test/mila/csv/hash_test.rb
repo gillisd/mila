@@ -46,6 +46,16 @@ module Mila
       def test_data_to_csv
         assert_equal "width\n3\n", Size.new(width: 3).to_csv
       end
+
+      def test_structs_write_one_row_each
+        assert_equal "x,y\n1,2\n3,4\n", [Point.new(1, 2), Point.new(3, 4)].to_csv
+      end
+
+      def test_write_csv_returns_the_io
+        io = StringIO.new
+
+        assert_same(io, { id: 1 }.write_csv(io))
+      end
     end
   end
 end
