@@ -13,11 +13,18 @@ module Mila
     # ```
     #
     module InputMethods
+      SYMBOL_HEADER = lambda do
+        ::CSV::HeaderConverters[:symbol].call(it)
+      rescue EncodingError => e
+        raise Error, "header #{it.inspect} cannot be read as a symbol: #{e.message}"
+      end
+      private_constant :SYMBOL_HEADER
+
       # Returns the records of `source`, a String, an IO or a Pathname, as an `Enumerator::Lazy` that reads it
       # anew each time, for #each_csv_record.
       def self.read_records(source, **options) # :nodoc:
         options = { headers: true, **options }
-        options = { header_converters: :symbol, **options } if options[:headers] == true
+        options = { header_converters: SYMBOL_HEADER, **options } if options[:headers] == true
         Enumerator.new { read(source, options:, &it) }.lazy
       end
 
@@ -33,7 +40,7 @@ module Mila
       # Returns the next row of `csv`, raising bad CSV as Mila::CSV::Error.
       def self.shift(csv) # :nodoc:
         csv.shift
-      rescue ::CSV::MalformedCSVError, EncodingError => e
+      rescue ::CSV::MalformedCSVError => e
         raise Error, e.message
       end
 

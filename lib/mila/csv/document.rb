@@ -63,6 +63,8 @@ module Mila
         csv = ::CSV.new(io, **options)
         rows.each { csv << it }
         io
+      rescue Encoding::CompatibilityError => e
+        raise Error, "cells must be in an ASCII-compatible encoding: #{e.message}"
       end
 
       # Returns the CSV as a string.

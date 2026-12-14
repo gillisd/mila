@@ -61,6 +61,10 @@ module Mila
 
         assert_equal "a\n#{accented}\n#{accented}\n", Document.for([{ a: accented }, { a: latin }]).to_s
       end
+
+      def test_cells_csv_cannot_write_raise_a_csv_error
+        assert_kind_of(Error, error_from { Document.for([{ a: "a".encode(Encoding::UTF_16LE) }]).to_s })
+      end
     end
   end
 end

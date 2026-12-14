@@ -107,6 +107,19 @@ module Mila
 
         assert_kind_of(Encoding::CompatibilityError, error_from { "a\n1\n".each_csv_record { failing.call } })
       end
+
+      def test_errors_from_converters_are_left_alone
+        failing = ->(_) { raise Encoding::CompatibilityError }
+
+        assert_kind_of(Encoding::CompatibilityError, error_from { "a\n1\n".each_csv_record(converters: failing).to_a })
+      end
+
+      def test_errors_from_header_converters_are_left_alone
+        failing = ->(_) { raise Encoding::CompatibilityError }
+
+        assert_kind_of(Encoding::CompatibilityError,
+                       error_from { "a\n1\n".each_csv_record(header_converters: failing).to_a })
+      end
     end
   end
 end
