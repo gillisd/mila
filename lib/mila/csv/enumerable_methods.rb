@@ -54,16 +54,23 @@ module Mila
           .to_s
       end
 
-      # Returns the collection as a string of tab separated values.
+      # Returns the collection as a string of tab separated values, taking any other `CSV` option.
       #
       # ```
       # orders = [{ id: 1, total: 20 }, { id: 2, total: 35 }]
       #
       # orders.to_tsv                 # => "id\ttotal\n1\t20\n2\t35\n"
       # orders.to_tsv(headers: false) # => "1\t20\n2\t35\n"
+      # orders.to_tsv(force_quotes: true).lines.first # => "\"id\"\t\"total\"\n"
+      # orders.to_tsv(col_sep: ",")   # => raises ArgumentError
       # ```
-      def to_tsv(headers: true)
-        to_csv_document(headers:)
+      def to_tsv(headers: true, **options)
+        if options.key?(:col_sep)
+          raise ArgumentError,
+                "to_tsv separates columns with tabs; call to_csv(col_sep: #{options[:col_sep].inspect}) instead"
+        end
+
+        to_csv_document(headers:, **options)
           .with_col_sep("\t")
           .to_s
       end

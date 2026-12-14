@@ -5,7 +5,7 @@ module Mila
 
       def to_csv: (?headers: headers, **untyped options) -> String
 
-      def to_tsv: (?headers: headers) -> String
+      def to_tsv: (?headers: headers, **untyped options) -> String
 
       def to_csv_table: (?headers: headers) -> ::CSV::Table[::CSV::Row]
 

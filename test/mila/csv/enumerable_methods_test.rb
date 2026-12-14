@@ -5,6 +5,8 @@ module Mila
     class EnumerableMethodsTest < ::Minitest::Test
       parallelize_me!
 
+      include Support::Rescue
+
       class Shelf
         include ::Enumerable
         include EnumerableMethods
@@ -74,6 +76,15 @@ module Mila
         subject.write_csv(io, headers: false)
 
         assert_equal "a,1\n", io.string
+      end
+
+      def test_to_tsv_takes_options
+        assert_equal "'name'\t'size'\n'a'\t'1'\n", Shelf.new.to_tsv(quote_char: "'", force_quotes: true)
+      end
+
+      def test_to_tsv_rejects_col_sep
+        assert_equal "to_tsv separates columns with tabs; call to_csv(col_sep: \",\") instead",
+                     error_from { Shelf.new.to_tsv(col_sep: ",") }.message
       end
     end
   end
