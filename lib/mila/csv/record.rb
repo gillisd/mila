@@ -94,6 +94,7 @@ module Mila
       def flatten_hash(hash, under:, depth:)
         raise Error, "item nests hashes or arrays more than #{MAX_DEPTH} deep" if depth > MAX_DEPTH
 
+        verify_names(hash.keys)
         hash.flat_map { |key, inner| flatten(inner, under: :"#{under}.#{key}", depth: depth + 1) }
       end
 

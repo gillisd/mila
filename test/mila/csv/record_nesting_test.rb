@@ -117,6 +117,11 @@ module Mila
       def test_struct_in_an_array_row
         assert_equal "a\n\"{\"\"x\"\":1}\"\n", [["a"], [Struct.new(:x).new(1)]].to_csv
       end
+
+      def test_nested_field_names_that_are_not_text_raise
+        assert_equal "item {a: {1 => 2}} has field names that are not text: [1]",
+                     error_from { { a: { 1 => 2 } }.to_csv }.message
+      end
     end
   end
 end

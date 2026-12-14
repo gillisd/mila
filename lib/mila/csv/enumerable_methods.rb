@@ -62,7 +62,7 @@ module Mila
       # orders.to_tsv(force_quotes: true).lines.first # => "\"id\"\t\"total\"\n"
       # ```
       def to_tsv(**)
-        to_csv(**, col_sep: "\t")
+        to_csv(col_sep: "\t", **)
       end
 
       # Returns the collection as a `CSV::Table`.

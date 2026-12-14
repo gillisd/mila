@@ -13,8 +13,8 @@ module Mila
     # ```
     #
     class Document < Data.define(:source, :headers, :options)
-      # Returns a document for `source`, taking any option of `CSV.new`. Columns follow the field order of the
-      # first item.
+      # Returns a document for `source`, taking any option of `CSV.new` but the header ones: `headers:` alone decides
+      # the header row. Columns follow the field order of the first item.
       #
       # ```
       # orders = [{ id: 1, total: 20 }, { total: 35, id: 2 }]
@@ -49,7 +49,7 @@ module Mila
       def column_names
         return headers.map(&:to_sym) if headers in Array
 
-        source.first(1).flat_map { Layout.new(Record.new(it), headers:).header_names }
+        source.first(1).flat_map { Layout.new(Record.new(it), headers:).column_names }
       end
 
       # Writes the CSV to `io` and returns `io`.

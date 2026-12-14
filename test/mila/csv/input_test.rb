@@ -72,6 +72,10 @@ module Mila
 
         assert_equal [{ a: "1" }], records.to_a
       end
+
+      def test_each_tsv_record_takes_a_given_col_sep
+        assert_equal [{ a: "1", b: "2" }], "a;b\n1;2\n".each_tsv_record(col_sep: ";").to_a
+      end
     end
   end
 end

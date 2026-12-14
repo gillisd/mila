@@ -81,6 +81,10 @@ module Mila
       def test_to_tsv_takes_options
         assert_equal "'name'\t'size'\n'a'\t'1'\n", Shelf.new.to_tsv(quote_char: "'", force_quotes: true)
       end
+
+      def test_to_tsv_takes_a_given_col_sep
+        assert_equal "name;size\na;1\n", Shelf.new.to_tsv(col_sep: ";")
+      end
     end
   end
 end

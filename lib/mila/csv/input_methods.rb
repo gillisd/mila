@@ -49,7 +49,7 @@ module Mila
       # "id\ttotal\n1\t20\n".each_tsv_record.to_a # => [{id: "1", total: "20"}]
       # ```
       def each_tsv_record(**options, &)
-        each_csv_record(**options, col_sep: "\t", &)
+        each_csv_record(col_sep: "\t", **options, &)
       end
     end
   end
