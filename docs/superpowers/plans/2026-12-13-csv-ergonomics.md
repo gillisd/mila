@@ -70,7 +70,7 @@ Earlier decisions from the same conversation: `write_csv` takes an IO and nothin
   - `EnumerableMethods` alone serves `Array` and every other collection.
   - The refinement and `extend_core!` apply `EnumerableMethods` to `::Array`. Array needs it applied directly because the csv gem defines `Array#to_csv` on `Array` itself.
 
-- [ ] **Step 1: Write the failing tests** in `DocumentValueTest` (with `using Refinements::Enumerable`, the current name; Task 3 renames it). One assertion each:
+- [ ] **Step 1: Write the failing tests** in `DocumentValueTest` (with `using Refinements`). One assertion each:
 
 ```ruby
 def test_set_of_values_writes_one_line = assert_equal("1,2\n", Set[1, 2].to_csv)
@@ -108,18 +108,19 @@ All four raise `Mila::CSV::Error`; `error_from` comes from `Support::Rescue`.
 - [ ] **Step 4:** Run `bundle exec rake` and expect it to pass. The existing tests for `[1, 20].to_csv` and `[].to_csv` must still pass.
 - [ ] **Step 5:** Commit: "Write any collection of values as one CSV line and raise on records mixed with values".
 
-### Task 3: A hash is one record, behind a single refinement
+### Task 3: A hash is one record
+
+Already done in c879a1c: `using Mila::CSV::Refinements` is the refinement itself, and `require "mila/core_ext/csv"` patches everywhere (the loader ignores `lib/mila/core_ext`). This task adds `Hash` to both.
 
 **Files:**
 - Create: `lib/mila/csv/hash_methods.rb`, `sig/lib/mila/csv/hash_methods.rbs`
-- Modify: `lib/mila/csv/refinements.rb` (becomes `module Refinements` with the `refine` blocks directly in it), `lib/mila/csv.rb` (`extend_core!`), `sig/lib/mila/csv/refinements.rbs`, `README.md`, and every `using Mila::CSV::Refinements::Enumerable` in `lib`, `test` and `README.md`
+- Modify: `lib/mila/csv/refinements.rb` (adds `refine ::Hash`), `lib/mila/csv.rb` (`extend_core!`)
 - Test: `test/mila/csv/hash_test.rb` (new, class `HashTest`), `test/mila/csv/core_extension_test.rb`
 
 **Interfaces:**
 - Consumes: Task 2's `EnumerableMethods`.
 - Produces:
   - `Mila::CSV::HashMethods#to_csv_document(headers: true, **options) -> Document`, which is `Document.for([self], ...)`. Since every other method goes through `to_csv_document`, `to_csv`, `to_tsv`, `write_csv` and `to_csv_table` on a hash all treat it as one record.
-  - `using Mila::CSV::Refinements` replaces `Mila::CSV::Refinements::Enumerable`.
   - `extend_core!` also prepends `HashMethods` to `::Hash`.
 
 - [ ] **Step 1: Write the failing tests** in `HashTest` (`using Refinements`):
@@ -148,10 +149,10 @@ def test_patches_hash
 end
 ```
 
-- [ ] **Step 2:** Run the two files. Expect the hash tests to fail with "first item [:id, 1] was taken as headers", and `using Refinements` to raise a TypeError because the module has no refinements yet.
-- [ ] **Step 3:** Implement `HashMethods`. Make `Refinements` refine `::Enumerable` and `::Array` (both with `EnumerableMethods`) and `::Hash` (with `EnumerableMethods`, then `HashMethods`, so `HashMethods` wins). Rename every `using` site, extend `extend_core!`, and update the RBS.
+- [ ] **Step 2:** Run the two files. Expect the hash tests to fail with "first item [:id, 1] was taken as headers".
+- [ ] **Step 3:** Implement `HashMethods`. Add `refine ::Hash` to `Refinements`, with `EnumerableMethods` then `HashMethods`, so `HashMethods` wins. Extend `extend_core!` and add the RBS.
 - [ ] **Step 4:** Run `bundle exec rake` and expect it to pass.
-- [ ] **Step 5:** Commit: "Write a hash as one CSV record and refine every class with using Mila::CSV::Refinements".
+- [ ] **Step 5:** Commit: "Write a hash as one CSV record".
 
 **Ruling:** `{}.to_csv` raises like `[{}].to_csv`, because a hash is exactly a one-item collection. If wrong, it costs one special case returning `""`.
 
@@ -407,12 +408,12 @@ def test_value_layout = assert_predicate(Layout.for(Record.new(1), headers: true
 - Modify: `README.md` (CSV section), `lib/mila/csv.rb` (the `extend_core!` doc)
 
 - [ ] **Step 1:** Rewrite the README's CSV section as examples. It should show, from the earlier tasks:
-  - `using Mila::CSV::Refinements`;
+  - `require "mila/core_ext/csv"` and `using Mila::CSV::Refinements` as the first two lines;
   - `{ id: 1 }.to_csv`;
   - an array of hashes;
   - a nested hash;
   - an mlr-style pipeline: `$stdin.each_csv_record.select { ... }.write_csv($stdout)`;
-  - a one-liner: `ruby -rmila -e 'Mila::CSV.extend_core!; $stdin.each_csv_record.map { it.merge(seen: true) }.write_csv($stdout)'`.
+  - a one-liner: `ruby -rmila/core_ext/csv -e '$stdin.each_csv_record.map { it.merge(seen: true) }.write_csv($stdout)'`.
 - [ ] **Step 2:** In `extend_core!`'s doc, add an example showing it replaces the csv gem's `Array#to_csv` in the whole process: `[[1, 2]].to_csv # => raises Mila::CSV::Error, ...` next to `[1, 2].to_csv # => "1,2\n"`.
 - [ ] **Step 3:** Check the README's examples by running each `# =>` line with `ruby -Ilib -rmila -e 'using Mila::CSV::Refinements; ...'`; each must print what it claims. Run `bundle exec rake` and expect it to pass.
 - [ ] **Step 4:** Commit: "Show CSV writing, reading and pipelines in the README". Push.
@@ -420,5 +421,5 @@ def test_value_layout = assert_predicate(Layout.for(Record.new(1), headers: true
 ## Not in this plan
 
 - Turning dotted columns back into nested hashes when reading (mlr unflattens only for JSON output).
-- A `mila` command-line executable. The `ruby -rmila -e` one-liner covers it until that proves too clumsy.
+- A `mila` command-line executable. The `ruby -rmila/core_ext/csv -e` one-liner covers it until that proves too clumsy.
 - Type inference when reading (mlr's numbers and strings). `converters: :numeric` passes through.
