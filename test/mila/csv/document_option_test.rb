@@ -54,6 +54,13 @@ module Mila
 
         assert_equal "", io.string
       end
+
+      def test_to_s_writes_cells_of_other_encodings_in_the_first
+        accented = 0xE9.chr(Encoding::UTF_8)
+        latin = 0xE9.chr.force_encoding(Encoding::ISO_8859_1)
+
+        assert_equal "a\n#{accented}\n#{accented}\n", Document.for([{ a: accented }, { a: latin }]).to_s
+      end
     end
   end
 end

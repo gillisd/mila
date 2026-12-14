@@ -5,6 +5,8 @@ module Mila
     class InputTest < ::Minitest::Test
       parallelize_me!
 
+      include Support::Rescue
+
       using Mila::Refinements::CSV
 
       def test_reads_records
@@ -75,6 +77,11 @@ module Mila
 
       def test_each_tsv_record_takes_a_given_col_sep
         assert_equal [{ a: "1", b: "2" }], "a;b\n1;2\n".each_tsv_record(col_sep: ";").to_a
+      end
+
+      def test_repeated_header_names_raise
+        assert_equal "the header names :a more than once; read with headers: false to keep every field",
+                     error_from { "a,a\n1,2\n".each_csv_record.to_a }.message
       end
     end
   end

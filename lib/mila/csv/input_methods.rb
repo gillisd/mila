@@ -21,7 +21,16 @@ module Mila
         rows = Enumerator.new do
           source.is_a?(::Pathname) ? ::CSV.foreach(source, **options, &it) : ::CSV.new(source, **options).each(&it)
         end.lazy
-        options[:headers] ? rows.map(&:to_h) : rows
+        options[:headers] ? rows.map { build_record(it) } : rows
+      end
+
+      # Returns the row as a hash, raising when a repeated header name would leave a field out.
+      def self.build_record(row) # :nodoc:
+        record = row.to_h
+        return record if record.size == row.size
+
+        repeated = row.headers.tally.find { |_, count| count > 1 }.first
+        raise Error, "the header names #{repeated.inspect} more than once; read with headers: false to keep every field"
       end
 
       # Yields each record and returns the receiver, or returns the records as an `Enumerator::Lazy`. With the

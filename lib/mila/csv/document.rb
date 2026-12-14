@@ -1,4 +1,5 @@
 require "csv"
+require "stringio"
 
 module Mila
   module CSV
@@ -75,7 +76,7 @@ module Mila
       # # => raises Mila::CSV::Error, "first item [1, 20] was taken as headers; pass headers: false to write it as data"
       # ```
       def to_s
-        ::CSV.generate(**options) { |csv| rows.each { csv << it } }
+        write(StringIO.new).string
       end
 
       # Returns the collection as a `CSV::Table`, whose headers are the given headers or the field names of the
