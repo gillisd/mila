@@ -69,6 +69,10 @@ module Mila
       def test_a_first_row_of_numbers_is_data_under_given_headers
         assert_equal "1,2\n1,2\n3,4\n", Document.for([[1, 2], [3, 4]], headers: ["1", "2"]).to_s
       end
+
+      def test_given_headers_reordering_a_header_row_reorder_its_columns
+        assert_equal "b,a\n2,1\n", Document.for([[:a, :b], [1, 2]], headers: [:b, :a]).to_s
+      end
     end
   end
 end

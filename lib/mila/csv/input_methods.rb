@@ -22,7 +22,7 @@ module Mila
           open_csv(source, options:) do |csv|
             csv.each { records << (options[:headers] ? build_record(it, names: csv.headers) : it) }
           end
-        rescue ::CSV::MalformedCSVError => e
+        rescue ::CSV::MalformedCSVError, EncodingError => e
           raise Error, e.message
         end.lazy
       end

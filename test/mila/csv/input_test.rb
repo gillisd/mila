@@ -97,6 +97,10 @@ module Mila
       def test_malformed_csv_raises_a_mila_error
         assert_kind_of(Error, error_from { "a\n\"1\n".each_csv_record.to_a })
       end
+
+      def test_binary_header_that_cannot_be_converted_raises_a_mila_error
+        assert_kind_of(Error, error_from { "#{0xFF.chr}a\n1\n".b.each_csv_record.to_a })
+      end
     end
   end
 end

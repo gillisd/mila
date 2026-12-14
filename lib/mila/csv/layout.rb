@@ -24,7 +24,7 @@ module Mila
         return false unless @first.positional?
 
         @headers == true || (@headers.is_a?(Array) && @first.item.all? { it in String | Symbol } &&
-                             @first.item.map(&:to_sym) == given_names)
+                             @first.item.map(&:to_sym).sort == given_names.sort)
       end
 
       # Returns the header row: the given headers or the first item's names.
@@ -71,6 +71,12 @@ module Mila
 
       private
 
+      def positions
+        return (0...column_names.size).to_a unless header_item? && @headers.is_a?(Array)
+
+        column_names.map { @first.column_names.index(it) }
+      end
+
       def given_names
         @headers.map(&:to_sym)
       end
@@ -88,12 +94,19 @@ module Mila
 
       def find_columns
         reject_empty
-        return verify_text_names("was taken as headers; pass headers: false to write it as data") if header_item?
-        return given_names if @headers.is_a?(Array) && @first.positional?
-        return [] if @first.positional?
-        return given_names if @headers.is_a?(Array) && given_names.sort == @first.column_names.sort
+        return find_header_item_columns if header_item?
+        return given_names if given_headers_name_columns?
 
-        @first.column_names
+        @first.positional? ? [] : @first.column_names
+      end
+
+      def given_headers_name_columns?
+        @headers.is_a?(Array) && (@first.positional? || given_names.sort == @first.column_names.sort)
+      end
+
+      def find_header_item_columns
+        names = verify_text_names("was taken as headers; pass headers: false to write it as data")
+        @headers.is_a?(Array) ? given_names : names
       end
 
       def verify_text_names(complaint)
@@ -131,7 +144,7 @@ module Mila
         values = record.values
         width = column_names.size
         return values if width.zero?
-        return values.values_at(0...width) if values.size <= width
+        return values.values_at(*positions) if values.size <= width
 
         raise Error, "item #{record.item.inspect} has more values than the first item has columns"
       end
