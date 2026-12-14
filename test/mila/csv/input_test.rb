@@ -149,6 +149,22 @@ module Mila
       def test_a_malformed_string_of_headers_is_misuse
         assert_raises(ArgumentError) { "a\n1\n".each_csv_record(headers: "x,\"y") }
       end
+
+      def test_header_names_keep_their_letters
+        first = "Pr#{0xE9.chr(Encoding::UTF_8)}nom"
+        second = [0x540D, 0x524D].pack("U*")
+
+        assert_equal [{ first.downcase.to_sym => "A", second.to_sym => "1" }],
+                     "#{first},#{second}\nA,1\n".each_csv_record.to_a
+      end
+
+      def test_header_names_without_letters_are_kept_as_written
+        assert_equal [{ "%": "1" }], "%\n1\n".each_csv_record.to_a
+      end
+
+      def test_given_headers_with_a_blank_name_are_misuse
+        assert_raises(ArgumentError) { "a,b\n1,2\n".each_csv_record(headers: "x,") }
+      end
     end
   end
 end

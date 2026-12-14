@@ -14,7 +14,8 @@ module Mila
     #
     module InputMethods
       SYMBOL_HEADER = lambda do
-        ::CSV::HeaderConverters[:symbol].call(it)
+        name = it.encode(Encoding::UTF_8).strip.downcase.gsub(/[^[:word:]\s]/, "").gsub(/\s+/, "_")
+        name.empty? ? it.strip.to_sym : name.to_sym
       rescue EncodingError => e
         raise Error, "header #{it.inspect} cannot be read as a symbol: #{e.message}"
       end
@@ -45,13 +46,20 @@ module Mila
         raise Error, e.message
       end
 
-      # Raises ArgumentError when the given `headers` name no column, or a column more than once.
+      # Raises ArgumentError unless the given `headers` name every column, each once.
       def self.verify_headers(headers, options:) # :nodoc:
-        separators = options.slice(:col_sep, :quote_char)
-        names = headers.is_a?(::String) ? ::CSV.parse_line(headers, **separators).to_a : headers
-        return unless names.is_a?(Array) && (names.empty? || names.map(&:to_s).uniq.size < names.size)
+        names = split_headers(headers, options:)
+        return unless names.is_a?(Array)
+        return if names.any? && names.none?(&:nil?) && names.map(&:to_s).uniq.size == names.size
 
         raise ArgumentError, "headers must name each column once, not #{headers.inspect}"
+      end
+
+      # Returns `headers` as names, splitting a String as one CSV line.
+      def self.split_headers(headers, options:) # :nodoc:
+        return headers unless headers.is_a?(::String)
+
+        ::CSV.parse_line(headers, **options.slice(:col_sep, :quote_char)).to_a
       rescue ::CSV::MalformedCSVError => e
         raise ArgumentError, "headers must be one CSV line, not #{headers.inspect}: #{e.message}"
       end

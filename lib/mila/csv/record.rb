@@ -78,9 +78,12 @@ module Mila
 
       def verify_names(names)
         others = names.reject { it.is_a?(::Symbol) || it.is_a?(::String) }
-        return names if others.empty?
+        raise Error, "item #{item.inspect} has field names that are not text: #{others.inspect}" unless others.empty?
 
-        raise Error, "item #{item.inspect} has field names that are not text: #{others.inspect}"
+        unwritable = names.reject { it.encoding.ascii_compatible? }
+        return names if unwritable.empty?
+
+        raise Error, "item has field names in an encoding CSV cannot write: #{unwritable.inspect}"
       end
 
       def flatten(value, under:, depth: 2)

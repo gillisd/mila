@@ -110,7 +110,7 @@ module Mila
         if (cell = texts.find { !it.encoding.ascii_compatible? })
           raise Error, "cell #{cell.inspect} is in #{cell.encoding}, which CSV cannot write"
         end
-        return row if texts.map(&:encoding).uniq.size < 2
+        return row if texts.all? { it.to_s.ascii_only? }
 
         row.map { (it in ::String | ::Symbol) ? it.to_s.b : it }
       end

@@ -55,11 +55,8 @@ module Mila
         assert_equal "", io.string
       end
 
-      def test_to_s_writes_cells_of_other_encodings_in_the_first
-        accented = 0xE9.chr(Encoding::UTF_8)
-        latin = 0xE9.chr.force_encoding(Encoding::ISO_8859_1)
-
-        assert_equal "a\n#{accented}\n#{accented}\n", Document.for([{ a: accented }, { a: latin }]).to_s
+      def test_rows_of_other_encodings_are_written_as_their_bytes
+        assert_equal "a\n#{accented.b}\n#{latin.b}\n".b, Document.for([{ a: accented }, { a: latin }]).to_s.b
       end
 
       def test_cells_csv_cannot_write_raise_a_csv_error
@@ -95,6 +92,14 @@ module Mila
 
       def test_nested_keys_of_two_encodings_are_written_as_their_bytes
         assert_equal "#{accented.b}.#{latin.b}\n1\n".b, Document.for([{ accented => { latin => 1 } }]).to_s.b
+      end
+
+      def test_a_row_of_one_other_encoding_is_written_as_its_bytes
+        assert_equal "a\n#{latin.b}\n".b, Document.for([{ a: latin }]).to_s.b
+      end
+
+      def test_a_nested_key_csv_cannot_write_raises_a_csv_error
+        assert_kind_of(Error, error_from { Document.for([{ a: { "k".encode(Encoding::UTF_16LE) => 1 } }]).to_s })
       end
     end
   end
