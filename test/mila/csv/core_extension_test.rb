@@ -13,6 +13,17 @@ module Mila
         assert_equal "name\na\n", run_ruby(%(print [{ name: "a" }].to_csv), library: "mila/core_ext/csv")
       end
 
+      def test_requiring_core_ext_loads_its_own_mila_over_another_on_the_load_path
+        decoy = Pathname(Dir.mktmpdir)
+        (decoy / "mila.rb").write("")
+        script = %(print [{ name: "a" }].to_csv)
+        command = [RbConfig.ruby, "-I", decoy.to_s, "-I", Testing.configuration.lib_dir.to_s, "-r", "mila/core_ext/csv"]
+
+        assert_equal "name\na\n", Shell.capture(*command, "-e", script)
+      ensure
+        FileUtils.rm_rf(decoy)
+      end
+
       def test_requiring_core_ext_patches_lazy_collections
         assert_equal "name\na\n", run_ruby(%(print [{ name: "a" }].lazy.to_csv), library: "mila/core_ext/csv")
       end
@@ -29,6 +40,14 @@ module Mila
 
       def test_patches_hash
         assert_equal "id\n1\n", run_ruby("Mila::CSV.extend_core!; print({ id: 1 }.to_csv)")
+      end
+
+      def test_patches_struct
+        assert_equal "x\n1\n", run_ruby("Mila::CSV.extend_core!; print Struct.new(:x).new(1).to_csv")
+      end
+
+      def test_patches_data
+        assert_equal "x\n1\n", run_ruby("Mila::CSV.extend_core!; print Data.define(:x).new(x: 1).to_csv")
       end
 
       def test_patches_io

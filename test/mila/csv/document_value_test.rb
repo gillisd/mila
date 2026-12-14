@@ -59,6 +59,10 @@ module Mila
         assert_equal "the first item, 1, is a value, so there are no columns to make a table from",
                      error_from { [1, 2].to_csv_table }.message
       end
+
+      def test_values_have_no_column_names
+        assert_equal [], [1, 2].to_csv_document.column_names
+      end
     end
   end
 end

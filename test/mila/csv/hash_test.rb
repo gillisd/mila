@@ -9,6 +9,9 @@ module Mila
 
       using Refinements
 
+      Point = Struct.new(:x, :y)
+      Size = Data.define(:width)
+
       def test_to_csv
         assert_equal "id,total\n1,20\n", { id: 1, total: 20 }.to_csv
       end
@@ -34,6 +37,14 @@ module Mila
 
       def test_empty_hash_raises
         assert_equal "first item {} has no fields to use as columns", error_from { {}.to_csv }.message
+      end
+
+      def test_struct_to_csv
+        assert_equal "x,y\n1,2\n", Point.new(1, 2).to_csv
+      end
+
+      def test_data_to_csv
+        assert_equal "width\n3\n", Size.new(width: 3).to_csv
       end
     end
   end

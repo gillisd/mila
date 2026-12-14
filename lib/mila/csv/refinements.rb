@@ -25,7 +25,15 @@ module Mila
       end
 
       refine ::Hash do
-        import_methods EnumerableMethods, HashMethods
+        import_methods EnumerableMethods, RecordMethods
+      end
+
+      refine ::Struct do
+        import_methods EnumerableMethods, RecordMethods
+      end
+
+      refine ::Data do
+        import_methods EnumerableMethods, RecordMethods
       end
 
       refine ::IO do

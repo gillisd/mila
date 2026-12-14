@@ -1,17 +1,20 @@
 module Mila
-  # CSV writes collections of hashes, arrays, structs, data objects or CSV rows as CSV.
+  # CSV writes any hash, struct, data object or collection as CSV, and streams CSV records in from any IO,
+  # string or file, a line at a time.
   #
   # ```
   # require "mila/core_ext/csv"
   #
-  # [{ id: 1, total: 20 }].to_csv # => "id,total\n1,20\n"
+  # [{ id: 1, total: 20 }].to_csv                                # => "id,total\n1,20\n"
+  # { id: 1, total: 20 }.to_csv                                  # => "id,total\n1,20\n"
+  # $stdin.each_csv_record.select { it[:total].to_i > 10 }.write_csv($stdout)
   # ```
   #
   module CSV
-    # Adds the CSV methods everywhere, without `using`: writing to every enumerable and hash, and reading to
-    # every IO, StringIO, String and Pathname. Calling it again changes nothing. `require "mila/core_ext/csv"`
-    # calls it. It replaces the csv gem's own `Array#to_csv` in the whole process, so an array of rows is written
-    # as rows, not as one line.
+    # Adds the CSV methods everywhere, without `using`: writing to every enumerable, hash, struct and data object,
+    # and reading to every IO, StringIO, String and Pathname. Calling it again changes nothing.
+    # `require "mila/core_ext/csv"` calls it. It replaces the csv gem's own `Array#to_csv` in the whole process,
+    # so an array of rows is written as rows, not as one line.
     #
     # ```
     # Mila::CSV.extend_core!
@@ -31,7 +34,8 @@ module Mila
 
       ::Enumerable.prepend EnumerableMethods
       ::Array.prepend EnumerableMethods
-      ::Hash.prepend HashMethods
+      [::Hash, ::Struct].each { it.prepend RecordMethods }
+      ::Data.prepend RecordMethods, EnumerableMethods
       [::IO, ::StringIO].each { it.prepend IOMethods, TSVMethods }
       ::String.prepend StringMethods, TSVMethods
       ::Pathname.prepend PathnameMethods, TSVMethods

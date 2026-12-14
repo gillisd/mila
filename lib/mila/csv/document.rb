@@ -80,7 +80,7 @@ module Mila
       def column_names
         return headers.map(&:to_sym) if headers in Array
 
-        source.first(1).flat_map { Layout.for(Record.new(it), headers: false).names }
+        source.first(1).flat_map { Layout.for(Record.new(it), headers:).header_names }
       end
 
       # Returns a document that separates columns with `char`.
@@ -157,33 +157,7 @@ module Mila
       def each_row(named: headers != false, &)
         return enum_for(__method__, named:) unless block_given?
 
-        layout = nil
-        line = []
-        source.each do
-          record = Record.new(it)
-          next add_row(layout, record, line:, &) if layout
-
-          layout = Layout.for(record, headers:)
-          start(layout, named:, line:, &)
-        end
-        finish(layout, named:, line:, &)
-      end
-
-      def add_row(layout, record, line:)
-        layout.values? ? line << layout.value_for(record) : yield(layout.row_for(record))
-      end
-
-      def start(layout, named:, line:)
-        return line.concat(layout.first_row) if layout.values?
-
-        yield layout.header_row if named
-        yield layout.first_row unless layout.header_item?
-      end
-
-      def finish(layout, named:, line:)
-        yield line if layout&.values?
-        yield headers.map(&:to_sym) if layout.nil? && named && headers.is_a?(Array)
-        layout
+        RowSequence.new(source, headers:, named:).each(&)
       end
     end
   end

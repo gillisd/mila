@@ -9,6 +9,6 @@
 #
 # In a Gemfile: `gem "mila", require: "mila/core_ext/csv"`. On the command line: `ruby -rmila/core_ext/csv -e '...'`.
 
-require "mila"
+require_relative "../../mila"
 
 Mila::CSV.extend_core!

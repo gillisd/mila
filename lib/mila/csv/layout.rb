@@ -12,7 +12,7 @@ module Mila
     # layout.row_for(Mila::CSV::Record.new({ total: 35, id: 2 })) # => [2, 35]
     # ```
     #
-    class Layout
+    class Layout # :nodoc:
       # Returns the layout that `record`, the first item, decides with the document's `headers` option.
       #
       # ```
@@ -53,6 +53,11 @@ module Mila
         raise Error, "first item #{@first.item.inspect} has values that are not text, so it has no column names"
       end
 
+      # Returns the names a document gives as its column names: none for a line of values, else the first item's.
+      def header_names
+        values? ? [] : names
+      end
+
       # Returns the header row: the given headers or the first item's names.
       def header_row
         if @headers == false && @first.positional?
@@ -80,9 +85,9 @@ module Mila
       # Returns the row a later item is written as, or raises when it does not fit the first item's columns.
       def row_for(record)
         reject_value(record)
-        return positional_row(record) if record.positional?
+        return build_positional_row(record) if record.positional?
 
-        extra = extra_fields(record)
+        extra = find_extra_fields(record)
         return record.values_at(*column_names) if extra.empty?
 
         raise Error, "item #{record.item.inspect} has fields #{extra.inspect} that the first item has no column for"
@@ -139,11 +144,17 @@ module Mila
         raise Error, "item #{record.item.inspect} is a value, but the first item, #{@first.item.inspect}, is a record"
       end
 
-      def extra_fields(record)
-        record.column_names.tally.flat_map { |name, count| [name] * (count - column_names.count(name)).clamp(0, count) }
+      def find_extra_fields(record)
+        names = record.column_names
+        names -= names.zip(record.values).filter_map { |name, value| name if stands_for_nested?(name, value:) }
+        names.tally.flat_map { |name, count| [name] * (count - column_names.count(name)).clamp(0, count) }
       end
 
-      def positional_row(record)
+      def stands_for_nested?(name, value:)
+        (value.nil? || value == "{}") && column_names.any? { it.start_with?("#{name}.") }
+      end
+
+      def build_positional_row(record)
         values = record.values
         width = column_names.size
         return values if width.zero?
@@ -153,5 +164,6 @@ module Mila
                      "but the first item has #{width} #{width == 1 ? "column" : "columns"}"
       end
     end
+    private_constant :Layout
   end
 end

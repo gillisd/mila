@@ -25,6 +25,9 @@ module Mila
       # Mila::CSV::Record::VALUE_SOURCES # => [:values, :deconstruct]
       # ```
       VALUE_SOURCES = [:values, :deconstruct].freeze
+      MAX_DEPTH = 100
+      NESTING_MESSAGE = "item nests hashes or arrays more than #{MAX_DEPTH} deep".freeze
+      private_constant :MAX_DEPTH, :NESTING_MESSAGE
 
       # Returns whether the item holds its values by position rather than by field name.
       #
@@ -107,17 +110,22 @@ module Mila
 
       def fields
         names = check_names(item.public_send(names_source))
-        names.zip(read_values).flat_map { |name, value| flatten(name.to_sym, value) }
+        names.zip(read_values).flat_map { |name, value| flatten(value, under: name.to_sym) }
       end
 
-      def flatten(name, value)
-        return [[name, flatten_cell(value)]] unless value.is_a?(::Hash) && !value.empty?
+      def flatten(value, under:, depth: 2)
+        return [[under, flatten_cell(value)]] unless value.is_a?(::Hash) && !value.empty?
+        raise Error, NESTING_MESSAGE if depth > MAX_DEPTH
 
-        value.flat_map { |key, inner| flatten(:"#{name}.#{key}", inner) }
+        value.flat_map { |key, inner| flatten(inner, under: :"#{under}.#{key}", depth: depth + 1) }
       end
 
       def flatten_cell(value)
-        value.is_a?(::Array) || value.is_a?(::Hash) ? ::JSON.generate(value) : value
+        return value unless value.is_a?(::Array) || value.is_a?(::Hash)
+
+        ::JSON.generate(value, max_nesting: MAX_DEPTH)
+      rescue ::JSON::NestingError
+        raise Error, NESTING_MESSAGE
       end
 
       def read_values

@@ -40,6 +40,45 @@ module Mila
                      "that the first item has no column for",
                      error_from { records.to_csv }.message
       end
+
+      def test_nil_nested_hash_after_a_full_one
+        assert_equal "id,buyer.name\n1,a\n2,\n", [{ id: 1, buyer: { name: "a" } }, { id: 2, buyer: nil }].to_csv
+      end
+
+      def test_empty_nested_hash_after_a_full_one
+        assert_equal "id,buyer.name\n1,a\n2,\n", [{ id: 1, buyer: { name: "a" } }, { id: 2, buyer: {} }].to_csv
+      end
+
+      def test_value_in_place_of_a_nested_hash_raises
+        assert_equal "item {buyer: \"x\"} has fields [:buyer] that the first item has no column for",
+                     error_from { [{ buyer: { name: "a" } }, { buyer: "x" }].to_csv }.message
+      end
+
+      def test_hash_that_contains_itself_raises
+        cyclic = { a: 1 }
+        cyclic[:b] = cyclic
+
+        assert_kind_of(Error, error_from { cyclic.to_csv })
+      end
+
+      def test_array_that_contains_itself_raises
+        cyclic = [1]
+        cyclic << cyclic
+
+        assert_equal "item nests hashes or arrays more than 100 deep", error_from { { a: cyclic }.to_csv }.message
+      end
+
+      def test_hash_nested_too_deep_raises
+        deep = Array.new(101).inject(1) { |inner, _| { a: inner } }
+
+        assert_equal "item nests hashes or arrays more than 100 deep", error_from { deep.to_csv }.message
+      end
+
+      def test_hash_nested_100_deep_writes
+        deep = Array.new(100).inject(1) { |inner, _| { a: inner } }
+
+        assert_equal "1\n", deep.to_csv.lines.last
+      end
     end
   end
 end
