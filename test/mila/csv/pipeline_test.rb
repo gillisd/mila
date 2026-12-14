@@ -7,7 +7,7 @@ module Mila
 
       include Support::Rescue
 
-      using Refinements
+      using Mila::Refinements::CSV
 
       def test_filter_and_add_a_column
         out = StringIO.new

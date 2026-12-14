@@ -3,10 +3,10 @@ require "csv"
 module Mila
   module CSV
     # InputMethods read CSV records from a String, an IO or a Pathname with Ruby's `CSV`, for
-    # `using Mila::CSV::Refinements` and `require "mila/core_extension/csv"`.
+    # `using Mila::Refinements::CSV` and `require "mila/core_extension/csv"`.
     #
     # ```
-    # using Mila::CSV::Refinements
+    # using Mila::Refinements::CSV
     #
     # "id,total\n1,20\n".each_csv_record.to_a # => [{id: "1", total: "20"}]
     # $stdin.each_csv_record.select { it[:total].to_i > 10 }.write_csv($stdout)

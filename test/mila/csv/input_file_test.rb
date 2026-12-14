@@ -3,7 +3,7 @@ require_relative "../../test_helper"
 module Mila
   module CSV
     class InputFileTest < ::Minitest::Test
-      using Refinements
+      using Mila::Refinements::CSV
 
       def path
         @path ||= Pathname(Dir.mktmpdir) / "orders.csv"

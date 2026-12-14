@@ -24,7 +24,7 @@ CSV that works like `to_json`: any hash or collection writes itself, and records
 
 ```ruby
 require "mila/core_extension/csv"  # adds the methods everywhere, like Active Support's core_ext
-using Mila::CSV::Refinements # or adds them only in this file
+using Mila::Refinements::CSV # or adds them only in this file
 
 { id: 1, total: 20 }.to_csv                    # => "id,total\n1,20\n"
 { id: 1, buyer: { name: "Ada" } }.to_csv       # => "id,buyer.name\n1,Ada\n"
@@ -220,7 +220,7 @@ raises `ArgumentError` under `:rspec`, which has its own `subject`.
 | `Mila::Refinements::Pathname` | `mila/core_extension/pathname` | `Pathname#to_pathname`, `Pathname.home` |
 | `Mila::Refinements::JSON` | `mila/core_extension/json` | `JSON.parse_symbolized`, which parses with symbolized names |
 | `Mila::Refinements::Keepa` | `mila/core_extension/time` | `to_keepa_minute` and `at_keepa_minute` on `Time` and `DateTime` |
-| `Mila::CSV::Refinements` | `mila/core_extension/csv` | `to_csv`, `to_tsv`, `write_csv`, `to_csv_table` on collections |
+| `Mila::Refinements::CSV` | `mila/core_extension/csv` | `to_csv`, `to_tsv`, `write_csv`, `to_csv_table`, `to_csv_document` on collections, hashes, structs and data objects; `each_csv_record`, `each_tsv_record` on strings, IOs and paths |
 
 ```ruby
 using Mila::Refinements::Hash

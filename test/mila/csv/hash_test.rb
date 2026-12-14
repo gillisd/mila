@@ -7,7 +7,7 @@ module Mila
 
       include Support::Rescue
 
-      using Refinements
+      using Mila::Refinements::CSV
 
       Point = Struct.new(:x, :y)
       Size = Data.define(:width)

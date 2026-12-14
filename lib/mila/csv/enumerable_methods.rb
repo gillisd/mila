@@ -2,10 +2,10 @@ require "csv"
 
 module Mila
   module CSV
-    # EnumerableMethods are the methods that `using Mila::CSV::Refinements` adds to collections.
+    # EnumerableMethods are the methods that `using Mila::Refinements::CSV` adds to collections.
     #
     # ```
-    # using Mila::CSV::Refinements
+    # using Mila::Refinements::CSV
     #
     # [{ id: 1, total: 20 }, { id: 2, total: 35 }].to_csv # => "id,total\n1,20\n2,35\n"
     # ```

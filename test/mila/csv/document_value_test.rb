@@ -7,7 +7,7 @@ module Mila
 
       include Support::Rescue
 
-      using Refinements
+      using Mila::Refinements::CSV
 
       def test_set_of_values_writes_one_line
         assert_equal "1,2\n", Set[1, 2].to_csv

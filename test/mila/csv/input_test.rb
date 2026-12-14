@@ -5,7 +5,7 @@ module Mila
     class InputTest < ::Minitest::Test
       parallelize_me!
 
-      using Refinements
+      using Mila::Refinements::CSV
 
       def test_reads_records
         assert_equal [{ id: "1", total: "20" }], "id,total\n1,20\n".each_csv_record.to_a

@@ -5,7 +5,7 @@ module Mila
     class RefinementsTest < ::Minitest::Test
       parallelize_me!
 
-      using Refinements
+      using Mila::Refinements::CSV
 
       def records
         [{ name: "a", size: 1 }]

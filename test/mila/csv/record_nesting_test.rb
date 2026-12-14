@@ -7,7 +7,7 @@ module Mila
 
       include Support::Rescue
 
-      using Refinements
+      using Mila::Refinements::CSV
 
       def test_nested_hash
         assert_equal "id,buyer.name\n1,a\n", { id: 1, buyer: { name: "a" } }.to_csv
