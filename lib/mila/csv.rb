@@ -24,6 +24,9 @@ module Mila
       ::Enumerable.prepend EnumerableMethods
       ::Array.prepend EnumerableMethods
       ::Hash.prepend HashMethods
+      [::IO, ::StringIO].each { it.prepend IOMethods, TSVMethods }
+      ::String.prepend StringMethods, TSVMethods
+      ::Pathname.prepend PathnameMethods, TSVMethods
     end
   end
 end

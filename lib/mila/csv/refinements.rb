@@ -1,3 +1,5 @@
+require "stringio"
+
 module Mila
   module CSV
     # Adds the methods of EnumerableMethods to every enumerable, arrays included, in the file
@@ -24,6 +26,22 @@ module Mila
 
       refine ::Hash do
         import_methods EnumerableMethods, HashMethods
+      end
+
+      refine ::IO do
+        import_methods IOMethods, TSVMethods
+      end
+
+      refine ::StringIO do
+        import_methods IOMethods, TSVMethods
+      end
+
+      refine ::String do
+        import_methods StringMethods, TSVMethods
+      end
+
+      refine ::Pathname do
+        import_methods PathnameMethods, TSVMethods
       end
     end
   end

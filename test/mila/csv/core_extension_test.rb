@@ -31,6 +31,12 @@ module Mila
         assert_equal "id\n1\n", run_ruby("Mila::CSV.extend_core!; print({ id: 1 }.to_csv)")
       end
 
+      def test_patches_io
+        script = 'Mila::CSV.extend_core!; print StringIO.new("a\n1\n").each_csv_record.first[:a]'
+
+        assert_equal "1", run_ruby(script)
+      end
+
       def test_patches_enumerable
         script = 'Mila::CSV.extend_core!; print [{ name: "a" }].each.to_tsv'
 

@@ -23,6 +23,8 @@ module Mila
     "json_methods" => "JSONMethods",
     "datetime_methods" => "DateTimeMethods",
     "csv" => "CSV",
+    "io_methods" => "IOMethods",
+    "tsv_methods" => "TSVMethods",
   }.freeze
 
   # The Zeitwerk loader that loads the classes and modules of mila when they are first used.
