@@ -44,6 +44,11 @@ module Mila
         positional? ? item.map { cell_for(it) } : named_fields.map(&:last)
       end
 
+      # Returns the item as one cell of a line of values.
+      def value
+        cell_for(item)
+      end
+
       # Returns the values of the fields called `names`, in that order, each field used once.
       def values_at(*names)
         pairs = named_fields.dup
@@ -53,7 +58,7 @@ module Mila
       private
 
       def named?
-        NAME_SOURCES.any? { item.respond_to?(it) }
+        NAME_SOURCES.any? { item.respond_to?(it) } && VALUE_SOURCES.any? { item.respond_to?(it) }
       end
 
       def named_fields
@@ -94,15 +99,27 @@ module Mila
 
       def cell_for(value)
         case value
-        when ::Hash then value.empty? ? EMPTY : ::JSON.generate(value, max_nesting: MAX_DEPTH)
-        when ::Array then ::JSON.generate(value, max_nesting: MAX_DEPTH)
-        when ::Set then ::JSON.generate(value.to_a, max_nesting: MAX_DEPTH)
+        when ::Hash then value.empty? ? EMPTY : generate_json(value)
+        when ::Array, ::Set, ::Struct, ::Data then generate_json(value)
         else value
         end
-      rescue ::JSON::NestingError
-        raise Error, "item nests hashes or arrays more than #{MAX_DEPTH} deep"
+      end
+
+      def generate_json(value)
+        ::JSON.generate(prepare_json(value, depth: 1))
       rescue ::JSON::GeneratorError => e
         raise Error, "item #{item.inspect} cannot be written as JSON: #{e.message}"
+      end
+
+      def prepare_json(value, depth:)
+        raise Error, "item nests hashes or arrays more than #{MAX_DEPTH} deep" if depth > MAX_DEPTH
+
+        case value
+        when ::Struct, ::Data then prepare_json(value.to_h, depth:)
+        when ::Hash then value.transform_values { prepare_json(it, depth: depth + 1) }
+        when ::Array, ::Set then value.map { prepare_json(it, depth: depth + 1) }
+        else value
+        end
       end
     end
     private_constant :Record

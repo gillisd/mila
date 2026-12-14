@@ -27,7 +27,8 @@ module Mila
       def test_to_s_of_a_csv_row_with_a_blank_header_raises_a_csv_error
         rows = ::CSV.parse("a,\n1,2\n", headers: true).each.to_a
 
-        assert_kind_of(Mila::CSV::Error, error_from { Document.for(rows).to_s })
+        assert_equal %(item #{rows.first.inspect} has field names that are not text: [nil]),
+                     error_from { Document.for(rows).to_s }.message
       end
 
       def test_to_s_of_an_empty_source_writes_the_given_headers

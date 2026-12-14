@@ -111,7 +111,7 @@ module Mila
       end
 
       def test_self_for_turns_headers_on
-        assert subject.headers
+        assert_same true, subject.headers
       end
 
       def test_self_for_takes_an_enumerator

@@ -43,7 +43,7 @@ module Mila
 
       # Returns the row the first item is written as, or the start of the line of values.
       def first_row
-        return [@first.item] if values?
+        return [@first.value] if values?
 
         @first.positional? ? @first.values : @first.values_at(*column_names)
       end
@@ -69,7 +69,7 @@ module Mila
 
       # Returns the value a later item adds to the line of values, or raises when it is a record.
       def value_for(record)
-        return record.item unless record.structured?
+        return record.value unless record.structured?
 
         raise Error, "item #{record.item.inspect} is a record, but the first item, #{@first.item.inspect}, is a value"
       end
@@ -128,8 +128,9 @@ module Mila
 
       def build_positional_row(record)
         values = record.values
-        return values if column_names.empty?
-        return values.values_at(0...column_names.size) if values.size <= column_names.size
+        width = @headers.is_a?(Array) && @first.positional? ? @headers.size : column_names.size
+        return values if width.zero?
+        return values.values_at(0...width) if values.size <= width
 
         raise Error, "item #{record.item.inspect} has more values than the first item has columns"
       end

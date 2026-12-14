@@ -58,7 +58,7 @@ module Mila
         cyclic = { a: 1 }
         cyclic[:b] = cyclic
 
-        assert_kind_of(Error, error_from { cyclic.to_csv })
+        assert_equal "item nests hashes or arrays more than 100 deep", error_from { cyclic.to_csv }.message
       end
 
       def test_array_that_contains_itself_raises
@@ -89,7 +89,8 @@ module Mila
       end
 
       def test_value_json_cannot_write_raises
-        assert_kind_of(Error, error_from { { a: [Float::NAN] }.to_csv })
+        assert_equal "item {a: [NaN]} cannot be written as JSON: NaN not allowed in JSON",
+                     error_from { { a: [Float::NAN] }.to_csv }.message
       end
 
       def test_literal_braces_after_a_nested_hash_are_kept
@@ -107,6 +108,14 @@ module Mila
         records = [{ buyer: { name: "a" } }, { buyer: "{}".freeze }]
 
         assert_kind_of(Error, error_from { records.to_csv })
+      end
+
+      def test_struct_in_an_array_value
+        assert_equal "a\n\"[{\"\"x\"\":1}]\"\n", { a: [Struct.new(:x).new(1)] }.to_csv
+      end
+
+      def test_struct_in_an_array_row
+        assert_equal "a\n\"{\"\"x\"\":1}\"\n", [["a"], [Struct.new(:x).new(1)]].to_csv
       end
     end
   end

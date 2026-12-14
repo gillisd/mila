@@ -63,6 +63,10 @@ module Mila
       def test_values_have_no_column_names
         assert_equal [], [1, 2].to_csv_document.column_names
       end
+
+      def test_set_in_a_line_of_values_is_json
+        assert_equal "1,[2]\n", [1, Set[2]].to_csv
+      end
     end
   end
 end

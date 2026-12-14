@@ -48,7 +48,14 @@ module Mila
       end
 
       def test_patches_pathname
-        assert_equal "true", run_ruby("print Pathname(__FILE__).respond_to?(:each_csv_record)")
+        script = 'require "tmpdir"; path = Pathname(Dir.mktmpdir) / "a.csv"; path.write("a\n1\n"); ' \
+                 "print path.each_csv_record.first[:a]"
+
+        assert_equal "1", run_ruby(script)
+      end
+
+      def test_patches_io
+        assert_equal "1", run_ruby('r, w = IO.pipe; w.write("a\n1\n"); w.close; print r.each_csv_record.first[:a]')
       end
 
       def test_keeps_flat_rows

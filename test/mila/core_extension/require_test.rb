@@ -39,10 +39,6 @@ module Mila
         assert_equal "0", run_ruby("print Time.at_keepa_minute(0).to_keepa_minute", library: "mila/core_extension/time")
       end
 
-      def test_csv_patches_enumerables
-        assert_equal "a\n1\n", run_ruby("print [{ a: 1 }].to_csv", library: "mila/core_extension/csv")
-      end
-
       def test_all_patches_everything
         script = 'print [{ a: 1 }].each.pluck(:a), "x_y".camelize, { a: { b: 1 } }.deep_stringify_keys, ' \
                  '[{ a: 1 }].to_csv, JSON.parse_symbolized("[1]"), Pathname.home.class, ' \
