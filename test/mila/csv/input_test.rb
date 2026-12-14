@@ -85,12 +85,12 @@ module Mila
       end
 
       def test_rows_one_field_wider_than_the_header_line_raise
-        assert_equal 'row ["1", "2"] has more fields than the header line names',
+        assert_equal 'row ["1", "2"] has more fields than there are headers',
                      error_from { "a\n1,2\n".each_csv_record.to_a }.message
       end
 
       def test_rows_wider_than_the_header_line_raise
-        assert_equal 'row ["1", "2", "3"] has more fields than the header line names',
+        assert_equal 'row ["1", "2", "3"] has more fields than there are headers',
                      error_from { "a\n1,2,3\n".each_csv_record.to_a }.message
       end
 
@@ -135,6 +135,19 @@ module Mila
 
       def test_given_headers_keep_other_separators
         assert_equal [{ "x,x" => "1" }], "1\n".each_tsv_record(headers: "x,x").to_a
+      end
+
+      def test_rows_wider_than_given_headers_raise
+        assert_equal 'row ["1", "2", "3"] has more fields than there are headers',
+                     error_from { "a,b\n1,2,3\n".each_csv_record(headers: "x,y").to_a }.message
+      end
+
+      def test_an_empty_string_of_headers_is_misuse
+        assert_raises(ArgumentError) { "a\n1\n".each_csv_record(headers: "") }
+      end
+
+      def test_a_malformed_string_of_headers_is_misuse
+        assert_raises(ArgumentError) { "a\n1\n".each_csv_record(headers: "x,\"y") }
       end
     end
   end

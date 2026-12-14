@@ -47,10 +47,13 @@ module Mila
 
       # Raises ArgumentError when the given `headers` name no column, or a column more than once.
       def self.verify_headers(headers, options:) # :nodoc:
-        names = headers.is_a?(::String) ? ::CSV.parse_line(headers, **options.slice(:col_sep, :quote_char)) : headers
+        separators = options.slice(:col_sep, :quote_char)
+        names = headers.is_a?(::String) ? ::CSV.parse_line(headers, **separators).to_a : headers
         return unless names.is_a?(Array) && (names.empty? || names.map(&:to_s).uniq.size < names.size)
 
         raise ArgumentError, "headers must name each column once, not #{headers.inspect}"
+      rescue ::CSV::MalformedCSVError => e
+        raise ArgumentError, "headers must be one CSV line, not #{headers.inspect}: #{e.message}"
       end
 
       # Yields a `CSV` reading `source`, closing it afterwards when it opened a file.
@@ -62,7 +65,7 @@ module Mila
 
       # Returns the row as a hash keyed by the header line's `names`, raising when a field would be left out.
       def self.build_record(row, names:) # :nodoc:
-        raise Error, "row #{row.fields.inspect} has more fields than the header line names" if row.size > names.size
+        raise Error, "row #{row.fields.inspect} has more fields than there are headers" if row.size > names.size
 
         record = row.to_h
         return record if record.size == row.size
