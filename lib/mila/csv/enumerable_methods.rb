@@ -81,15 +81,15 @@ module Mila
         to_csv_document(**).to_table
       end
 
-      # Returns the Document for the collection, which can be written more than one way. Each write, and
-      # Document#column_names, reads the collection again: on a collection that can only be read once,
-      # column_names takes the first item, and the next write loses it.
+      # Returns the Document for the collection, which can be written more than one way. Each write reads the
+      # collection again.
       #
       # ```
       # document = [{ id: 1, total: 20 }, { id: 2, total: 35 }].to_csv_document
       #
-      # document.to_s                   # => "id,total\n1,20\n2,35\n"
-      # document.with_col_sep("|").to_s # => "id|total\n1|20\n2|35\n"
+      # document.to_s              # => "id,total\n1,20\n2,35\n"
+      # document.column_names      # => [:id, :total]
+      # document.to_table[:total]  # => [20, 35]
       # ```
       def to_csv_document(**)
         Document.for(self, **)
