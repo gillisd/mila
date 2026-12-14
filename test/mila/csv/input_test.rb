@@ -124,6 +124,18 @@ module Mila
       def test_given_headers_repeating_a_name_are_misuse
         assert_raises(ArgumentError) { "a,b\n1,2\n".each_csv_record(headers: [:x, :x]) }
       end
+
+      def test_empty_given_headers_are_misuse
+        assert_raises(ArgumentError) { "1\n".each_csv_record(headers: []) }
+      end
+
+      def test_given_headers_are_split_with_the_column_separator
+        assert_raises(ArgumentError) { "1\t2\n".each_tsv_record(headers: "x\tx") }
+      end
+
+      def test_given_headers_keep_other_separators
+        assert_equal [{ "x,x" => "1" }], "1\n".each_tsv_record(headers: "x,x").to_a
+      end
     end
   end
 end

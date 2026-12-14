@@ -95,7 +95,13 @@ module Mila
         raise Error, "item nests hashes or arrays more than #{MAX_DEPTH} deep" if depth > MAX_DEPTH
 
         verify_names(hash.keys)
-        hash.flat_map { |key, inner| flatten(inner, under: :"#{under}.#{key}", depth: depth + 1) }
+        hash.flat_map { |key, inner| flatten(inner, under: join_name(under, key:), depth: depth + 1) }
+      end
+
+      def join_name(under, key:)
+        :"#{under}.#{key}"
+      rescue Encoding::CompatibilityError
+        :"#{under.to_s.b}.#{key.to_s.b}"
       end
 
       def cell_for(value)

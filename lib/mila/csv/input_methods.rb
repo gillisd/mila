@@ -24,7 +24,7 @@ module Mila
       # anew each time, for #each_csv_record.
       def self.read_records(source, **options) # :nodoc:
         options = { headers: true, **options }
-        verify_headers(options[:headers])
+        verify_headers(options[:headers], options:)
         options = { header_converters: SYMBOL_HEADER, **options } if options[:headers] == true
         Enumerator.new { read(source, options:, &it) }.lazy
       end
@@ -45,10 +45,10 @@ module Mila
         raise Error, e.message
       end
 
-      # Raises ArgumentError when the given `headers` name a column more than once.
-      def self.verify_headers(headers) # :nodoc:
-        names = headers.is_a?(::String) ? ::CSV.parse_line(headers) : headers
-        return unless names.is_a?(Array) && names.map(&:to_s).uniq.size < names.size
+      # Raises ArgumentError when the given `headers` name no column, or a column more than once.
+      def self.verify_headers(headers, options:) # :nodoc:
+        names = headers.is_a?(::String) ? ::CSV.parse_line(headers, **options.slice(:col_sep, :quote_char)) : headers
+        return unless names.is_a?(Array) && (names.empty? || names.map(&:to_s).uniq.size < names.size)
 
         raise ArgumentError, "headers must name each column once, not #{headers.inspect}"
       end

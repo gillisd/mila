@@ -72,6 +72,30 @@ module Mila
 
         assert_equal "a,b\n#{accented.b},#{latin.b}\n".b, Document.for([{ a: accented, b: latin }]).to_s.b
       end
+
+      def accented
+        0xE9.chr(Encoding::UTF_8)
+      end
+
+      def latin
+        0xFC.chr.force_encoding(Encoding::ISO_8859_1)
+      end
+
+      def test_a_symbol_and_a_string_of_two_encodings_are_written_as_their_bytes
+        assert_equal "a,b\n#{accented.b},#{latin.b}\n".b, Document.for([{ a: accented.to_sym, b: latin }]).to_s.b
+      end
+
+      def test_header_names_of_two_encodings_are_written_as_their_bytes
+        assert_equal "#{accented.b},#{latin.b}\n1,2\n".b, Document.for([{ accented.to_sym => 1, latin => 2 }]).to_s.b
+      end
+
+      def test_a_header_name_csv_cannot_write_raises_a_csv_error
+        assert_kind_of(Error, error_from { Document.for([{ "a".encode(Encoding::UTF_16LE) => 1 }]).to_s })
+      end
+
+      def test_nested_keys_of_two_encodings_are_written_as_their_bytes
+        assert_equal "#{accented.b}.#{latin.b}\n1\n".b, Document.for([{ accented => { latin => 1 } }]).to_s.b
+      end
     end
   end
 end

@@ -106,13 +106,13 @@ module Mila
       end
 
       def prepare_row(row)
-        strings = row.grep(::String)
-        if (cell = strings.find { !it.encoding.ascii_compatible? })
+        texts = row.select { it in ::String | ::Symbol }
+        if (cell = texts.find { !it.encoding.ascii_compatible? })
           raise Error, "cell #{cell.inspect} is in #{cell.encoding}, which CSV cannot write"
         end
-        return row if strings.map(&:encoding).uniq.size < 2
+        return row if texts.map(&:encoding).uniq.size < 2
 
-        row.map { it.is_a?(::String) ? it.b : it }
+        row.map { (it in ::String | ::Symbol) ? it.to_s.b : it }
       end
 
       def rows(named: headers != false && options.fetch(:write_headers, true))
