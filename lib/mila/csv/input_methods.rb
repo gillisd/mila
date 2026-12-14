@@ -15,7 +15,9 @@ module Mila
     module InputMethods
       SYMBOL_HEADER = lambda do
         name = it.encode(Encoding::UTF_8).downcase.gsub(/[^[:word:]\s]/, "").strip.gsub(/\s+/, "_")
-        name.empty? ? it.strip.to_sym : name.to_sym
+        return name.to_sym unless name.empty?
+
+        it.strip.empty? ? nil : it.strip.to_sym
       rescue EncodingError => e
         raise Error, "header #{it.inspect} cannot be read as a symbol: #{e.message}"
       end
@@ -33,15 +35,18 @@ module Mila
       # Yields each record of `source`.
       def self.read(source, options:) # :nodoc:
         open_csv(source, options:) do
-          while (row = shift(it))
+          rows = it.each
+          while (row = next_row(rows))
             yield options[:headers] ? build_record(row, names: it.headers) : row
           end
         end
       end
 
-      # Returns the next row of `csv`, raising bad CSV as Mila::CSV::Error.
-      def self.shift(csv) # :nodoc:
-        csv.shift
+      # Returns the next of `rows`, or nil after the last, raising bad CSV as Mila::CSV::Error.
+      def self.next_row(rows) # :nodoc:
+        rows.next
+      rescue StopIteration
+        nil
       rescue ::CSV::MalformedCSVError => e
         raise Error, e.message
       end
@@ -50,9 +55,15 @@ module Mila
       def self.verify_headers(headers, options:) # :nodoc:
         names = split_headers(headers, options:)
         return unless names.is_a?(Array)
-        return if names.any? && names.none? { it.to_s.strip.empty? } && names.map(&:to_s).uniq.size == names.size
+        return if each_named_once?(names)
 
         raise ArgumentError, "headers must name each column once, not #{headers.inspect}"
+      end
+
+      # Returns whether `names` are text, none blank, and none repeated.
+      def self.each_named_once?(names) # :nodoc:
+        texts = names.map { it.to_s.strip if it in String | Symbol }
+        texts.any? && texts.none? { it.nil? || it.empty? } && texts.uniq.size == texts.size
       end
 
       # Returns `headers` as names, splitting a String as one CSV line.

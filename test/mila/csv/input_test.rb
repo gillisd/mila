@@ -178,6 +178,21 @@ module Mila
       def test_given_headers_with_a_blank_string_are_misuse
         assert_raises(ArgumentError) { "1\n".each_csv_record(headers: [" "]) }
       end
+
+      def test_blank_and_missing_header_names_are_both_empty
+        assert_equal "the header line has more than one empty name; read with headers: false to keep every field",
+                     error_from { " ,\n1,2\n".each_csv_record.to_a }.message
+      end
+
+      def test_given_headers_that_are_not_text_are_misuse
+        assert_raises(ArgumentError) { "a,b\n1,2\n".each_csv_record(headers: [1, 2]) }
+      end
+
+      def test_return_headers_with_given_headers_ends
+        assert_equal 3, Timeout.timeout(2) {
+          "a,b\n1,2\n".each_csv_record(headers: %w[x y], return_headers: true).to_a
+        }.size
+      end
     end
   end
 end
