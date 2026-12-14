@@ -19,7 +19,7 @@ module Mila
 
       def with_headers: () -> instance
 
-      def header_values: () -> Array[Symbol]
+      def column_names: () -> Array[Symbol]
 
       def with_col_sep: (String char) -> instance
 

@@ -67,18 +67,18 @@ module Mila
       # source means a source that can only be read once no longer holds it for the next write.
       #
       # ```
-      # Mila::CSV::Document.for([{ id: 1, total: 20 }]).header_values                     # => [:id, :total]
-      # Mila::CSV::Document.for([[:id, :total], [1, 20]]).header_values                   # => [:id, :total]
-      # Mila::CSV::Document.for([{ id: 1, total: 20 }], headers: [:a, :b]).header_values # => [:a, :b]
-      # Mila::CSV::Document.for([]).header_values                                         # => []
+      # Mila::CSV::Document.for([{ id: 1, total: 20 }]).column_names                     # => [:id, :total]
+      # Mila::CSV::Document.for([[:id, :total], [1, 20]]).column_names                   # => [:id, :total]
+      # Mila::CSV::Document.for([{ id: 1, total: 20 }], headers: [:a, :b]).column_names # => [:a, :b]
+      # Mila::CSV::Document.for([]).column_names                                         # => []
       #
       # lines = StringIO.new("x\ny\n").each_line.lazy.map { { v: it.chomp } }
       # document = Mila::CSV::Document.for(lines)
-      # document.header_values # => [:v]
+      # document.column_names # => [:v]
       # document.to_s          # => "v\ny\n"
       # ```
-      def header_values
-        return given_header_values if headers in Array
+      def column_names
+        return given_column_names if headers in Array
 
         source.first(1).flat_map { find_names(Record.new(it)) }
       end
@@ -165,7 +165,7 @@ module Mila
         return enum_for(__method__, named:) unless block_given?
 
         columns = yield_records(named:, &)
-        yield given_header_values if columns.nil? && named && headers.is_a?(Array)
+        yield given_column_names if columns.nil? && named && headers.is_a?(Array)
       end
 
       def yield_records(named:)
@@ -193,18 +193,18 @@ module Mila
         return read_header_row(record) if taken_as_headers?(record)
         return [] if record.positional?
 
-        record.header_values
+        record.column_names
       end
 
       def find_names(record)
         reject_empty(record)
-        return record.header_values if holds_text_names?(record)
+        return record.column_names if holds_text_names?(record)
 
-        raise Error, "first item #{record.item.inspect} has values that are not text, so it has no header values"
+        raise Error, "first item #{record.item.inspect} has values that are not text, so it has no column names"
       end
 
       def read_header_row(record)
-        return record.header_values if holds_text_names?(record)
+        return record.column_names if holds_text_names?(record)
 
         raise Error, "first item #{record.item.inspect} was taken as headers; pass headers: false to write it as data"
       end
@@ -212,7 +212,7 @@ module Mila
       def select_values(record, columns:)
         return select_positional_values(record, columns:) if record.positional?
 
-        counts = record.header_values.tally
+        counts = record.column_names.tally
         extra = counts.flat_map { |name, count| [name] * (count - columns.count(name)).clamp(0, count) }
         return record.values_at(*columns) if extra.empty?
 
@@ -245,7 +245,7 @@ module Mila
         return find_names(record) unless headers in Array
 
         reject_misfit_headers(record)
-        given_header_values
+        given_column_names
       end
 
       def reject_misfit_headers(record)
@@ -256,7 +256,7 @@ module Mila
                      "but the first item has #{record.values.size}"
       end
 
-      def given_header_values
+      def given_column_names
         headers.map(&:to_sym)
       end
 

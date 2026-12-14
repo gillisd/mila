@@ -7,7 +7,7 @@ module Mila
     # ```
     # record = Mila::CSV::Record.new({ id: 1, total: 20 })
     #
-    # record.header_values # => [:id, :total]
+    # record.column_names # => [:id, :total]
     # record.values        # => [1, 20]
     # ```
     #
@@ -51,12 +51,12 @@ module Mila
       # ```
       # Point = Struct.new(:x, :y)
       #
-      # Mila::CSV::Record.new({ "id" => 1, "total" => 20 }).header_values # => [:id, :total]
-      # Mila::CSV::Record.new(["id", "total"]).header_values              # => [:id, :total]
-      # Mila::CSV::Record.new(Point.new(1, 2)).header_values              # => [:x, :y]
-      # Mila::CSV::Record.new(1).header_values                            # => raises Mila::CSV::Error
+      # Mila::CSV::Record.new({ "id" => 1, "total" => 20 }).column_names # => [:id, :total]
+      # Mila::CSV::Record.new(["id", "total"]).column_names              # => [:id, :total]
+      # Mila::CSV::Record.new(Point.new(1, 2)).column_names              # => [:x, :y]
+      # Mila::CSV::Record.new(1).column_names                            # => raises Mila::CSV::Error
       # ```
-      def header_values
+      def column_names
         return item.map(&:to_sym) if positional?
 
         source = HEADER_SOURCES.find { item.respond_to?(it) }
@@ -93,7 +93,7 @@ module Mila
       def values_at(*names)
         return values if positional?
 
-        fields = header_values.zip(values)
+        fields = column_names.zip(values)
         names.map { |name| fields.delete_at(fields.index { it.first == name } || fields.size)&.last }
       end
 

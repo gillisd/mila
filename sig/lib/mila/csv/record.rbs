@@ -15,7 +15,7 @@ module Mila
 
       def structured?: () -> bool
 
-      def header_values: () -> Array[Symbol]
+      def column_names: () -> Array[Symbol]
 
       def values: () -> Array[untyped]
 

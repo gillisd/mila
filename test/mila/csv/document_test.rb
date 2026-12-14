@@ -19,9 +19,9 @@ module Mila
         assert_equal "a,b\n1,2\n4,3\n", Document.for([{ a: 1, b: 2 }, { b: 3, a: 4 }]).to_s
       end
 
-      def test_header_values_names_an_empty_positional_first_item
+      def test_column_names_names_an_empty_positional_first_item
         assert_equal "first item [] has no fields to use as columns",
-                     error_from { Document.for([[]]).header_values }.message
+                     error_from { Document.for([[]]).column_names }.message
       end
 
       def test_to_s_leaves_a_missing_key_empty
@@ -79,17 +79,17 @@ module Mila
                      error_from { Document.for([[]], headers: false).to_s }.message
       end
 
-      def test_header_values_without_headers_names_a_first_row_that_is_not_text
-        assert_equal "first item [1, 2] has values that are not text, so it has no header values",
-                     error_from { Document.for([[1, 2]], headers: false).header_values }.message
+      def test_column_names_without_headers_names_a_first_row_that_is_not_text
+        assert_equal "first item [1, 2] has values that are not text, so it has no column names",
+                     error_from { Document.for([[1, 2]], headers: false).column_names }.message
       end
 
-      def test_header_values_returns_given_headers
-        assert_equal [:x, :y], Document.for([{ a: 1, b: 2 }], headers: [:x, :y]).header_values
+      def test_column_names_returns_given_headers
+        assert_equal [:x, :y], Document.for([{ a: 1, b: 2 }], headers: [:x, :y]).column_names
       end
 
-      def test_header_values_returns_given_headers_over_a_first_row_that_is_not_text
-        assert_equal [:a, :b], Document.for([[1, 2]], headers: [:a, :b]).header_values
+      def test_column_names_returns_given_headers_over_a_first_row_that_is_not_text
+        assert_equal [:a, :b], Document.for([[1, 2]], headers: [:a, :b]).column_names
       end
 
       def test_to_s_names_given_headers_of_the_wrong_length
@@ -102,17 +102,17 @@ module Mila
                      error_from { Document.for([[1, 2]], headers: [:x, :y, :z]).write(StringIO.new) }.message
       end
 
-      def test_header_values_names_a_first_item_without_fields
+      def test_column_names_names_a_first_item_without_fields
         assert_equal "first item {} has no fields to use as columns",
-                     error_from { Document.for([{}]).header_values }.message
+                     error_from { Document.for([{}]).column_names }.message
       end
 
       def test_to_s_rejects_unsupported_items
         assert_raises(Error) { Document.for([1, 2]).to_s }
       end
 
-      def test_self_for_extracts_header_values
-        assert_equal [:name, :size], subject.header_values
+      def test_self_for_extracts_column_names
+        assert_equal [:name, :size], subject.column_names
       end
 
       def test_self_for_turns_headers_on
@@ -128,7 +128,7 @@ module Mila
       end
 
       def test_self_for_takes_an_enumerator
-        assert_equal [:name, :size], Document.for(records.each).header_values
+        assert_equal [:name, :size], Document.for(records.each).column_names
       end
 
       def test_self_for_keeps_given_headers

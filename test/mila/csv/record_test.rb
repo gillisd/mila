@@ -30,33 +30,33 @@ module Mila
         refute_predicate Record.new(1), :structured?
       end
 
-      def test_header_values_of_hash
-        assert_equal [:x, :y], Record.new({ "x" => 1, y: 2 }).header_values
+      def test_column_names_of_hash
+        assert_equal [:x, :y], Record.new({ "x" => 1, y: 2 }).column_names
       end
 
-      def test_header_values_names_field_names_that_are_not_text
+      def test_column_names_names_field_names_that_are_not_text
         assert_equal 'item {1 => "a"} has field names that are not text: [1]',
-                     error_from { Record.new({ 1 => "a" }).header_values }.message
+                     error_from { Record.new({ 1 => "a" }).column_names }.message
       end
 
-      def test_header_values_of_array
-        assert_equal [:x, :y], Record.new(["x", "y"]).header_values
+      def test_column_names_of_array
+        assert_equal [:x, :y], Record.new(["x", "y"]).column_names
       end
 
-      def test_header_values_of_struct
-        assert_equal [:x, :y], Record.new(Point.new(1, 2)).header_values
+      def test_column_names_of_struct
+        assert_equal [:x, :y], Record.new(Point.new(1, 2)).column_names
       end
 
-      def test_header_values_of_data
-        assert_equal [:x, :y], Record.new(Pixel.new(1, 2)).header_values
+      def test_column_names_of_data
+        assert_equal [:x, :y], Record.new(Pixel.new(1, 2)).column_names
       end
 
-      def test_header_values_of_csv_row
-        assert_equal [:x, :y], Record.new(row).header_values
+      def test_column_names_of_csv_row
+        assert_equal [:x, :y], Record.new(row).column_names
       end
 
-      def test_header_values_of_unsupported_item
-        assert_raises(Error) { Record.new(1).header_values }
+      def test_column_names_of_unsupported_item
+        assert_raises(Error) { Record.new(1).column_names }
       end
 
       def test_values_of_hash

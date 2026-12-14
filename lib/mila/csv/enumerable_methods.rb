@@ -81,8 +81,8 @@ module Mila
       end
 
       # Returns the Document for the collection, which can be written more than one way. Each write, and
-      # Document#header_values, reads the collection again: on a collection that can only be read once,
-      # header_values takes the first item, and the next write loses it.
+      # Document#column_names, reads the collection again: on a collection that can only be read once,
+      # column_names takes the first item, and the next write loses it.
       #
       # ```
       # document = [{ id: 1, total: 20 }, { id: 2, total: 35 }].to_csv_document
