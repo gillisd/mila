@@ -35,7 +35,7 @@ module Mila
         raise ArgumentError, "source must be Enumerable, not #{source.inspect}" unless source.respond_to?(:each)
 
         verify_col_sep(options.fetch(:col_sep, ","))
-        verify_headers(headers)
+        HeaderOption.verify(headers)
         super
       end
 
@@ -152,15 +152,6 @@ module Mila
         return if separator.is_a?(String) && !separator.empty?
 
         raise ArgumentError, "col_sep must be a non-empty String, not #{separator.inspect}"
-      end
-
-      def verify_headers(headers)
-        unless headers in true | false | Array
-          raise ArgumentError, "headers must be true, false or an Array, not #{headers.inspect}"
-        end
-        return unless headers.is_a?(Array) && !headers.all? { it in String | Symbol }
-
-        raise ArgumentError, "headers must name columns with Strings or Symbols, not #{headers.inspect}"
       end
 
       def each_row(named: headers != false, &)

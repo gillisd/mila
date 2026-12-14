@@ -21,8 +21,13 @@ module Mila
       # "a\n1\n".each_csv_record(converters: :numeric).first[:a] # => 1
       # ```
       def each_csv_record(headers: true, **options, &block)
-        records = Input.for(::StringIO.new(self), headers:, **options).each_record(&block)
-        block ? self : records
+        text = self
+        input = Input.for(::StringIO.new(text), headers:, **options)
+        records = Enumerator.new { |yielder| input.with(io: ::StringIO.new(text)).each_record { yielder << it } }.lazy
+        return records unless block
+
+        records.each(&block)
+        self
       end
     end
   end

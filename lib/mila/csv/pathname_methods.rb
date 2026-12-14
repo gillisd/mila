@@ -21,9 +21,8 @@ module Mila
       # ```
       def each_csv_record(headers: true, **options, &block)
         path = self
-        records = Enumerator.new do |yielder|
-          path.open { Input.for(it, headers:, **options).each_record { yielder << it } }
-        end.lazy
+        input = Input.for(::StringIO.new, headers:, **options)
+        records = Enumerator.new { |yielder| path.open { input.with(io: it).each_record { yielder << it } } }.lazy
         return records unless block
 
         records.each(&block)

@@ -13,9 +13,6 @@ module Mila
     # ```
     #
     class Input < Data.define(:io, :headers, :options)
-      BYTE_ORDER_MARK = 0xFEFF.chr(Encoding::UTF_8)
-      private_constant :BYTE_ORDER_MARK
-
       # Returns an input that reads records from `io`, taking any `CSV` option except those for writing.
       #
       # ```
@@ -31,11 +28,10 @@ module Mila
 
       def initialize(io:, headers:, options:) # :nodoc:
         raise ArgumentError, "io must read lines with gets, not #{io.inspect}" unless io.respond_to?(:gets)
-        unless headers in true | false | Array
-          raise ArgumentError, "headers must be true, false or an Array, not #{headers.inspect}"
-        end
-        if headers.is_a?(Array) && !headers.all? { it in String | Symbol }
-          raise ArgumentError, "headers must name columns with Strings or Symbols, not #{headers.inspect}"
+
+        HeaderOption.verify(headers)
+        if headers.is_a?(Array) && headers.map(&:to_sym).uniq.size < headers.size
+          raise ArgumentError, "headers must name each column once, not #{headers.inspect}"
         end
 
         super
@@ -52,18 +48,20 @@ module Mila
       #
       # Mila::CSV::Input.for(StringIO.new("a,b\n1\n")).each_record.to_a     # => [{a: "1", b: nil}]
       # Mila::CSV::Input.for(StringIO.new("a,b\n1,2,3\n")).each_record.to_a
-      # # => raises Mila::CSV::Error, "row 2 has 3 fields but the header names 2 columns"
+      # # => raises Mila::CSV::Error, "row 2 has 3 fields but the headers name 2 columns"
       # Mila::CSV::Input.for(StringIO.new("a,a\n1,2\n")).each_record.to_a
       # # => raises Mila::CSV::Error, "header names :a twice"
       # ```
       def each_record(&block)
         return enum_for(__method__).lazy unless block
 
+        csv = ::CSV.new(LineStream.new(io), **options.except(:header_converters))
         names = given_names
-        each_text do |text, line|
-          next names = read_names(text) if names.nil?
+        while (fields = shift(csv))
+          next names = read_names(fields) if names.nil?
+          next if blank_skipped?(fields, names:)
 
-          yield build_record(parse(text), names:, line:)
+          yield build_record(fields, names:, row: csv.lineno)
         end
         self
       end
@@ -78,51 +76,40 @@ module Mila
         end
       end
 
-      def each_text
-        line = 0
-        while (text = io.gets)
-          line += 1
-          start = line
-          text = text.delete_prefix(BYTE_ORDER_MARK) if start == 1
-          next if text.chomp.empty?
-
-          line += gather_quoted(text)
-          yield text, start
-        end
+      def blank_skipped?(fields, names:)
+        fields.empty? && !(names && names.size == 1)
       end
 
-      def gather_quoted(text)
-        added = 0
-        while quote_open?(text) && (more = io.gets)
-          text << more
-          added += 1
-        end
-        added
+      def shift(csv)
+        csv.shift
+      rescue ::CSV::MalformedCSVError => e
+        raise Error, "row #{e.line_number} is malformed: #{e.message.sub(/ in line \d+\.\z/, "")}"
+      rescue ArgumentError, EncodingError => e
+        raise Error, "row #{csv.lineno + 1} is malformed: #{e.message}"
       end
 
-      def quote_open?(text)
-        quote_char = options.fetch(:quote_char, '"')
-        !quote_char.nil? && text.scan(quote_char).size.odd?
-      end
+      def read_names(fields)
+        return nil if fields.empty?
 
-      def parse(text)
-        ::CSV.parse_line(text, **options) || []
-      end
-
-      def read_names(text)
-        names = ::CSV.parse_line(text, **options.except(:converters)).map { it.to_s.to_sym }
+        names = fields.map { convert_header(it).to_s.to_sym }
         repeated, count = names.tally.find { |_, count| count > 1 }
         return names unless repeated
 
         raise Error, "header names #{repeated.inspect} #{count == 2 ? "twice" : "#{count} times"}"
       end
 
-      def build_record(fields, names:, line:)
+      def convert_header(field)
+        Array(options[:header_converters]).reduce(field) do |value, converter|
+          (converter.is_a?(Proc) ? converter : ::CSV::HeaderConverters.fetch(converter)).call(value)
+        end
+      end
+
+      def build_record(fields, names:, row:)
         return fields unless names
 
         if fields.size > names.size
           columns = names.size == 1 ? "column" : "columns"
-          raise Error, "row #{line} has #{fields.size} fields but the header names #{names.size} #{columns}"
+          raise Error, "row #{row} has #{fields.size} fields but the headers name #{names.size} #{columns}"
         end
 
         names.zip(fields).to_h
