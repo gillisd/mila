@@ -30,8 +30,8 @@ module Mila
 
       def test_write_csv_writes_each_row_before_reading_the_next
         out = StringIO.new
-        source = Enumerator.new do |yielder|
-          yielder << { id: 1 }
+        source = Enumerator.new do
+          it << { id: 1 }
           raise "stopped"
         end
         error_from { source.lazy.write_csv(out) }
