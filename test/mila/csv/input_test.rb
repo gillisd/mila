@@ -83,6 +83,16 @@ module Mila
         assert_equal "the header names :a more than once; read with headers: false to keep every field",
                      error_from { "a,a\n1,2\n".each_csv_record.to_a }.message
       end
+
+      def test_rows_one_field_wider_than_the_header_line_raise
+        assert_equal 'row ["1", "2"] has more fields than the header line names',
+                     error_from { "a\n1,2\n".each_csv_record.to_a }.message
+      end
+
+      def test_rows_wider_than_the_header_line_raise
+        assert_equal 'row ["1", "2", "3"] has more fields than the header line names',
+                     error_from { "a\n1,2,3\n".each_csv_record.to_a }.message
+      end
     end
   end
 end

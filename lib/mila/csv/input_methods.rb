@@ -18,18 +18,28 @@ module Mila
       def self.read_records(source, **options) # :nodoc:
         options = { headers: true, **options }
         options = { header_converters: :symbol, **options } if options[:headers] == true
-        rows = Enumerator.new do
-          source.is_a?(::Pathname) ? ::CSV.foreach(source, **options, &it) : ::CSV.new(source, **options).each(&it)
+        Enumerator.new do |records|
+          open_csv(source, options:) do |csv|
+            csv.each { records << (options[:headers] ? build_record(it, names: csv.headers) : it) }
+          end
         end.lazy
-        options[:headers] ? rows.map { build_record(it) } : rows
       end
 
-      # Returns the row as a hash, raising when a repeated header name would leave a field out.
-      def self.build_record(row) # :nodoc:
+      # Yields a `CSV` reading `source`, closing it afterwards when it opened a file.
+      def self.open_csv(source, options:, &) # :nodoc:
+        return ::CSV.open(source, **options, &) if source.is_a?(::Pathname)
+
+        yield ::CSV.new(source, **options)
+      end
+
+      # Returns the row as a hash keyed by the header line's `names`, raising when a field would be left out.
+      def self.build_record(row, names:) # :nodoc:
+        raise Error, "row #{row.fields.inspect} has more fields than the header line names" if row.size > names.size
+
         record = row.to_h
         return record if record.size == row.size
 
-        repeated = row.headers.tally.find { |_, count| count > 1 }.first
+        repeated = names.tally.find { |_, count| count > 1 }.first
         raise Error, "the header names #{repeated.inspect} more than once; read with headers: false to keep every field"
       end
 
