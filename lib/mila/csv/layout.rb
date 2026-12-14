@@ -32,7 +32,7 @@ module Mila
         return names unless @headers in Array
 
         reject_misfit_headers
-        @headers.map(&:to_sym)
+        given_names
       end
 
       # Returns the row the first item is written as, or the start of the line of values.
@@ -70,6 +70,10 @@ module Mila
 
       private
 
+      def given_names
+        @headers.map(&:to_sym)
+      end
+
       def names
         reject_empty
         verify_text_names("has values that are not text, so it has no column names")
@@ -85,6 +89,7 @@ module Mila
         reject_empty
         return verify_text_names("was taken as headers; pass headers: false to write it as data") if header_item?
         return [] if @first.positional?
+        return given_names if @headers.is_a?(Array) && given_names.sort == @first.column_names.sort
 
         @first.column_names
       end

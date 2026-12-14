@@ -38,6 +38,10 @@ module Mila
       def test_self_for_rejects_empty_headers
         assert_raises(ArgumentError) { Document.for([{ a: 1 }], headers: []) }
       end
+
+      def test_write_headers_false_leaves_out_the_header_row
+        assert_equal "1\n", Document.for([{ a: 1 }], write_headers: false).to_s
+      end
     end
   end
 end

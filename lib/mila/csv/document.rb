@@ -13,8 +13,8 @@ module Mila
     # ```
     #
     class Document < Data.define(:source, :headers, :options)
-      # Returns a document for `source`, taking any option of `CSV.new` but the header ones: `headers:` alone decides
-      # the header row. Columns follow the field order of the first item.
+      # Returns a document for `source`, taking any writing option of `CSV.new`. Columns follow the field order of
+      # the first item; given headers rename them, or pick them when they are the first item's own names.
       #
       # ```
       # orders = [{ id: 1, total: 20 }, { total: 35, id: 2 }]
@@ -22,6 +22,8 @@ module Mila
       # Mila::CSV::Document.for(orders).to_s                             # => "id,total\n1,20\n2,35\n"
       # Mila::CSV::Document.for(orders, headers: false).to_s             # => "1,20\n2,35\n"
       # Mila::CSV::Document.for(orders, headers: [:order, :amount]).to_s # => "order,amount\n1,20\n2,35\n"
+      # Mila::CSV::Document.for(orders, headers: [:total, :id]).to_s     # => "total,id\n20,1\n35,2\n"
+      # Mila::CSV::Document.for(orders, write_headers: false).to_s       # => "1,20\n2,35\n"
       # Mila::CSV::Document.for(orders, col_sep: ";").to_s               # => "id;total\n1;20\n2;35\n"
       # Mila::CSV::Document.for([]).to_s                                 # => ""
       # Mila::CSV::Document.for(orders, headers: nil)                    # => raises ArgumentError
@@ -35,8 +37,8 @@ module Mila
         super
       end
 
-      # Returns the given headers, or else the field names of the first item. Reading them uses up the first item
-      # of a source that can only be read once.
+      # Returns the given headers, or else the field names of the first item. Reading them can use up a source that
+      # can only be read once.
       #
       # ```
       # Mila::CSV::Document.for([{ id: 1, total: 20 }]).column_names                    # => [:id, :total]
@@ -103,7 +105,7 @@ module Mila
         raise ArgumentError, "headers must be true, false or an Array of Strings or Symbols, not #{headers.inspect}"
       end
 
-      def rows(named: headers != false)
+      def rows(named: headers != false && options.fetch(:write_headers, true))
         RowSequence.new(source, headers:, named:)
       end
     end

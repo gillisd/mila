@@ -49,6 +49,14 @@ module Mila
 
         assert_kind_of(Error, error_from { Document.for([{ a: 1 }, names_only]).to_s })
       end
+
+      def test_given_headers_naming_the_fields_in_another_order_pick_them_by_name
+        assert_equal "a,b\n1,2\n", Document.for([{ b: 2, a: 1 }], headers: [:a, :b]).to_s
+      end
+
+      def test_given_headers_with_new_names_rename_by_position
+        assert_equal "x,y\n2,1\n", Document.for([{ b: 2, a: 1 }], headers: [:x, :y]).to_s
+      end
     end
   end
 end
