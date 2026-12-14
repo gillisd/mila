@@ -128,7 +128,7 @@ module Mila
       end
 
       def test_self_for_rejects_other_headers
-        assert_equal "headers must be true, false or an Array, not nil",
+        assert_equal "headers must be true, false or an Array of Strings or Symbols, not nil",
                      error_from { Document.for([], headers: nil) }.message
       end
 

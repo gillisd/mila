@@ -34,7 +34,7 @@ module Mila
   LOADER = Zeitwerk::Loader.for_gem(warn_on_extra_files: false).tap do
     it.inflector.inflect INFLECTIONS
     it.collapse "#{__dir__}/mila/concerns"
-    it.ignore(*%w[all csv enumerable hash json pathname string time].map { "#{__dir__}/mila/core_extension/#{it}.rb" })
+    it.ignore(*Dir["#{__dir__}/mila/core_extension/*.rb"].grep_v(/_methods\.rb\z/))
     it.setup
   end
 

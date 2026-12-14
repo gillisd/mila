@@ -44,9 +44,23 @@ module Mila
       end
 
       def test_all_patches_everything
-        script = 'print [{ a: 1 }].each.pluck(:a).inspect, "x_y".camelize, [{ a: 1 }].to_csv'
+        script = 'print [{ a: 1 }].each.pluck(:a), "x_y".camelize, { a: { b: 1 } }.deep_stringify_keys, ' \
+                 '[{ a: 1 }].to_csv, JSON.parse_symbolized("[1]"), Pathname.home.class, ' \
+                 "Time.at_keepa_minute(0).to_keepa_minute"
 
-        assert_equal "[1]XYa\n1\n", run_ruby(script, library: "mila/core_extension/all")
+        assert_equal %([1]XY{"a" => {"b" => 1}}a\n1\n[1]Pathname0), run_ruby(script, library: "mila/core_extension/all")
+      end
+
+      def test_time_patches_datetime
+        script = "print DateTime.at_keepa_minute(0).to_keepa_minute"
+
+        assert_equal "0", run_ruby(script, library: "mila/core_extension/time")
+      end
+
+      def test_pathname_patches_pathname_instances
+        script = 'print Pathname("lib").to_pathname.is_a?(Pathname)'
+
+        assert_equal "true", run_ruby(script, library: "mila/core_extension/pathname")
       end
 
       def test_requiring_mila_patches_nothing

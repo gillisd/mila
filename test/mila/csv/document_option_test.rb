@@ -16,7 +16,7 @@ module Mila
       end
 
       def test_self_for_rejects_headers_that_are_not_names
-        assert_equal "headers must name columns with Strings or Symbols, not [1]",
+        assert_equal "headers must be true, false or an Array of Strings or Symbols, not [1]",
                      error_from { Document.for([{ a: 1 }], headers: [1]) }.message
       end
 
@@ -32,6 +32,10 @@ module Mila
 
       def test_to_s_of_an_empty_source_writes_the_given_headers
         assert_equal "a,b\n", Document.for([], headers: [:a, :b]).to_s
+      end
+
+      def test_self_for_rejects_empty_headers
+        assert_raises(ArgumentError) { Document.for([{ a: 1 }], headers: []) }
       end
     end
   end

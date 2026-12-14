@@ -4,7 +4,7 @@
 # ```
 # require "mila/core_extension/pathname"
 #
-# Pathname.home # => #<Pathname:/home/david>
+# Pathname.home == Pathname(Dir.home) # => true
 # ```
 
 require_relative "../../mila"
