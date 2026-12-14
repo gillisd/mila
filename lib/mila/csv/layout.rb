@@ -11,6 +11,7 @@ module Mila
         @headers = headers
         @column_names = values? ? reject_given_headers : find_columns
         reject_misfit_headers if @headers.is_a?(Array) && !values?
+        @positions = find_positions
         freeze
       end
 
@@ -71,10 +72,11 @@ module Mila
 
       private
 
-      def positions
+      def find_positions
         return (0...column_names.size).to_a unless header_item? && @headers.is_a?(Array)
 
-        column_names.map { @first.column_names.index(it) }
+        unused = @first.column_names.each_with_index.to_a
+        column_names.map { |name| unused.delete_at(unused.index { it.first == name }).last }
       end
 
       def given_names
@@ -144,7 +146,7 @@ module Mila
         values = record.values
         width = column_names.size
         return values if width.zero?
-        return values.values_at(*positions) if values.size <= width
+        return values.values_at(*@positions) if values.size <= width
 
         raise Error, "item #{record.item.inspect} has more values than the first item has columns"
       end

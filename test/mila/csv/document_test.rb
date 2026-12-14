@@ -171,6 +171,11 @@ module Mila
 
         assert_equal "name,size\na,1\nb,2\n", io.string
       end
+
+      def test_column_names_rejects_given_headers_that_do_not_fit
+        assert_equal "headers [:x, :y, :z] do not fit the fields of the first item, {a: 1, b: 2}",
+                     error_from { Document.for([{ a: 1, b: 2 }], headers: [:x, :y, :z]).column_names }.message
+      end
     end
   end
 end

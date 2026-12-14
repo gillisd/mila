@@ -18,13 +18,23 @@ module Mila
       def self.read_records(source, **options) # :nodoc:
         options = { headers: true, **options }
         options = { header_converters: :symbol, **options } if options[:headers] == true
-        Enumerator.new do |records|
-          open_csv(source, options:) do |csv|
-            csv.each { records << (options[:headers] ? build_record(it, names: csv.headers) : it) }
+        Enumerator.new { read(source, options:, &it) }.lazy
+      end
+
+      # Yields each record of `source`.
+      def self.read(source, options:) # :nodoc:
+        open_csv(source, options:) do
+          while (row = shift(it))
+            yield options[:headers] ? build_record(row, names: it.headers) : row
           end
-        rescue ::CSV::MalformedCSVError, EncodingError => e
-          raise Error, e.message
-        end.lazy
+        end
+      end
+
+      # Returns the next row of `csv`, raising bad CSV as Mila::CSV::Error.
+      def self.shift(csv) # :nodoc:
+        csv.shift
+      rescue ::CSV::MalformedCSVError, EncodingError => e
+        raise Error, e.message
       end
 
       # Yields a `CSV` reading `source`, closing it afterwards when it opened a file.
