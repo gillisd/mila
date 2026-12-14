@@ -75,7 +75,8 @@ module Mila
       def test_write_converters_see_the_cells_of_a_non_ascii_row
         two_places = -> { it.is_a?(Float) ? format("%.2f", it) : it }
 
-        assert_equal "n,x\n#{accented},1.50\n", Document.for([{ n: accented, x: 1.5 }], write_converters: [two_places]).to_s
+        assert_equal "n,x\n#{accented},1.50\n",
+                     Document.for([{ n: accented, x: 1.5 }], write_converters: [two_places]).to_s
       end
     end
   end
