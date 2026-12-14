@@ -20,7 +20,8 @@ apply where they are activated with `using`.
 ### CSV
 
 ```ruby
-using Mila::CSV::Refinements::Enumerable
+require "mila/core_ext/csv" # adds the methods everywhere, like Active Support's core_ext
+using Mila::CSV::Refinements # or adds them only in this file
 
 orders = [{ id: 1, total: 20 }, { id: 2, total: 35 }]
 
@@ -30,8 +31,8 @@ orders.to_csv_table.headers      # => [:id, :total]
 orders.write_csv($stdout, headers: [:order, :amount])
 ```
 
-Hashes, arrays, structs, data objects and CSV rows can all be written. Call `Mila::CSV.extend_core!` to add the
-same methods to every enumerable without `using`.
+Hashes, arrays, structs, data objects and CSV rows can all be written. In a Gemfile, `gem "mila", require:
+"mila/core_ext/csv"` adds the methods everywhere; in a one-liner, `ruby -rmila/core_ext/csv -e '...'`.
 
 ### Lockable
 
