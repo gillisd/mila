@@ -78,12 +78,9 @@ module Mila
 
       def verify_names(names)
         others = names.reject { it.is_a?(::Symbol) || it.is_a?(::String) }
-        raise Error, "item #{item.inspect} has field names that are not text: #{others.inspect}" unless others.empty?
+        return names if others.empty?
 
-        unwritable = names.reject { it.encoding.ascii_compatible? }
-        return names if unwritable.empty?
-
-        raise Error, "item has field names in an encoding CSV cannot write: #{unwritable.inspect}"
+        raise Error, "item #{item.inspect} has field names that are not text: #{others.inspect}"
       end
 
       def flatten(value, under:, depth: 2)
@@ -98,13 +95,7 @@ module Mila
         raise Error, "item nests hashes or arrays more than #{MAX_DEPTH} deep" if depth > MAX_DEPTH
 
         verify_names(hash.keys)
-        hash.flat_map { |key, inner| flatten(inner, under: join_name(under, key:), depth: depth + 1) }
-      end
-
-      def join_name(under, key:)
-        :"#{under}.#{key}"
-      rescue Encoding::CompatibilityError
-        :"#{under.to_s.b}.#{key.to_s.b}"
+        hash.flat_map { |key, inner| flatten(inner, under: :"#{under}.#{key}", depth: depth + 1) }
       end
 
       def cell_for(value)

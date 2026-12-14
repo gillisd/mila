@@ -55,21 +55,6 @@ module Mila
         assert_equal "", io.string
       end
 
-      def test_rows_of_other_encodings_are_written_as_their_bytes
-        assert_equal "a\n#{accented.b}\n#{latin.b}\n".b, Document.for([{ a: accented }, { a: latin }]).to_s.b
-      end
-
-      def test_cells_csv_cannot_write_raise_a_csv_error
-        assert_kind_of(Error, error_from { Document.for([{ a: "a".encode(Encoding::UTF_16LE) }]).to_s })
-      end
-
-      def test_cells_of_two_encodings_in_one_row_are_written_as_their_bytes
-        accented = 0xE9.chr(Encoding::UTF_8)
-        latin = 0xE9.chr.force_encoding(Encoding::ISO_8859_1)
-
-        assert_equal "a,b\n#{accented.b},#{latin.b}\n".b, Document.for([{ a: accented, b: latin }]).to_s.b
-      end
-
       def accented
         0xE9.chr(Encoding::UTF_8)
       end
@@ -78,32 +63,19 @@ module Mila
         0xFC.chr.force_encoding(Encoding::ISO_8859_1)
       end
 
-      def test_a_symbol_and_a_string_of_two_encodings_are_written_as_their_bytes
-        assert_equal "a,b\n#{accented.b},#{latin.b}\n".b, Document.for([{ a: accented.to_sym, b: latin }]).to_s.b
+      def test_rows_in_other_encodings_are_written_in_the_first
+        assert_equal "a\n#{accented}\n#{latin.encode(Encoding::UTF_8)}\n",
+                     Document.for([{ a: accented }, { a: latin }]).to_s
       end
 
-      def test_header_names_of_two_encodings_are_written_as_their_bytes
-        assert_equal "#{accented.b},#{latin.b}\n1,2\n".b, Document.for([{ accented.to_sym => 1, latin => 2 }]).to_s.b
+      def test_a_row_mixing_incompatible_encodings_raises_like_csv
+        assert_raises(Encoding::CompatibilityError) { Document.for([{ a: accented, b: latin }]).to_s }
       end
 
-      def test_a_header_name_csv_cannot_write_raises_a_csv_error
-        assert_kind_of(Error, error_from { Document.for([{ "a".encode(Encoding::UTF_16LE) => 1 }]).to_s })
-      end
+      def test_write_converters_see_the_cells_of_a_non_ascii_row
+        two_places = -> { it.is_a?(Float) ? format("%.2f", it) : it }
 
-      def test_nested_keys_of_two_encodings_are_written_as_their_bytes
-        assert_equal "#{accented.b}.#{latin.b}\n1\n".b, Document.for([{ accented => { latin => 1 } }]).to_s.b
-      end
-
-      def test_a_row_of_one_other_encoding_is_written_as_its_bytes
-        assert_equal "a\n#{latin.b}\n".b, Document.for([{ a: latin }]).to_s.b
-      end
-
-      def test_a_nested_key_csv_cannot_write_raises_a_csv_error
-        assert_kind_of(Error, error_from { Document.for([{ a: { "k".encode(Encoding::UTF_16LE) => 1 } }]).to_s })
-      end
-
-      def test_other_cells_in_a_row_written_as_bytes_are_written_as_bytes_too
-        assert_equal "a,b\n#{latin.b},#{accented.b}\n".b, Document.for([{ a: latin, b: Pathname(accented) }]).to_s.b
+        assert_equal "n,x\n#{accented},1.50\n", Document.for([{ n: accented, x: 1.5 }], write_converters: [two_places]).to_s
       end
     end
   end

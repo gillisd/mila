@@ -65,7 +65,7 @@ module Mila
         end
 
         csv = ::CSV.new(io, **options)
-        rows.each { csv << prepare_row(it) }
+        rows.each { csv << it }
         io
       end
 
@@ -107,16 +107,6 @@ module Mila
         return if headers.is_a?(Array) && headers.any? && headers.all? { it in String | Symbol }
 
         raise ArgumentError, "headers must be true, false or an Array of Strings or Symbols, not #{headers.inspect}"
-      end
-
-      def prepare_row(row)
-        texts = row.select { it in ::String | ::Symbol }
-        if (cell = texts.find { !it.encoding.ascii_compatible? })
-          raise Error, "cell #{cell.inspect} is in #{cell.encoding}, which CSV cannot write"
-        end
-        return row if texts.all? { it.to_s.ascii_only? }
-
-        row.map { it.nil? ? it : it.to_s.b }
       end
 
       def rows(named: headers != false && options.fetch(:write_headers, true))
