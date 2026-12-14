@@ -1,3 +1,5 @@
+require "csv"
+
 module Mila
   module CSV
     # EnumerableMethods are the methods that `using Mila::CSV::Refinements` adds to collections.
@@ -37,6 +39,9 @@ module Mila
       #
       # [[:id, :total], [1, 20], [2, 35]].to_csv  # => "id,total\n1,20\n2,35\n"
       # [[1, 20], [2, 35]].to_csv(headers: false) # => "1,20\n2,35\n"
+      # Set[1, 20].to_csv                         # => "1,20\n"
+      # [nil, { id: 1 }].to_csv
+      # # => raises Mila::CSV::Error, "item {id: 1} is a record, but the first item, nil, is a value"
       # [[1, 20], [2, 35]].to_csv
       # # => raises Mila::CSV::Error, "first item [1, 20] was taken as headers; pass headers: false to write it as data"
       #

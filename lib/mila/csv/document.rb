@@ -140,7 +140,7 @@ module Mila
       # # => raises Mila::CSV::Error, "first item [1, 20] has no names to use as table headers; ..."
       # ```
       def to_table
-        header_row, *rows = each_row(named: true).to_a
+        header_row, *rows = each_row(named: :table).to_a
         ::CSV::Table.new(rows.map { ::CSV::Row.new(header_row, it) }, headers: header_row.to_a)
       end
 
@@ -168,17 +168,46 @@ module Mila
         yield given_column_names if columns.nil? && named && headers.is_a?(Array)
       end
 
-      def yield_records(named:)
-        columns = nil
+      def yield_records(named:, &)
+        first = columns = line = nil
         source.each do
           record = Record.new(it)
-          if columns
-            yield select_values(record, columns:)
-          else
-            columns = yield_first_item(record, named:) { yield it }
-          end
+          next yield(select_values(record, columns:, first:)) if columns
+          next line << line_value(record, first:) if line
+
+          first = record
+          columns, line = start(record, named:, &)
         end
+        yield line if line
         columns
+      end
+
+      def start(record, named:, &)
+        return [yield_first_item(record, named:, &), nil] if record.structured?
+
+        [nil, start_line(record, named:)]
+      end
+
+      def start_line(record, named:)
+        item = record.item.inspect
+        if named == :table
+          raise Error, "the first item, #{item}, is a value, so there are no columns to make a table from"
+        end
+        raise Error, "headers name columns, but the first item, #{item}, is a value" if headers in Array
+
+        [record.item]
+      end
+
+      def reject_value(record, first:)
+        return if record.structured?
+
+        raise Error, "item #{record.item.inspect} is a value, but the first item, #{first.item.inspect}, is a record"
+      end
+
+      def line_value(record, first:)
+        return record.item unless record.structured?
+
+        raise Error, "item #{record.item.inspect} is a record, but the first item, #{first.item.inspect}, is a value"
       end
 
       def yield_first_item(record, named:)
@@ -209,7 +238,8 @@ module Mila
         raise Error, "first item #{record.item.inspect} was taken as headers; pass headers: false to write it as data"
       end
 
-      def select_values(record, columns:)
+      def select_values(record, columns:, first:)
+        reject_value(record, first:)
         return select_positional_values(record, columns:) if record.positional?
 
         counts = record.column_names.tally

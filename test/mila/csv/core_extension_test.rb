@@ -18,7 +18,7 @@ module Mila
       end
 
       def test_referencing_mila_csv_leaves_enumerables_unpatched
-        assert_equal "false", run_ruby("Mila::CSV::ArrayMethods; print [{ a: 1 }].respond_to?(:to_csv_document)")
+        assert_equal "false", run_ruby("Mila::CSV::EnumerableMethods; print [{ a: 1 }].respond_to?(:to_csv_document)")
       end
 
       def test_patches_array
@@ -40,9 +40,9 @@ module Mila
       end
 
       def test_patches_array_once
-        script = "2.times { Mila::CSV.extend_core! }; print Array.ancestors.count(Mila::CSV::ArrayMethods)"
+        script = "Mila::CSV.extend_core!; once = Array.ancestors; Mila::CSV.extend_core!; print once == Array.ancestors"
 
-        assert_equal "1", run_ruby(script)
+        assert_equal "true", run_ruby(script)
       end
 
       def test_keeps_flat_rows

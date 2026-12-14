@@ -8,7 +8,7 @@ module Mila
   # ```
   #
   module CSV
-    # Adds the methods of EnumerableMethods to every enumerable, and of ArrayMethods to every array,
+    # Adds the methods of EnumerableMethods to every enumerable, arrays included,
     # everywhere, without `using`. Calling it again changes nothing. `require "mila/core_ext/csv"` calls it.
     #
     # ```
@@ -19,8 +19,10 @@ module Mila
     # [{ id: 1, total: 20 }].to_csv_table.to_csv # => "id,total\n1,20\n"
     # ```
     def self.extend_core!
+      return if ::Enumerable <= EnumerableMethods
+
       ::Enumerable.prepend EnumerableMethods
-      ::Array.prepend ArrayMethods
+      ::Array.prepend EnumerableMethods
     end
   end
 end

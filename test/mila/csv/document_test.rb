@@ -107,8 +107,8 @@ module Mila
                      error_from { Document.for([{}]).column_names }.message
       end
 
-      def test_to_s_rejects_unsupported_items
-        assert_raises(Error) { Document.for([1, 2]).to_s }
+      def test_to_s_writes_values_as_one_line
+        assert_equal "1,2\n", Document.for([1, 2]).to_s
       end
 
       def test_self_for_extracts_column_names
