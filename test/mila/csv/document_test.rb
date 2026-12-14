@@ -75,9 +75,8 @@ module Mila
                      error_from { Document.for([[]], headers: false).to_s }.message
       end
 
-      def test_column_names_without_headers_names_a_first_row_that_is_not_text
-        assert_equal "first item [1, 2] has values that are not text, so it has no column names",
-                     error_from { Document.for([[1, 2]], headers: false).column_names }.message
+      def test_column_names_without_headers_of_positional_rows
+        assert_equal [], Document.for([[1, 2]], headers: false).column_names
       end
 
       def test_column_names_returns_given_headers

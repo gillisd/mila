@@ -23,9 +23,10 @@ module Mila
         @headers == true && @first.positional?
       end
 
-      # Returns the names a document gives as its column names: none for a line of values.
+      # Returns the names a document gives as its column names: none for a line of values or rows without
+      # headers.
       def header_names
-        values? ? [] : names
+        values? || (@headers == false && @first.positional?) ? [] : names
       end
 
       # Returns the header row: the given headers or the first item's names.

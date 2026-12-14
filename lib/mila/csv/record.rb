@@ -8,7 +8,7 @@ module Mila
       NAME_SOURCES = [:keys, :headers, :members].freeze
       VALUE_SOURCES = [:values, :deconstruct].freeze
       MAX_DEPTH = 100
-      EMPTY = "{}".freeze
+      EMPTY = (+"{}").freeze
       private_constant :NAME_SOURCES, :VALUE_SOURCES, :MAX_DEPTH, :EMPTY
 
       attr_reader :item, :fields

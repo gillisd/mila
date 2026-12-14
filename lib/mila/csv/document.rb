@@ -31,7 +31,7 @@ module Mila
       end
 
       def initialize(source:, headers:, options:) # :nodoc:
-        HeaderOption.verify(headers)
+        verify_headers(headers)
         super
       end
 
@@ -43,6 +43,7 @@ module Mila
       # Mila::CSV::Document.for([[:id, :total], [1, 20]]).column_names                   # => [:id, :total]
       # Mila::CSV::Document.for([{ id: 1, total: 20 }], headers: [:a, :b]).column_names # => [:a, :b]
       # Mila::CSV::Document.for([1, 2]).column_names                                     # => []
+      # Mila::CSV::Document.for([[1, 20]], headers: false).column_names                  # => []
       # Mila::CSV::Document.for([]).column_names                                         # => []
       # ```
       def column_names
@@ -92,6 +93,13 @@ module Mila
       end
 
       private
+
+      def verify_headers(headers)
+        return if headers in true | false
+        return if headers.is_a?(Array) && headers.any? && headers.all? { it in String | Symbol }
+
+        raise ArgumentError, "headers must be true, false or an Array of Strings or Symbols, not #{headers.inspect}"
+      end
 
       def rows(named: headers != false)
         RowSequence.new(source, headers:, named:)

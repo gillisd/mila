@@ -13,6 +13,17 @@ module Mila
     # ```
     #
     module InputMethods
+      # Returns the records of `source`, a String, an IO or a Pathname, as an `Enumerator::Lazy` that reads it
+      # anew each time, for #each_csv_record.
+      def self.read_records(source, **options) # :nodoc:
+        options = { headers: true, **options }
+        options = { header_converters: :symbol, **options } if options[:headers] == true
+        rows = Enumerator.new do
+          source.is_a?(::Pathname) ? ::CSV.foreach(source, **options, &it) : ::CSV.new(source, **options).each(&it)
+        end.lazy
+        options[:headers] ? rows.map(&:to_h) : rows
+      end
+
       # Yields each record and returns the receiver, or returns the records as an `Enumerator::Lazy`. A record is
       # a hash keyed by the header line's names as symbols, or an array of fields with `headers: false`. Takes any
       # option of `CSV.new`.
@@ -25,10 +36,7 @@ module Mila
       # Pathname("orders.csv").each_csv_record.first           # => {id: "1", total: "20"}
       # ```
       def each_csv_record(**options, &block)
-        options = { headers: true, **options }
-        options = { header_converters: :symbol, **options } if options[:headers] == true
-        rows = read_csv_rows(options).lazy
-        records = options[:headers] ? rows.map(&:to_h) : rows
+        records = InputMethods.read_records(self, **options)
         return records unless block
 
         records.each(&block)
@@ -42,14 +50,6 @@ module Mila
       # ```
       def each_tsv_record(**options, &)
         each_csv_record(**options, col_sep: "\t", &)
-      end
-
-      private
-
-      def read_csv_rows(options)
-        return ::CSV.foreach(self, **options) if is_a?(::Pathname)
-
-        Enumerator.new { ::CSV.new(self, **options).each(&it) }
       end
     end
   end

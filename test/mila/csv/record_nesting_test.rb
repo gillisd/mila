@@ -102,6 +102,12 @@ module Mila
       def test_nested_field_missing_from_a_later_item
         assert_equal "b.n,b.c\na,x\nb,\n", [{ b: { n: "a", c: "x" } }, { b: { n: "b" } }].to_csv
       end
+
+      def test_frozen_literal_braces_after_a_nested_hash_are_kept
+        records = [{ buyer: { name: "a" } }, { buyer: "{}".freeze }]
+
+        assert_kind_of(Error, error_from { records.to_csv })
+      end
     end
   end
 end
