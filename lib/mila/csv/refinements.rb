@@ -1,7 +1,7 @@
 module Mila
   module CSV
     # Adds the methods of EnumerableMethods to every enumerable, and of ArrayMethods to every array, in the file
-    # that uses it. To add them everywhere instead, `require "mila/core_ext/csv"`.
+    # that uses it. To add them everywhere instead, `require "mila/core_extension/csv"`.
     #
     # ```
     # using Mila::CSV::Refinements

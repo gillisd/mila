@@ -2,14 +2,14 @@ module Mila
   # CSV writes collections of hashes, arrays, structs, data objects or CSV rows as CSV.
   #
   # ```
-  # require "mila/core_ext/csv"
+  # require "mila/core_extension/csv"
   #
   # [{ id: 1, total: 20 }].to_csv # => "id,total\n1,20\n"
   # ```
   #
   module CSV
     # Adds the methods of EnumerableMethods to every enumerable, and of ArrayMethods to every array,
-    # everywhere, without `using`. Calling it again changes nothing. `require "mila/core_ext/csv"` calls it.
+    # everywhere, without `using`. Calling it again changes nothing. `require "mila/core_extension/csv"` calls it.
     #
     # ```
     # Mila::CSV.extend_core!

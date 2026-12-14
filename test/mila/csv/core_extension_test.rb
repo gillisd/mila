@@ -10,14 +10,15 @@ module Mila
       end
 
       def test_requiring_core_ext_patches_enumerables
-        assert_equal "name\na\n", run_ruby(%(print [{ name: "a" }].to_csv), library: "mila/core_ext/csv")
+        assert_equal "name\na\n", run_ruby(%(print [{ name: "a" }].to_csv), library: "mila/core_extension/csv")
       end
 
       def test_requiring_core_ext_loads_its_own_mila_over_another_on_the_load_path
         decoy = Pathname(Dir.mktmpdir)
         (decoy / "mila.rb").write("")
         script = %(print [{ name: "a" }].to_csv)
-        command = [RbConfig.ruby, "-I", decoy.to_s, "-I", Testing.configuration.lib_dir.to_s, "-r", "mila/core_ext/csv"]
+        command = [RbConfig.ruby, "-I", decoy.to_s, "-I", Testing.configuration.lib_dir.to_s]
+        command += ["-r", "mila/core_extension/csv"]
 
         assert_equal "name\na\n", Shell.capture(*command, "-e", script)
       ensure
@@ -25,7 +26,7 @@ module Mila
       end
 
       def test_requiring_core_ext_patches_lazy_collections
-        assert_equal "name\na\n", run_ruby(%(print [{ name: "a" }].lazy.to_csv), library: "mila/core_ext/csv")
+        assert_equal "name\na\n", run_ruby(%(print [{ name: "a" }].lazy.to_csv), library: "mila/core_extension/csv")
       end
 
       def test_referencing_mila_csv_leaves_enumerables_unpatched
