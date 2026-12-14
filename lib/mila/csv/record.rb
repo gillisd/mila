@@ -65,8 +65,6 @@ module Mila
       def column_names
         return item.map(&:to_sym) if positional?
 
-        raise Error, unsupported_item_message unless names_source
-
         fields.map(&:first)
       end
 
@@ -98,8 +96,8 @@ module Mila
       def values_at(*names)
         return values if positional?
 
-        fields = column_names.zip(values)
-        names.map { |name| fields.delete_at(fields.index { it.first == name } || fields.size)&.last }
+        pairs = fields
+        names.map { |name| pairs.delete_at(pairs.index { it.first == name } || pairs.size)&.last }
       end
 
       private
@@ -109,6 +107,8 @@ module Mila
       end
 
       def fields
+        raise Error, unsupported_item_message unless names_source
+
         names = check_names(item.public_send(names_source))
         names.zip(read_values).flat_map { |name, value| flatten(value, under: name.to_sym) }
       end
