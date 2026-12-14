@@ -1,5 +1,10 @@
 # CSV That Just Works Implementation Plan
 
+> **Status (2026-12-14):** executed, then revised after review and by David. Where this plan and the code differ, the code wins:
+> - Reading uses Ruby's `CSV` directly (`CSV.new`, `CSV.foreach`) through `Mila::CSV::InputMethods`. The `Input` and `LineStream` classes, and Review Focus item 1 (records from a pipe that is still open), were dropped.
+> - The refinement is `Mila::Refinements::CSV`, and `require "mila/core_extension/csv"` patches the core classes. `Mila::CSV.extend_core!` and `Mila::CSV::Refinements` are gone.
+> - `HashMethods` became `RecordMethods`, covering Hash, Struct and Data. `Record`, `Layout` and `RowSequence` are private.
+
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Goal:** Make `to_csv` as effortless as `to_json` on any hash or collection, and let CSV stream in and out of any IO lazily, so a pipeline processes CSV the way mlr or gawk does.
