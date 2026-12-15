@@ -51,12 +51,13 @@ module Mila
       end
 
       def test_to_table_names_given_headers_that_do_not_fit
-        assert_equal "headers [:a] name 1 column but the first item has 2",
+        assert_equal "headers [:a] do not fit the fields of the first item, {a: 1, b: 2}",
                      error_from { Document.for([{ a: 1, b: 2 }], headers: [:a]).to_table }.message
       end
 
       def test_to_table_names_a_first_row_taken_as_headers_that_is_not_text
-        assert_kind_of(Mila::CSV::Error, error_from { Document.for([[1, 2], [3, 4]]).to_table })
+        assert_equal "first item [1, 2] was taken as headers; pass headers: false to write it as data",
+                     error_from { Document.for([[1, 2], [3, 4]]).to_table }.message
       end
 
       def test_to_table_of_an_empty_source_with_given_headers

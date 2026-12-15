@@ -14,9 +14,9 @@ module Mila
       #
       # ```
       # [{ name: "David" }, { name: "Rafael" }].pluck(:name) # => ["David", "Rafael"]
-      # [{ id: 1, name: "David" }].pluck(:id, :name)          # => [[1, "David"]]
-      # [{ name: "David" }, { age: 9 }].pluck(:name)          # => ["David", nil]
-      # [{ name: "David" }].pluck                             # raises ArgumentError
+      # [{ id: 1, name: "David" }].pluck(:id, :name)         # => [[1, "David"]]
+      # [{ name: "David" }, { age: 9 }].pluck(:name)         # => ["David", nil]
+      # [{ name: "David" }].pluck                            # => raises ArgumentError
       # ```
       def pluck(*keys)
         raise ArgumentError, "pluck needs at least one key" if keys.empty?

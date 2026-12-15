@@ -16,7 +16,7 @@ module Mila
     #
     # hash = {}
     # hash[:self] = hash
-    # hash.deep_dup # raises Mila::CoreExtension::HashMethods::CycleError
+    # hash.deep_dup # => raises Mila::CoreExtension::HashMethods::CycleError
     # ```
     #
     module HashMethods
@@ -65,7 +65,7 @@ module Mila
       # key, the two are merged rather than replaced. A block settles the other conflicts, as with `merge`.
       #
       # ```
-      # { a: true, b: { c: [1, 2] } }.deep_merge(a: false, b: { x: [3] }) # => {a: false, b: {c: [1, 2], x: [3]}}
+      # { a: true, b: { c: [1, 2] } }.deep_merge(a: false, b: { x: [3] })       # => {a: false, b: {c: [1, 2], x: [3]}}
       # { a: 1, b: { c: 1 } }.deep_merge(a: 2, b: { c: 2 }) { |_, x, y| x + y } # => {a: 3, b: {c: 3}}
       # ```
       def deep_merge(other, &)
@@ -134,7 +134,7 @@ module Mila
       #
       # ```
       # { person: { name: "Rob" } }.deep_transform_keys { it.to_s.upcase } # => {"PERSON" => {"NAME" => "Rob"}}
-      # { person: { name: "Rob" } }.deep_transform_keys                    # raises ArgumentError
+      # { person: { name: "Rob" } }.deep_transform_keys                    # => raises ArgumentError
       # ```
       def deep_transform_keys(&)
         raise ArgumentError, "deep_transform_keys needs a block" unless block_given?
@@ -276,7 +276,7 @@ module Mila
       # `first_letter` is `:lower`. Nested hashes are left alone.
       #
       # ```
-      # { first_name: "Rob" }.camelize_keys                      # => {FirstName: "Rob"}
+      # { first_name: "Rob" }.camelize_keys                       # => {FirstName: "Rob"}
       # { first_name: "Rob" }.camelize_keys(first_letter: :lower) # => {firstName: "Rob"}
       # ```
       def camelize_keys(first_letter: :upper)

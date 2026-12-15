@@ -1,114 +1,128 @@
-require "csv"
+require "json"
 
 module Mila
   module CSV
-    # Record reads the field names and values of one item of a collection.
-    #
-    # ```
-    # record = Mila::CSV::Record.new({ id: 1, total: 20 })
-    #
-    # record.header_values # => [:id, :total]
-    # record.values        # => [1, 20]
-    # ```
-    #
-    class Record < Data.define(:item)
-      # The methods a Record tries, in this order, to read the field names of its item.
-      #
-      # ```
-      # Mila::CSV::Record::HEADER_SOURCES # => [:keys, :headers, :members]
-      # ```
-      HEADER_SOURCES = [:keys, :headers, :members].freeze
-      # The methods a Record tries, in this order, to read the field values of its item.
-      #
-      # ```
-      # Mila::CSV::Record::VALUE_SOURCES # => [:values, :deconstruct]
-      # ```
+    # Record reads the field names and values of one item written as CSV, nested hashes, structs and data objects
+    # flattened into dotted names.
+    class Record # :nodoc:
+      NAME_SOURCES = [:keys, :headers, :members].freeze
       VALUE_SOURCES = [:values, :deconstruct].freeze
+      MAX_DEPTH = 100
+      EMPTY = (+"{}").freeze
+      private_constant :NAME_SOURCES, :VALUE_SOURCES, :MAX_DEPTH, :EMPTY
 
-      # Returns whether the item holds its values by position rather than by field name.
-      #
-      # ```
-      # Mila::CSV::Record.new([:id, :total]).positional?        # => true
-      # Mila::CSV::Record.new({ id: 1, total: 20 }).positional? # => false
-      # ```
-      def positional?
-        item.is_a?(Array)
+      attr_reader :item, :fields
+
+      # Returns whether `cell` stands for an empty nested hash.
+      def self.empty_hash?(cell)
+        cell.equal?(EMPTY)
       end
 
-      # Returns whether the item is structured into fields: an array, a hash, a struct, a data object or a CSV row.
-      #
-      # ```
-      # Mila::CSV::Record.new({ id: 1, total: 20 }).structured? # => true
-      # Mila::CSV::Record.new([1, 20]).structured?              # => true
-      # Mila::CSV::Record.new(1).structured?                    # => false
-      # ```
+      def initialize(item)
+        @item = item
+        @fields = named? ? read_fields : nil
+        freeze
+      end
+
+      # Returns whether the item holds its values by position.
+      def positional?
+        item.is_a?(::Array)
+      end
+
+      # Returns whether the item has fields: an array, a hash, a struct, a data object or a CSV row.
       def structured?
-        positional? || HEADER_SOURCES.any? { item.respond_to?(it) }
+        positional? || named?
       end
 
       # Returns the field names of the item as symbols.
-      #
-      # ```
-      # Point = Struct.new(:x, :y)
-      #
-      # Mila::CSV::Record.new({ "id" => 1, "total" => 20 }).header_values # => [:id, :total]
-      # Mila::CSV::Record.new(["id", "total"]).header_values              # => [:id, :total]
-      # Mila::CSV::Record.new(Point.new(1, 2)).header_values              # => [:x, :y]
-      # Mila::CSV::Record.new(1).header_values                            # => raises Mila::CSV::Error
-      # ```
-      def header_values
-        return item.map(&:to_sym) if positional?
-
-        source = HEADER_SOURCES.find { item.respond_to?(it) }
-        raise Error, unsupported_item_message unless source
-
-        check_names(item.public_send(source)).map(&:to_sym)
+      def column_names
+        positional? ? item.map(&:to_sym) : named_fields.map(&:first)
       end
 
       # Returns the field values of the item.
-      #
-      # ```
-      # Point = Struct.new(:x, :y)
-      #
-      # Mila::CSV::Record.new({ id: 1, total: 20 }).values # => [1, 20]
-      # Mila::CSV::Record.new([1, 20]).values              # => [1, 20]
-      # Mila::CSV::Record.new(Point.new(1, 2)).values      # => [1, 2]
-      # Mila::CSV::Record.new(1).values                    # => raises Mila::CSV::Error
-      # ```
       def values
-        source = VALUE_SOURCES.find { item.respond_to?(it) }
-        return item.public_send(source) if source
-        return item.deconstruct_keys(nil).values if item.respond_to?(:deconstruct_keys)
-
-        raise Error, unsupported_item_message
+        positional? ? item.map { cell_for(it) } : named_fields.map(&:last)
       end
 
-      # Returns the values of the fields called `names`, in that order.
-      #
-      # ```
-      # Mila::CSV::Record.new({ id: 1, total: 20 }).values_at(:total, :id) # => [20, 1]
-      # Mila::CSV::Record.new({ "id" => 1 }).values_at(:id, :total)        # => [1, nil]
-      # Mila::CSV::Record.new([1, 20]).values_at(:total, :id)              # => [1, 20]
-      # ```
-      def values_at(*names)
-        return values if positional?
+      # Returns the item as one cell of a line of values.
+      def value
+        cell_for(item)
+      end
 
-        fields = header_values.zip(values)
-        names.map { |name| fields.delete_at(fields.index { it.first == name } || fields.size)&.last }
+      # Returns the values of the fields called `names`, in that order, each field used once.
+      def values_at(*names)
+        pairs = named_fields.dup
+        names.map { |name| (index = pairs.index { it.first == name }) && pairs.delete_at(index).last }
       end
 
       private
 
-      def check_names(names)
-        others = names.grep_v(::String).grep_v(::Symbol)
+      def named?
+        NAME_SOURCES.any? { item.respond_to?(it) } && VALUE_SOURCES.any? { item.respond_to?(it) }
+      end
+
+      def named_fields
+        fields or raise Error, "cannot write #{item.inspect} (#{item.class}) as a CSV row; " \
+                               "expected a Hash, Array, Struct, Data or CSV::Row"
+      end
+
+      def read_fields
+        names = verify_names(item.is_a?(::Hash) ? item.keys : read(NAME_SOURCES))
+        values = item.is_a?(::Hash) ? item.values : read(VALUE_SOURCES)
+        names.zip(values).flat_map { |name, value| flatten(value, under: name.to_sym) }
+      end
+
+      def read(sources)
+        item.public_send(sources.find { item.respond_to?(it) })
+      end
+
+      def verify_names(names)
+        others = names.reject { it.is_a?(::Symbol) || it.is_a?(::String) }
         return names if others.empty?
 
         raise Error, "item #{item.inspect} has field names that are not text: #{others.inspect}"
       end
 
-      def unsupported_item_message
-        "cannot write #{item.inspect} (#{item.class}) as a CSV row; expected a Hash, Array, Struct, Data or CSV::Row"
+      def flatten(value, under:, depth: 2)
+        case value
+        when ::Struct, ::Data then flatten(value.to_h, under:, depth:)
+        when ::Hash then value.empty? ? [[under, EMPTY]] : flatten_hash(value, under:, depth:)
+        else [[under, cell_for(value)]]
+        end
+      end
+
+      def flatten_hash(hash, under:, depth:)
+        raise Error, "item nests hashes or arrays more than #{MAX_DEPTH} deep" if depth > MAX_DEPTH
+
+        verify_names(hash.keys)
+        hash.flat_map { |key, inner| flatten(inner, under: :"#{under}.#{key}", depth: depth + 1) }
+      end
+
+      def cell_for(value)
+        case value
+        when ::Hash then value.empty? ? EMPTY : generate_json(value)
+        when ::Array, ::Set, ::Struct, ::Data then generate_json(value)
+        else value
+        end
+      end
+
+      def generate_json(value)
+        ::JSON.generate(prepare_json(value, depth: 1))
+      rescue ::JSON::GeneratorError => e
+        raise Error, "item #{item.inspect} cannot be written as JSON: #{e.message}"
+      end
+
+      def prepare_json(value, depth:)
+        raise Error, "item nests hashes or arrays more than #{MAX_DEPTH} deep" if depth > MAX_DEPTH
+
+        case value
+        when ::Struct, ::Data then prepare_json(value.to_h, depth:)
+        when ::Hash then value.transform_values { prepare_json(it, depth: depth + 1) }
+        when ::Array, ::Set then value.map { prepare_json(it, depth: depth + 1) }
+        else value
+        end
       end
     end
+    private_constant :Record
   end
 end

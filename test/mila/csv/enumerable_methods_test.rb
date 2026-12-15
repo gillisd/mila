@@ -5,6 +5,8 @@ module Mila
     class EnumerableMethodsTest < ::Minitest::Test
       parallelize_me!
 
+      include Support::Rescue
+
       class Shelf
         include ::Enumerable
         include EnumerableMethods
@@ -74,6 +76,22 @@ module Mila
         subject.write_csv(io, headers: false)
 
         assert_equal "a,1\n", io.string
+      end
+
+      def test_to_tsv_takes_options
+        assert_equal "'name'\t'size'\n'a'\t'1'\n", Shelf.new.to_tsv(quote_char: "'", force_quotes: true)
+      end
+
+      def test_to_tsv_takes_a_given_col_sep
+        assert_equal "name;size\na;1\n", Shelf.new.to_tsv(col_sep: ";")
+      end
+
+      def test_write_csv_rejects_a_path
+        assert_raises(ArgumentError) { Shelf.new.write_csv("out.csv") }
+      end
+
+      def test_write_csv_rejects_a_pathname
+        assert_raises(ArgumentError) { Shelf.new.write_csv(Pathname("out.csv")) }
       end
     end
   end

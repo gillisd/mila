@@ -30,33 +30,33 @@ module Mila
         refute_predicate Record.new(1), :structured?
       end
 
-      def test_header_values_of_hash
-        assert_equal [:x, :y], Record.new({ "x" => 1, y: 2 }).header_values
+      def test_column_names_of_hash
+        assert_equal [:x, :y], Record.new({ "x" => 1, y: 2 }).column_names
       end
 
-      def test_header_values_names_field_names_that_are_not_text
+      def test_column_names_names_field_names_that_are_not_text
         assert_equal 'item {1 => "a"} has field names that are not text: [1]',
-                     error_from { Record.new({ 1 => "a" }).header_values }.message
+                     error_from { Record.new({ 1 => "a" }).column_names }.message
       end
 
-      def test_header_values_of_array
-        assert_equal [:x, :y], Record.new(["x", "y"]).header_values
+      def test_column_names_of_array
+        assert_equal [:x, :y], Record.new(["x", "y"]).column_names
       end
 
-      def test_header_values_of_struct
-        assert_equal [:x, :y], Record.new(Point.new(1, 2)).header_values
+      def test_column_names_of_struct
+        assert_equal [:x, :y], Record.new(Point.new(1, 2)).column_names
       end
 
-      def test_header_values_of_data
-        assert_equal [:x, :y], Record.new(Pixel.new(1, 2)).header_values
+      def test_column_names_of_data
+        assert_equal [:x, :y], Record.new(Pixel.new(1, 2)).column_names
       end
 
-      def test_header_values_of_csv_row
-        assert_equal [:x, :y], Record.new(row).header_values
+      def test_column_names_of_csv_row
+        assert_equal [:x, :y], Record.new(row).column_names
       end
 
-      def test_header_values_of_unsupported_item
-        assert_raises(Error) { Record.new(1).header_values }
+      def test_column_names_of_unsupported_item
+        assert_raises(Error) { Record.new(1).column_names }
       end
 
       def test_values_of_hash
@@ -95,10 +95,6 @@ module Mila
         assert_equal [nil, 1], Record.new({ x: 1 }).values_at(:y, :x)
       end
 
-      def test_values_at_of_array
-        assert_equal [1, 2], Record.new([1, 2]).values_at(:y, :x)
-      end
-
       def test_values_names_an_unsupported_item
         assert_equal "cannot write nil (NilClass) as a CSV row; expected a Hash, Array, Struct, Data or CSV::Row",
                      error_from { Record.new(nil).values }.message
@@ -106,12 +102,6 @@ module Mila
 
       def test_values_raises_a_mila_error
         assert_kind_of(Mila::Error, error_from { Record.new(nil).values })
-      end
-
-      def test_values_of_an_item_that_only_deconstructs_keys
-        item = Object.new.tap { it.define_singleton_method(:deconstruct_keys) { |_| { a: 1 } } }
-
-        assert_equal [1], Record.new(item).values
       end
 
       def test_positional_for_array

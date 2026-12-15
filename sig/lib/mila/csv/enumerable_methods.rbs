@@ -1,15 +1,15 @@
 module Mila
   module CSV
     module EnumerableMethods : ::Enumerable[untyped]
-      def write_csv: (io io, ?headers: headers, **untyped options) -> ::CSV
+      def write_csv: [T < io] (T io, **untyped options) -> T
 
-      def to_csv: (?headers: headers, **untyped options) -> String
+      def to_csv: (**untyped options) -> String
 
-      def to_tsv: (?headers: headers) -> String
+      def to_tsv: (**untyped options) -> String
 
-      def to_csv_table: (?headers: headers) -> ::CSV::Table[::CSV::Row]
+      def to_csv_table: (**untyped options) -> ::CSV::Table[::CSV::Row]
 
-      def to_csv_document: (?headers: headers, **untyped options) -> Document
+      def to_csv_document: (**untyped options) -> Document
     end
   end
 end
