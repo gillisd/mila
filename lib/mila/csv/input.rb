@@ -4,15 +4,17 @@ module Mila
   module CSV
     # Input reads the records of a String, an IO or a Pathname through Ruby's `CSV`, with any option of `CSV.new`.
     class Input < Data.define(:source, :options) # :nodoc:
+      # Everything but words, spaces and the dots inside a nested name.
+      PUNCTUATION = /[^[:word:]\s.]|(?<![[:word:]])\.|\.(?![[:word:]])/
       SYMBOL_HEADER = lambda do
-        name = it.encode(Encoding::UTF_8).downcase.gsub(/[^[:word:]\s]/, "").strip.gsub(/\s+/, "_")
+        name = it.encode(Encoding::UTF_8).downcase.gsub(PUNCTUATION, "").strip.gsub(/\s+/, "_")
         return name.to_sym unless name.empty?
 
         it.strip.empty? ? nil : it.strip.to_sym
       rescue EncodingError => e
         raise Error, "header #{it.inspect} cannot be read as a symbol: #{e.message}"
       end
-      private_constant :SYMBOL_HEADER
+      private_constant :PUNCTUATION, :SYMBOL_HEADER
 
       # Returns the input that reads `source`, by default as hashes keyed by the header line's names as symbols.
       def self.for(source, **options)
