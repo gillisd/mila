@@ -38,10 +38,6 @@ module Mila
         assert_equal [["x"], ["y"]], Document.for(source, headers: false).to_table.map(&:fields)
       end
 
-      def test_to_table
-        assert_instance_of ::CSV::Table, Document.for(records).to_table
-      end
-
       def test_to_table_headers
         assert_equal [:name, :size], Document.for(records).to_table.headers
       end

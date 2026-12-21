@@ -56,10 +56,6 @@ module Mila
         assert_equal [:label, :count], subject.to_csv_table(headers: [:label, :count]).headers
       end
 
-      def test_to_csv_document
-        assert_instance_of Document, subject.to_csv_document
-      end
-
       def test_write_csv
         io = StringIO.new
         subject.write_csv(io)

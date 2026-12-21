@@ -80,6 +80,11 @@ module Mila
       def test_first_row_repeating_a_value_is_data_without_headers
         assert_equal "a,a\n1,2\n", Document.for([[:a, :a], [1, 2]], headers: false).to_s
       end
+
+      def test_text_first_row_renamed_by_given_headers_is_data
+        assert_equal "first,last\nalice,smith\nbob,jones\n",
+                     Document.for([["alice", "smith"], ["bob", "jones"]], headers: [:first, :last]).to_s
+      end
     end
   end
 end

@@ -15,7 +15,8 @@ module Mila
     #
     class Document < Data.define(:source, :headers, :options)
       # Returns a document for `source`, taking any writing option of `CSV.new`. Columns follow the field order of
-      # the first item; given headers rename them, or pick them when they are the first item's own names.
+      # the first item; given headers rename them, or pick them when they are the first item's own names; a first
+      # row of other names is data.
       #
       # ```
       # orders = [{ id: 1, total: 20 }, { total: 35, id: 2 }]
@@ -27,7 +28,11 @@ module Mila
       # Mila::CSV::Document.for(orders, write_headers: false).to_s       # => "1,20\n2,35\n"
       # Mila::CSV::Document.for(orders, col_sep: ";").to_s               # => "id;total\n1;20\n2;35\n"
       # Mila::CSV::Document.for([]).to_s                                 # => ""
-      # Mila::CSV::Document.for(orders, headers: nil)                    # => raises ArgumentError
+      #
+      # Mila::CSV::Document.for([[:id, :total], [1, 20]], headers: [:a, :b]).to_s # => "a,b\nid,total\n1,20\n"
+      #
+      # Mila::CSV::Document.for(orders, headers: nil)
+      # # => raises ArgumentError, "headers must be true, false or an Array of Strings or Symbols, not nil"
       # ```
       def self.for(source, headers: true, **options)
         new(source:, headers:, options:)

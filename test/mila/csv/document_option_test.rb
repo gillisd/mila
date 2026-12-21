@@ -78,6 +78,16 @@ module Mila
         assert_equal "n,x\n#{accented},1.50\n",
                      Document.for([{ n: accented, x: 1.5 }], write_converters: [two_places]).to_s
       end
+
+      def test_writes_every_value_a_source_yields_per_item
+        source = Enumerator.new { it.yield(:a, 1) }
+
+        assert_equal "a,1\n", Document.for(source, headers: false).to_s
+      end
+
+      def test_empty_source_with_given_headers_and_write_headers_off_is_empty
+        assert_empty Document.for([], headers: [:a], write_headers: false).to_s
+      end
     end
   end
 end

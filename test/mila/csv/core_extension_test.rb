@@ -9,7 +9,7 @@ module Mila
         Shell.capture(RbConfig.ruby, "-I", Testing.configuration.lib_dir.to_s, "-r", library, "-e", script)
       end
 
-      def test_requiring_mila_patches_nothing
+      def test_requiring_mila_adds_no_csv_methods
         script = "Mila::LOADER.eager_load; print Enumerable.method_defined?(:to_tsv)"
 
         assert_equal "false", run_ruby(script, library: "mila")

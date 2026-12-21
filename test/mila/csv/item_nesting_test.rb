@@ -107,7 +107,8 @@ module Mila
       def test_frozen_literal_braces_after_a_nested_hash_are_kept
         records = [{ buyer: { name: "a" } }, { buyer: "{}".freeze }]
 
-        assert_kind_of(Error, error_from { records.to_csv })
+        assert_equal "item {buyer: \"{}\"} has fields [:buyer] that the first item has no column for",
+                     error_from { records.to_csv }.message
       end
 
       def test_struct_in_an_array_value
@@ -130,6 +131,14 @@ module Mila
 
       def test_string_and_symbol_keys_of_one_name_raise
         assert_raises(Error) { [{ a: 1, "a" => 2 }].to_csv }
+      end
+
+      def test_nested_data_flattens_into_columns
+        assert_equal "a.x\n1\n", [{ a: Data.define(:x).new(1) }].to_csv
+      end
+
+      def test_data_in_an_array_is_json
+        assert_equal "a\n\"[{\"\"x\"\":1}]\"\n", [{ a: [Data.define(:x).new(1)] }].to_csv
       end
     end
   end
