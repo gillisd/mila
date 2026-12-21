@@ -219,7 +219,7 @@ raises `ArgumentError` under `:rspec`, which has its own `subject`.
 | `Mila::Refinements::Enumerable` | `mila/core_extension/enumerable` | `pluck`, on arrays, hashes, sets, enumerators and anything else that is `Enumerable` |
 | `Mila::Refinements::Pathname` | `mila/core_extension/pathname` | `Pathname#to_pathname`, `Pathname.home` |
 | `Mila::Refinements::JSON` | `mila/core_extension/json` | `JSON.parse_symbolized`, which parses with symbolized names |
-| `Mila::Refinements::Keepa` | `mila/core_extension/time` | `to_keepa_minute` and `at_keepa_minute` on `Time` and `DateTime` |
+| `Mila::Refinements::Keepa` | `mila/core_extension/keepa` | `to_keepa_minute` and `at_keepa_minute` on `Time` and `DateTime` |
 | `Mila::Refinements::CSV` | `mila/core_extension/csv` | `to_csv`, `to_tsv`, `write_csv`, `to_csv_table`, `to_csv_document` on collections, hashes, structs and data objects; `each_csv_record`, `each_tsv_record` on strings, IOs and paths |
 
 ```ruby

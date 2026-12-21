@@ -1,6 +1,6 @@
 module Mila
   module CoreExtension
-    # Keepa holds the methods that `using Mila::Refinements::Keepa` adds to `Time` and `DateTime`.
+    # KeepaMethods holds the methods that `using Mila::Refinements::Keepa` adds to `Time` and `DateTime`.
     #
     # ```
     # using Mila::Refinements::Keepa
@@ -9,7 +9,7 @@ module Mila
     # DateTime.new(2026, 12, 6, 12).to_keepa_minute # => 8378640
     # ```
     #
-    module Keepa
+    module KeepaMethods
       # TimeMethods are the methods that `using Mila::Refinements::Keepa` adds to `Time`.
       #
       # ```

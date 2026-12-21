@@ -35,8 +35,10 @@ module Mila
         assert_equal "true", run_ruby("print Pathname.home.is_a?(Pathname)", library: "mila/core_extension/pathname")
       end
 
-      def test_time_patches_time_and_datetime
-        assert_equal "0", run_ruby("print Time.at_keepa_minute(0).to_keepa_minute", library: "mila/core_extension/time")
+      def test_keepa_patches_time
+        script = "print Time.at_keepa_minute(0).to_keepa_minute"
+
+        assert_equal "0", run_ruby(script, library: "mila/core_extension/keepa")
       end
 
       def test_all_patches_everything
@@ -47,10 +49,10 @@ module Mila
         assert_equal %([1]XY{"a" => {"b" => 1}}a\n1\n[1]Pathname0), run_ruby(script, library: "mila/core_extension/all")
       end
 
-      def test_time_patches_datetime
+      def test_keepa_patches_datetime
         script = "print DateTime.at_keepa_minute(0).to_keepa_minute"
 
-        assert_equal "0", run_ruby(script, library: "mila/core_extension/time")
+        assert_equal "0", run_ruby(script, library: "mila/core_extension/keepa")
       end
 
       def test_pathname_patches_pathname_instances
