@@ -1,0 +1,31 @@
+require_relative "../../test_helper"
+
+module Mila
+  module CSV
+    class InputHeaderTest < ::Minitest::Test
+      parallelize_me!
+
+      include Support::Rescue
+
+      using Mila::Refinements::CSV
+
+      def test_rejects_headers_of_another_type
+        assert_equal "headers must be true, false, a String or an Array of Strings or Symbols, not 5",
+                     error_from { "a\n1\n".each_csv_record(headers: 5) }.message
+      end
+
+      def test_rejects_nil_headers
+        assert_raises(ArgumentError) { "a\n1\n".each_csv_record(headers: nil) }
+      end
+
+      def test_rejects_given_headers_that_differ_by_spaces
+        assert_raises(ArgumentError) { "1,2\n".each_csv_record(headers: ["a", " a"]) }
+      end
+
+      def test_splits_string_headers_with_quote_char
+        assert_equal [{ "x,y" => "1", "z" => "2" }],
+                     "1,2\n".each_csv_record(headers: "'x,y',z", quote_char: "'").to_a
+      end
+    end
+  end
+end

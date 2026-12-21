@@ -42,16 +42,15 @@ module Mila
 
       private
 
-      # Raises ArgumentError unless the given `headers` name every column, each once.
+      # Raises ArgumentError unless the given `headers` are text, at least one, none blank, each named once.
       def verify_headers
-        names = split_headers
-        return unless names.is_a?(Array)
-        return if named_once?(names)
+        return if options[:headers] in true | false
+        return if named_once?(split_headers)
 
         raise ArgumentError, "headers must name each column once, not #{options[:headers].inspect}"
       end
 
-      # Returns whether `names` are text, none blank, and none repeated.
+      # Returns whether `names` are text, at least one, none blank, and none repeated.
       def named_once?(names)
         texts = names.map { it.to_s.strip if it in String | Symbol }
         texts.any? && texts.none? { it.nil? || it.empty? } && texts.uniq.size == texts.size
@@ -60,7 +59,12 @@ module Mila
       # Returns the given headers as names, splitting a String as one CSV line.
       def split_headers
         headers = options[:headers]
-        return headers unless headers.is_a?(::String)
+        return headers if headers.is_a?(::Array)
+
+        unless headers.is_a?(::String)
+          raise ArgumentError, "headers must be true, false, a String or an Array of Strings or Symbols, " \
+                               "not #{headers.inspect}"
+        end
 
         begin
           ::CSV.parse_line(headers, **options.slice(:col_sep, :quote_char)).to_a
