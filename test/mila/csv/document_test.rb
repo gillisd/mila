@@ -110,20 +110,8 @@ module Mila
         assert_equal [:name, :size], subject.column_names
       end
 
-      def test_self_for_turns_headers_on
-        assert_same true, subject.headers
-      end
-
       def test_self_for_takes_an_enumerator
         assert_equal [:name, :size], Document.for(records.each).column_names
-      end
-
-      def test_self_for_keeps_given_headers
-        assert_equal ["label", "count"], Document.for(records, headers: ["label", "count"]).headers
-      end
-
-      def test_self_for_without_headers
-        refute Document.for(records, headers: false).headers
       end
 
       def test_self_for_rejects_other_headers
@@ -175,6 +163,10 @@ module Mila
       def test_column_names_rejects_given_headers_that_do_not_fit
         assert_equal "headers [:x, :y, :z] do not fit the fields of the first item, {a: 1, b: 2}",
                      error_from { Document.for([{ a: 1, b: 2 }], headers: [:x, :y, :z]).column_names }.message
+      end
+
+      def test_column_names_of_empty_source_with_given_headers
+        assert_equal [:a], Document.for([], headers: ["a"]).column_names
       end
     end
   end

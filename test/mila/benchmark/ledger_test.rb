@@ -62,7 +62,7 @@ module Mila
       def test_report_keeps_mila_frames_outside_the_benchmark
         error = error_from { subject.report { Mila::CSV::Document.for([1, { a: 1 }]).to_s } }
 
-        assert(error.backtrace.any? { it.include?("lib/mila/csv/layout.rb") })
+        assert(error.backtrace.any? { it.include?("lib/mila/csv/document.rb") })
       end
 
       def test_report_reraises_errors

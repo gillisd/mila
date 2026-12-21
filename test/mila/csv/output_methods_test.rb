@@ -60,10 +60,6 @@ module Mila
         assert_instance_of Document, subject.to_csv_document
       end
 
-      def test_to_csv_document_without_headers
-        refute subject.to_csv_document(headers: false).headers
-      end
-
       def test_write_csv
         io = StringIO.new
         subject.write_csv(io)

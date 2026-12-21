@@ -74,8 +74,8 @@ module Mila
         assert_equal "b,a\n2,1\n", Document.for([[:a, :b], [1, 2]], headers: [:b, :a]).to_s
       end
 
-      def test_given_headers_repeating_a_header_row_name_keep_every_column
-        assert_equal "a,a\n1,2\n", Document.for([[:a, :a], [1, 2]], headers: [:a, :a]).to_s
+      def test_given_headers_repeating_a_name_are_misuse
+        assert_raises(ArgumentError) { Document.for([{ a: 1, b: 2 }], headers: [:a, :a]) }
       end
     end
   end

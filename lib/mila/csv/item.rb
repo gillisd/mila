@@ -13,11 +13,6 @@ module Mila
 
       attr_reader :object, :fields
 
-      # Returns whether `cell` stands for an empty nested hash.
-      def self.empty_hash?(cell)
-        cell.equal?(EMPTY)
-      end
-
       def initialize(object)
         @object = object
         @fields = named? ? read_fields : nil
@@ -32,6 +27,11 @@ module Mila
       # Returns whether the item has fields: an array, a hash, a struct, a data object or a CSV row.
       def structured?
         positional? || named?
+      end
+
+      # Returns whether the item is an array of nothing but Strings and Symbols, as a header row is.
+      def text?
+        positional? && object.all? { it in ::String | ::Symbol }
       end
 
       # Returns the field names of the item as symbols.
@@ -55,7 +55,23 @@ module Mila
         names.map { |name| (index = pairs.index { it.first == name }) && pairs.delete_at(index).last }
       end
 
+      # Returns the names of the fields that have no place among `field_names`. A nil or empty nested hash stands for
+      # the fields of a nested hash.
+      def find_extra_names(field_names)
+        extra = named_fields.reject { |name, value| blank_nested?(value) && nested_name?(name, field_names:) }
+        names = extra.map(&:first)
+        names.tally.flat_map { |name, count| [name] * (count - field_names.count(name)).clamp(0..) }
+      end
+
       private
+
+      def blank_nested?(value)
+        value.nil? || value.equal?(EMPTY)
+      end
+
+      def nested_name?(name, field_names:)
+        field_names.any? { it.start_with?("#{name}.") }
+      end
 
       def named?
         NAME_SOURCES.any? { object.respond_to?(it) } && VALUE_SOURCES.any? { object.respond_to?(it) }

@@ -34,7 +34,7 @@ module Mila
       end
 
       def initialize(headers:, **members) # :nodoc:
-        verify_headers(headers)
+        @heading = Heading.for(headers, **members.fetch(:options, {}).slice(:write_headers))
         super
       end
 
@@ -50,8 +50,7 @@ module Mila
       # Mila::CSV::Document.for([]).column_names                                        # => []
       # ```
       def column_names
-        layouts = source.first(1).map { Layout.new(Item.new(it), headers:) }
-        headers.is_a?(Array) ? headers.map(&:to_sym) : layouts.flat_map(&:field_names)
+        rows.column_names
       end
 
       # Writes the CSV to `io` and returns `io`.
@@ -94,23 +93,14 @@ module Mila
       # # => raises Mila::CSV::Error, "the first item, 1, is a value, so there are no columns to make a table from"
       # ```
       def to_table
-        sequence = rows(named: true)
-        header_row, *body = sequence.to_a
-        sequence.layout&.verify_table
+        header_row, *body = RowSequence.new(source, heading: @heading.for_table).to_a
         ::CSV::Table.new(body.map { ::CSV::Row.new(header_row, it) }, headers: header_row.to_a)
       end
 
       private
 
-      def verify_headers(headers)
-        return if headers in true | false
-        return if headers.is_a?(Array) && headers.any? && headers.all? { it in String | Symbol }
-
-        raise ArgumentError, "headers must be true, false or an Array of Strings or Symbols, not #{headers.inspect}"
-      end
-
-      def rows(named: headers != false && options.fetch(:write_headers, true))
-        RowSequence.new(source, headers:, named:)
+      def rows
+        RowSequence.new(source, heading: @heading)
       end
     end
   end

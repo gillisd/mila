@@ -1,146 +1,95 @@
 module Mila
   module CSV
-    # Layout is what the first item of a collection decides about how the whole collection is written: its
-    # columns, its header row, whether it is itself the header row, and whether the collection is one line of
-    # values instead of records. Every later item is checked against it.
+    # Layout is what the first record of a collection decides about how the whole collection is written: its
+    # columns, its header row, and whether it is itself the header row. Every later item is checked against it.
     class Layout # :nodoc:
+      # The fields a later item is written by, in column order; none when the columns have no names.
       attr_reader :field_names
 
-      def initialize(first, headers:)
+      def initialize(first, heading:)
         @first = first
-        @headers = headers
-        @field_names = values? ? reject_given_headers : find_columns
-        reject_misfit_headers if @headers.is_a?(Array) && !values?
+        @heading = heading
+        verify_width
+        @field_names = find_field_names
         @positions = find_positions
         freeze
       end
 
-      # Returns whether the collection is one line of values, because its first item is not a record.
-      def values?
-        !@first.structured?
+      # Returns the names a header row has: the given names or the field names.
+      def column_names
+        @heading.given_names || field_names
       end
 
       # Returns whether the first item is the header row rather than data.
       def header_item?
-        return false unless @first.positional?
-
-        @headers == true || (@headers.is_a?(Array) && @first.object.all? { it in String | Symbol } &&
-                             @first.object.map(&:to_sym).sort == given_names.sort)
+        @first.positional? && (@heading.first_item_names? || (@first.text? && given_field_names?))
       end
 
-      # Returns the header row: the given headers or the first item's names.
+      # Returns the header row, or raises when the columns have no names.
       def header_row
-        if @headers == false && @first.positional?
-          raise Error, "first item #{@first.object.inspect} has no names to use as table headers; " \
-                       "pass headers: true or an Array"
-        end
-        @headers.is_a?(Array) ? given_names : names
+        return column_names if column_names.any?
+
+        raise Error, "first item #{@first.object.inspect} has no names to use as table headers; " \
+                     "pass headers: true or an Array"
       end
 
-      # Returns the row the first item is written as, or the start of the line of values.
+      # Returns the row the first item is written as, unless it is the header row.
       def first_row
-        return [@first.value] if values?
-
         @first.positional? ? @first.values : @first.pick_values(*field_names)
-      end
-
-      # Raises when the collection is a line of values, which has no columns to make a table from.
-      def verify_table
-        return unless values?
-
-        raise Error, "the first item, #{@first.object.inspect}, is a value, " \
-                     "so there are no columns to make a table from"
       end
 
       # Returns the row a later item is written as, or raises when it does not fit the first item's columns.
       def row_for(item)
-        reject_misfit(item)
+        reject_value(item)
         return build_positional_row(item) if item.positional?
         return item.values if item.field_names == field_names
 
-        extra = find_extra_fields(item)
+        extra = item.find_extra_names(field_names)
         return item.pick_values(*field_names) if extra.empty?
 
         raise Error, "item #{item.object.inspect} has fields #{extra.inspect} that the first item has no column for"
       end
 
-      # Returns the value a later item adds to the line of values, or raises when it is a record.
-      def value_for(item)
-        return item.value unless item.structured?
-
-        raise Error, "item #{item.object.inspect} is a record, but the first item, #{@first.object.inspect}, is a value"
-      end
-
       private
 
-      def find_positions
-        return (0...field_names.size).to_a unless header_item? && @headers.is_a?(Array)
+      def verify_width
+        first_text = @first.object.inspect
+        raise Error, "first item #{first_text} has no fields to use as columns" if @first.values.empty?
+        return if [nil, @first.values.size].include?(@heading.given_names&.size)
 
-        unused = @first.field_names.each_with_index.to_a
-        field_names.map { |name| unused.delete_at(unused.index { it.first == name }).last }
+        raise Error, "headers #{@heading.given.inspect} do not fit the fields of the first item, #{first_text}"
       end
 
-      def given_names
-        @headers.map(&:to_sym)
-      end
-
-      def names
-        reject_empty
-        verify_text_names("has values that are not text, so it has no column names")
-      end
-
-      def reject_given_headers
-        return [] unless @headers in Array
-
-        raise Error, "headers name columns, but the first item, #{@first.object.inspect}, is a value"
-      end
-
-      def find_columns
-        reject_empty
-        return find_header_item_columns if header_item?
-        return given_names if given_headers_name_columns?
+      def find_field_names
+        return verify_header_item if @first.positional? && @heading.first_item_names?
+        return @heading.given_names if @heading.given_names && (@first.positional? || given_field_names?)
 
         @first.positional? ? [] : @first.field_names
       end
 
-      def given_headers_name_columns?
-        @headers.is_a?(Array) && (@first.positional? || given_names.sort == @first.field_names.sort)
+      # Returns whether the given names are the first item's own, in any order.
+      def given_field_names?
+        @heading.given_names&.sort == @first.field_names.sort
       end
 
-      def find_header_item_columns
-        names = verify_text_names("was taken as headers; pass headers: false to write it as data")
-        @headers.is_a?(Array) ? given_names : names
+      def verify_header_item
+        return @first.field_names if @first.text?
+
+        raise Error, "first item #{@first.object.inspect} was taken as headers; pass headers: false to write it as data"
       end
 
-      def verify_text_names(complaint)
-        return @first.field_names if !@first.positional? || @first.object.all? { it in String | Symbol }
+      # Returns where in a positional row each column is.
+      def find_positions
+        return field_names.each_index.to_a unless header_item?
 
-        raise Error, "first item #{@first.object.inspect} #{complaint}"
+        unused = @first.field_names.each_with_index.to_a
+        column_names.map { |name| unused.delete_at(unused.index { it.first == name }).last }
       end
 
-      def reject_empty
-        raise Error, "first item #{@first.object.inspect} has no fields to use as columns" if @first.values.empty?
-      end
-
-      def reject_misfit_headers
-        return if @headers.size == @first.values.size
-
-        raise Error, "headers #{@headers.inspect} do not fit the fields of the first item, #{@first.object.inspect}"
-      end
-
-      def reject_misfit(item)
+      def reject_value(item)
         return if item.structured?
 
         raise Error, "item #{item.object.inspect} is a value, but the first item, #{@first.object.inspect}, is a record"
-      end
-
-      def find_extra_fields(item)
-        names = item.fields.reject { |name, value| stands_for_nested?(name, value:) }.map(&:first)
-        names.tally.flat_map { |name, count| [name] * (count - field_names.count(name)).clamp(0..) }
-      end
-
-      def stands_for_nested?(name, value:)
-        (value.nil? || Item.empty_hash?(value)) && field_names.any? { it.start_with?("#{name}.") }
       end
 
       def build_positional_row(item)
