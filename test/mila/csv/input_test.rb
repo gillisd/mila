@@ -9,6 +9,10 @@ module Mila
 
       using Mila::Refinements::CSV
 
+      def test_input_methods_has_no_module_functions
+        assert_empty InputMethods.singleton_methods
+      end
+
       def test_reads_records
         assert_equal [{ id: "1", total: "20" }], "id,total\n1,20\n".each_csv_record.to_a
       end
