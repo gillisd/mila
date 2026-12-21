@@ -122,6 +122,15 @@ module Mila
         assert_equal "item {a: {1 => 2}} has field names that are not text: [1]",
                      error_from { { a: { 1 => 2 } }.to_csv }.message
       end
+
+      def test_nested_name_repeating_a_dotted_key_raises
+        assert_equal "item {\"a.b\" => 1, a: {b: 2}} has the field name :\"a.b\" more than once",
+                     error_from { [{ "a.b" => 1, a: { b: 2 } }].to_csv }.message
+      end
+
+      def test_string_and_symbol_keys_of_one_name_raise
+        assert_raises(Error) { [{ a: 1, "a" => 2 }].to_csv }
+      end
     end
   end
 end

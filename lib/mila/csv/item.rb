@@ -49,18 +49,16 @@ module Mila
         cell_for(object)
       end
 
-      # Returns the values of the fields called `names`, in that order, each field used once.
+      # Returns the values of the fields called `names`, in that order.
       def pick_values(*names)
-        pairs = named_fields.dup
-        names.map { |name| (index = pairs.index { it.first == name }) && pairs.delete_at(index).last }
+        named_fields.to_h.values_at(*names)
       end
 
       # Returns the names of the fields that have no place among `field_names`. A nil or empty nested hash stands for
       # the fields of a nested hash.
       def find_extra_names(field_names)
         extra = named_fields.reject { |name, value| blank_nested?(value) && nested_name?(name, field_names:) }
-        names = extra.map(&:first)
-        names.tally.flat_map { |name, count| [name] * (count - field_names.count(name)).clamp(0..) }
+        extra.map(&:first) - field_names
       end
 
       private
@@ -83,9 +81,18 @@ module Mila
       end
 
       def read_fields
-        names = verify_names(object.is_a?(::Hash) ? object.keys : read(NAME_SOURCES))
-        values = object.is_a?(::Hash) ? object.values : read(VALUE_SOURCES)
-        names.zip(values).flat_map { |name, value| flatten(value, under: name.to_sym) }
+        names = verify_names(read(NAME_SOURCES))
+        values = read(VALUE_SOURCES)
+        pairs = names.zip(values)
+        verify_unique(pairs.flat_map { |name, value| flatten(value, under: name.to_sym) })
+      end
+
+      def verify_unique(fields)
+        names = fields.map(&:first)
+        return fields if names.uniq.size == names.size
+
+        repeated = names.tally.max_by(&:last).first
+        raise Error, "item #{object.inspect} has the field name #{repeated.inspect} more than once"
       end
 
       def read(sources)

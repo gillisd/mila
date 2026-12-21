@@ -73,17 +73,22 @@ module Mila
       end
 
       def verify_header_item
-        return @first.field_names if @first.text?
+        first_text = @first.object.inspect
+        unless @first.text?
+          raise Error, "first item #{first_text} was taken as headers; pass headers: false to write it as data"
+        end
 
-        raise Error, "first item #{@first.object.inspect} was taken as headers; pass headers: false to write it as data"
+        name, count = @first.field_names.tally.max_by(&:last)
+        raise Error, "header row #{first_text} names #{name.inspect} more than once" if count > 1
+
+        @first.field_names
       end
 
       # Returns where in a positional row each column is.
       def find_positions
         return field_names.each_index.to_a unless header_item?
 
-        unused = @first.field_names.each_with_index.to_a
-        column_names.map { |name| unused.delete_at(unused.index { it.first == name }).last }
+        column_names.map { @first.field_names.index(it) }
       end
 
       def reject_value(item)
