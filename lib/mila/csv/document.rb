@@ -50,8 +50,8 @@ module Mila
       # Mila::CSV::Document.for([]).column_names                                        # => []
       # ```
       def column_names
-        layouts = source.first(1).map { Layout.new(Record.new(it), headers:) }
-        headers.is_a?(Array) ? headers.map(&:to_sym) : layouts.flat_map(&:column_names)
+        layouts = source.first(1).map { Layout.new(Item.new(it), headers:) }
+        headers.is_a?(Array) ? headers.map(&:to_sym) : layouts.flat_map(&:field_names)
       end
 
       # Writes the CSV to `io` and returns `io`.

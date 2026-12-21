@@ -2,31 +2,31 @@ require "json"
 
 module Mila
   module CSV
-    # Record reads the field names and values of one item written as CSV, nested hashes, structs and data objects
+    # Item reads the field names and values of one item written as CSV, nested hashes, structs and data objects
     # flattened into dotted names.
-    class Record # :nodoc:
+    class Item # :nodoc:
       NAME_SOURCES = [:keys, :headers, :members].freeze
       VALUE_SOURCES = [:values, :deconstruct].freeze
       MAX_DEPTH = 100
       EMPTY = (+"{}").freeze
       private_constant :NAME_SOURCES, :VALUE_SOURCES, :MAX_DEPTH, :EMPTY
 
-      attr_reader :item, :fields
+      attr_reader :object, :fields
 
       # Returns whether `cell` stands for an empty nested hash.
       def self.empty_hash?(cell)
         cell.equal?(EMPTY)
       end
 
-      def initialize(item)
-        @item = item
+      def initialize(object)
+        @object = object
         @fields = named? ? read_fields : nil
         freeze
       end
 
       # Returns whether the item holds its values by position.
       def positional?
-        item.is_a?(::Array)
+        object.is_a?(::Array)
       end
 
       # Returns whether the item has fields: an array, a hash, a struct, a data object or a CSV row.
@@ -35,18 +35,18 @@ module Mila
       end
 
       # Returns the field names of the item as symbols.
-      def column_names
-        positional? ? item.map(&:to_sym) : named_fields.map(&:first)
+      def field_names
+        positional? ? object.map(&:to_sym) : named_fields.map(&:first)
       end
 
       # Returns the field values of the item.
       def values
-        positional? ? item.map { cell_for(it) } : named_fields.map(&:last)
+        positional? ? object.map { cell_for(it) } : named_fields.map(&:last)
       end
 
       # Returns the item as one cell of a line of values.
       def value
-        cell_for(item)
+        cell_for(object)
       end
 
       # Returns the values of the fields called `names`, in that order, each field used once.
@@ -58,29 +58,29 @@ module Mila
       private
 
       def named?
-        NAME_SOURCES.any? { item.respond_to?(it) } && VALUE_SOURCES.any? { item.respond_to?(it) }
+        NAME_SOURCES.any? { object.respond_to?(it) } && VALUE_SOURCES.any? { object.respond_to?(it) }
       end
 
       def named_fields
-        fields or raise Error, "cannot write #{item.inspect} (#{item.class}) as a CSV row; " \
+        fields or raise Error, "cannot write #{object.inspect} (#{object.class}) as a CSV row; " \
                                "expected a Hash, Array, Struct, Data or CSV::Row"
       end
 
       def read_fields
-        names = verify_names(item.is_a?(::Hash) ? item.keys : read(NAME_SOURCES))
-        values = item.is_a?(::Hash) ? item.values : read(VALUE_SOURCES)
+        names = verify_names(object.is_a?(::Hash) ? object.keys : read(NAME_SOURCES))
+        values = object.is_a?(::Hash) ? object.values : read(VALUE_SOURCES)
         names.zip(values).flat_map { |name, value| flatten(value, under: name.to_sym) }
       end
 
       def read(sources)
-        item.public_send(sources.find { item.respond_to?(it) })
+        object.public_send(sources.find { object.respond_to?(it) })
       end
 
       def verify_names(names)
         others = names.reject { it.is_a?(::Symbol) || it.is_a?(::String) }
         return names if others.empty?
 
-        raise Error, "item #{item.inspect} has field names that are not text: #{others.inspect}"
+        raise Error, "item #{object.inspect} has field names that are not text: #{others.inspect}"
       end
 
       def flatten(value, under:, depth: 2)
@@ -110,7 +110,7 @@ module Mila
         begin
           ::JSON.generate(prepare_json(value, depth: 1))
         rescue ::JSON::GeneratorError => e
-          raise Error, "item #{item.inspect} cannot be written as JSON: #{e.message}"
+          raise Error, "item #{object.inspect} cannot be written as JSON: #{e.message}"
         end
       end
 
@@ -125,6 +125,6 @@ module Mila
         end
       end
     end
-    private_constant :Record
+    private_constant :Item
   end
 end

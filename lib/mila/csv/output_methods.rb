@@ -2,7 +2,8 @@ require "csv"
 
 module Mila
   module CSV
-    # EnumerableMethods are the methods that `using Mila::Refinements::CSV` adds to collections.
+    # OutputMethods are the methods that `using Mila::Refinements::CSV` and `require "mila/core_extension/csv"` add
+    # to collections, hashes, structs and data objects.
     #
     # ```
     # using Mila::Refinements::CSV
@@ -10,7 +11,7 @@ module Mila
     # [{ id: 1, total: 20 }, { id: 2, total: 35 }].to_csv # => "id,total\n1,20\n2,35\n"
     # ```
     #
-    module EnumerableMethods
+    module OutputMethods
       # Writes the collection to `io` as CSV and returns `io`, taking the same options as #to_csv.
       #
       # ```

@@ -4,12 +4,12 @@ module Mila
     # columns, its header row, whether it is itself the header row, and whether the collection is one line of
     # values instead of records. Every later item is checked against it.
     class Layout # :nodoc:
-      attr_reader :column_names
+      attr_reader :field_names
 
       def initialize(first, headers:)
         @first = first
         @headers = headers
-        @column_names = values? ? reject_given_headers : find_columns
+        @field_names = values? ? reject_given_headers : find_columns
         reject_misfit_headers if @headers.is_a?(Array) && !values?
         @positions = find_positions
         freeze
@@ -24,14 +24,14 @@ module Mila
       def header_item?
         return false unless @first.positional?
 
-        @headers == true || (@headers.is_a?(Array) && @first.item.all? { it in String | Symbol } &&
-                             @first.item.map(&:to_sym).sort == given_names.sort)
+        @headers == true || (@headers.is_a?(Array) && @first.object.all? { it in String | Symbol } &&
+                             @first.object.map(&:to_sym).sort == given_names.sort)
       end
 
       # Returns the header row: the given headers or the first item's names.
       def header_row
         if @headers == false && @first.positional?
-          raise Error, "first item #{@first.item.inspect} has no names to use as table headers; " \
+          raise Error, "first item #{@first.object.inspect} has no names to use as table headers; " \
                        "pass headers: true or an Array"
         end
         @headers.is_a?(Array) ? given_names : names
@@ -41,42 +41,43 @@ module Mila
       def first_row
         return [@first.value] if values?
 
-        @first.positional? ? @first.values : @first.pick_values(*column_names)
+        @first.positional? ? @first.values : @first.pick_values(*field_names)
       end
 
       # Raises when the collection is a line of values, which has no columns to make a table from.
       def verify_table
         return unless values?
 
-        raise Error, "the first item, #{@first.item.inspect}, is a value, so there are no columns to make a table from"
+        raise Error, "the first item, #{@first.object.inspect}, is a value, " \
+                     "so there are no columns to make a table from"
       end
 
       # Returns the row a later item is written as, or raises when it does not fit the first item's columns.
-      def row_for(record)
-        reject_misfit(record)
-        return build_positional_row(record) if record.positional?
-        return record.values if record.column_names == column_names
+      def row_for(item)
+        reject_misfit(item)
+        return build_positional_row(item) if item.positional?
+        return item.values if item.field_names == field_names
 
-        extra = find_extra_fields(record)
-        return record.pick_values(*column_names) if extra.empty?
+        extra = find_extra_fields(item)
+        return item.pick_values(*field_names) if extra.empty?
 
-        raise Error, "item #{record.item.inspect} has fields #{extra.inspect} that the first item has no column for"
+        raise Error, "item #{item.object.inspect} has fields #{extra.inspect} that the first item has no column for"
       end
 
       # Returns the value a later item adds to the line of values, or raises when it is a record.
-      def value_for(record)
-        return record.value unless record.structured?
+      def value_for(item)
+        return item.value unless item.structured?
 
-        raise Error, "item #{record.item.inspect} is a record, but the first item, #{@first.item.inspect}, is a value"
+        raise Error, "item #{item.object.inspect} is a record, but the first item, #{@first.object.inspect}, is a value"
       end
 
       private
 
       def find_positions
-        return (0...column_names.size).to_a unless header_item? && @headers.is_a?(Array)
+        return (0...field_names.size).to_a unless header_item? && @headers.is_a?(Array)
 
-        unused = @first.column_names.each_with_index.to_a
-        column_names.map { |name| unused.delete_at(unused.index { it.first == name }).last }
+        unused = @first.field_names.each_with_index.to_a
+        field_names.map { |name| unused.delete_at(unused.index { it.first == name }).last }
       end
 
       def given_names
@@ -91,7 +92,7 @@ module Mila
       def reject_given_headers
         return [] unless @headers in Array
 
-        raise Error, "headers name columns, but the first item, #{@first.item.inspect}, is a value"
+        raise Error, "headers name columns, but the first item, #{@first.object.inspect}, is a value"
       end
 
       def find_columns
@@ -99,11 +100,11 @@ module Mila
         return find_header_item_columns if header_item?
         return given_names if given_headers_name_columns?
 
-        @first.positional? ? [] : @first.column_names
+        @first.positional? ? [] : @first.field_names
       end
 
       def given_headers_name_columns?
-        @headers.is_a?(Array) && (@first.positional? || given_names.sort == @first.column_names.sort)
+        @headers.is_a?(Array) && (@first.positional? || given_names.sort == @first.field_names.sort)
       end
 
       def find_header_item_columns
@@ -112,43 +113,43 @@ module Mila
       end
 
       def verify_text_names(complaint)
-        return @first.column_names if !@first.positional? || @first.item.all? { it in String | Symbol }
+        return @first.field_names if !@first.positional? || @first.object.all? { it in String | Symbol }
 
-        raise Error, "first item #{@first.item.inspect} #{complaint}"
+        raise Error, "first item #{@first.object.inspect} #{complaint}"
       end
 
       def reject_empty
-        raise Error, "first item #{@first.item.inspect} has no fields to use as columns" if @first.values.empty?
+        raise Error, "first item #{@first.object.inspect} has no fields to use as columns" if @first.values.empty?
       end
 
       def reject_misfit_headers
         return if @headers.size == @first.values.size
 
-        raise Error, "headers #{@headers.inspect} do not fit the fields of the first item, #{@first.item.inspect}"
+        raise Error, "headers #{@headers.inspect} do not fit the fields of the first item, #{@first.object.inspect}"
       end
 
-      def reject_misfit(record)
-        return if record.structured?
+      def reject_misfit(item)
+        return if item.structured?
 
-        raise Error, "item #{record.item.inspect} is a value, but the first item, #{@first.item.inspect}, is a record"
+        raise Error, "item #{item.object.inspect} is a value, but the first item, #{@first.object.inspect}, is a record"
       end
 
-      def find_extra_fields(record)
-        names = record.fields.reject { |name, value| stands_for_nested?(name, value:) }.map(&:first)
-        names.tally.flat_map { |name, count| [name] * (count - column_names.count(name)).clamp(0..) }
+      def find_extra_fields(item)
+        names = item.fields.reject { |name, value| stands_for_nested?(name, value:) }.map(&:first)
+        names.tally.flat_map { |name, count| [name] * (count - field_names.count(name)).clamp(0..) }
       end
 
       def stands_for_nested?(name, value:)
-        (value.nil? || Record.empty_hash?(value)) && column_names.any? { it.start_with?("#{name}.") }
+        (value.nil? || Item.empty_hash?(value)) && field_names.any? { it.start_with?("#{name}.") }
       end
 
-      def build_positional_row(record)
-        values = record.values
-        width = column_names.size
+      def build_positional_row(item)
+        values = item.values
+        width = field_names.size
         return values if width.zero?
         return values.values_at(*@positions) if values.size <= width
 
-        raise Error, "item #{record.item.inspect} has more values than the first item has columns"
+        raise Error, "item #{item.object.inspect} has more values than the first item has columns"
       end
     end
     private_constant :Layout

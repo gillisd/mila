@@ -2,7 +2,7 @@ require_relative "../../test_helper"
 
 module Mila
   module CSV
-    class RecordNestingTest < ::Minitest::Test
+    class ItemNestingTest < ::Minitest::Test
       parallelize_me!
 
       include Support::Rescue
@@ -25,12 +25,12 @@ module Mila
         assert_equal "id,a\n1,{}\n", { id: 1, a: {} }.to_csv
       end
 
-      def test_nested_column_names
-        assert_equal [:id, :"buyer.name"], Record.new({ id: 1, buyer: { name: "a" } }).column_names
+      def test_nested_field_names
+        assert_equal [:id, :"buyer.name"], Item.new({ id: 1, buyer: { name: "a" } }).field_names
       end
 
       def test_pick_values_of_nested_hash
-        assert_equal ["a", 1], Record.new({ id: 1, buyer: { name: "a" } }).pick_values(:"buyer.name", :id)
+        assert_equal ["a", 1], Item.new({ id: 1, buyer: { name: "a" } }).pick_values(:"buyer.name", :id)
       end
 
       def test_nested_field_missing_from_the_first_item_raises

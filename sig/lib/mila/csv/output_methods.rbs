@@ -1,6 +1,6 @@
 module Mila
   module CSV
-    module EnumerableMethods : ::Enumerable[untyped]
+    module OutputMethods
       def write_csv: [T < io] (T io, **untyped options) -> T
 
       def to_csv: (**untyped options) -> String

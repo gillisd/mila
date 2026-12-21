@@ -2,14 +2,14 @@ require_relative "../../test_helper"
 
 module Mila
   module CSV
-    class EnumerableMethodsTest < ::Minitest::Test
+    class OutputMethodsTest < ::Minitest::Test
       parallelize_me!
 
       include Support::Rescue
 
       class Shelf
         include ::Enumerable
-        include EnumerableMethods
+        include OutputMethods
 
         def each(&)
           [{ name: "a", size: 1 }].each(&)

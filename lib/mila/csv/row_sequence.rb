@@ -19,20 +19,20 @@ module Mila
       def each(&)
         @layout = nil
         @line = []
-        @source.each { |*item| add(Record.new(item.size == 1 ? item.first : item), &) }
+        @source.each { |*values| add(Item.new(values.size == 1 ? values.first : values), &) }
         finish(&)
         self
       end
 
       private
 
-      def add(record, &)
-        return start(record, &) unless @layout
+      def add(item, &)
+        return start(item, &) unless @layout
 
         if @layout.values?
-          @line << @layout.value_for(record)
+          @line << @layout.value_for(item)
         else
-          yield @layout.row_for(record)
+          yield @layout.row_for(item)
         end
       end
 
@@ -41,8 +41,8 @@ module Mila
         yield @headers.map(&:to_sym) if @layout.nil? && @named && @headers.is_a?(Array)
       end
 
-      def start(record)
-        @layout = Layout.new(record, headers: @headers)
+      def start(item)
+        @layout = Layout.new(item, headers: @headers)
         return @line.concat(@layout.first_row) if @layout.values?
 
         yield @layout.header_row if @named

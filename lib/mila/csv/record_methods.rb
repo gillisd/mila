@@ -1,7 +1,7 @@
 module Mila
   module CSV
     # RecordMethods make a hash, a struct or a data object one CSV record, for `using Mila::Refinements::CSV` and
-    # `require "mila/core_extension/csv"`, on top of EnumerableMethods.
+    # `require "mila/core_extension/csv"`, on top of OutputMethods.
     #
     # ```
     # using Mila::Refinements::CSV
@@ -10,7 +10,7 @@ module Mila
     # ```
     #
     module RecordMethods
-      # Returns the Document for the object as its one record, so every CSV method of EnumerableMethods writes
+      # Returns the Document for the object as its one record, so every CSV method of OutputMethods writes
       # it as one row.
       #
       # ```

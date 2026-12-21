@@ -16,6 +16,6 @@
 require "stringio"
 require_relative "../../mila"
 
-[Enumerable, Array].each { it.prepend Mila::CSV::EnumerableMethods }
-[Hash, Struct, Data].each { it.prepend Mila::CSV::RecordMethods, Mila::CSV::EnumerableMethods }
+[Enumerable, Array].each { it.prepend Mila::CSV::OutputMethods }
+[Hash, Struct, Data].each { it.prepend Mila::CSV::RecordMethods, Mila::CSV::OutputMethods }
 [String, IO, StringIO, Pathname].each { it.prepend Mila::CSV::InputMethods }
