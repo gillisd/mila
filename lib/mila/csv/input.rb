@@ -18,7 +18,7 @@ module Mila
       def self.for(source, **options)
         options = { headers: true, **options }
         options = { header_converters: SYMBOL_HEADER, **options } if options[:headers] == true
-        new(source:, options:)
+        new(source:, options: Conversion.guard_options(options))
       end
 
       def initialize(source:, options:)
@@ -83,6 +83,8 @@ module Mila
           nil
         rescue ::CSV::MalformedCSVError => e
           raise Error, e.message
+        rescue Conversion::Failure => e
+          raise e.cause
         end
       end
 
