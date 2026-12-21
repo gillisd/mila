@@ -14,7 +14,7 @@ module Mila
       end
 
       def open_files
-        Pathname("/proc/self/fd").children.size
+        ObjectSpace.each_object(::File).reject(&:closed?).select { it.path == path.to_s }
       end
 
       def test_reads_a_file
@@ -39,10 +39,9 @@ module Mila
 
       def test_partial_read_closes_the_file
         path.write("id\n1\n2\n")
-        before = open_files
         path.each_csv_record.first(1)
 
-        assert_equal before, open_files
+        assert_empty open_files
       end
     end
   end
