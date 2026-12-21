@@ -8,6 +8,7 @@ module Mila
       NAME_SOURCES = [:keys, :headers, :members].freeze
       VALUE_SOURCES = [:values, :deconstruct].freeze
       MAX_DEPTH = 100
+      # Told apart from a field whose text is "{}" by its identity.
       EMPTY = (+"{}").freeze
       private_constant :NAME_SOURCES, :VALUE_SOURCES, :MAX_DEPTH, :EMPTY
 

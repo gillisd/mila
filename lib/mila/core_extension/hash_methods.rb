@@ -16,7 +16,9 @@ module Mila
     #
     # hash = {}
     # hash[:self] = hash
-    # hash.deep_dup # => raises Mila::CoreExtension::HashMethods::CycleError
+    # hash.deep_dup
+    # # => raises Mila::CoreExtension::HashMethods::CycleError,
+    # #    "[:self] refers back to a hash or array that contains it"
     # ```
     #
     module HashMethods
@@ -134,7 +136,8 @@ module Mila
       #
       # ```
       # { person: { name: "Rob" } }.deep_transform_keys { it.to_s.upcase } # => {"PERSON" => {"NAME" => "Rob"}}
-      # { person: { name: "Rob" } }.deep_transform_keys                    # => raises ArgumentError
+      # { person: { name: "Rob" } }.deep_transform_keys
+      # # => raises ArgumentError, "deep_transform_keys needs a block"
       # ```
       def deep_transform_keys(&)
         raise ArgumentError, "deep_transform_keys needs a block" unless block_given?

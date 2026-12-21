@@ -34,6 +34,7 @@ module Mila
   LOADER = Zeitwerk::Loader.for_gem(warn_on_extra_files: false).tap do
     it.inflector.inflect INFLECTIONS
     it.collapse "#{__dir__}/mila/concerns"
+    # The core extension files patch as soon as they are required, so they are never autoloaded.
     it.ignore(*Dir["#{__dir__}/mila/core_extension/*.rb"].grep_v(/_methods\.rb\z/))
     it.setup
   end

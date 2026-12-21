@@ -23,7 +23,7 @@ Support's `core_ext`. `require "mila/core_extension/all"` adds them all.
 CSV that works like `to_json`: any hash or collection writes itself, and records stream in and out of any IO.
 
 ```ruby
-require "mila/core_extension/csv" # adds the methods everywhere, like Active Support's core_ext
+require "mila/core_extension/csv" # adds the methods everywhere
 using Mila::Refinements::CSV      # or adds them only in this file
 
 { id: 1, total: 20 }.to_csv              # => "id,total\n1,20\n"

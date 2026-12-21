@@ -62,6 +62,8 @@ module Mila
       #
       # ```
       # Mila::CSV::Document.for([{ id: 1, total: 20 }]).write(StringIO.new).string # => "id,total\n1,20\n"
+      # Mila::CSV::Document.for([{ id: 1 }]).write(Pathname("x"))
+      # # => raises ArgumentError, "write takes an IO; open a file to write to it, not #<Pathname:x>"
       # ```
       def write(io)
         unless io.respond_to?(:write) && !io.is_a?(::Pathname)
@@ -87,7 +89,7 @@ module Mila
       end
 
       # Returns the collection as a `CSV::Table`, whose headers are the given headers or the field names of the
-      # first item, even with `headers: false`.
+      # first hash, struct or data object, even with `headers: false`.
       #
       # ```
       # orders = [{ id: 1, total: 20 }, { id: 2, total: 35 }]
@@ -96,6 +98,9 @@ module Mila
       # Mila::CSV::Document.for(orders, headers: false).to_table.to_a # => [[:id, :total], [1, 20], [2, 35]]
       # Mila::CSV::Document.for([1, 2]).to_table
       # # => raises Mila::CSV::Error, "the first item, 1, is a value, so there are no columns to make a table from"
+      # Mila::CSV::Document.for([[:id], [1]], headers: false).to_table
+      # # => raises Mila::CSV::Error,
+      # #    "first item [:id] has no names to use as table headers; pass headers: true or an Array"
       # ```
       def to_table
         header_row, *body = RowSequence.new(source, heading: @heading.for_table).to_a
