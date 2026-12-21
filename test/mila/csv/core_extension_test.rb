@@ -75,6 +75,24 @@ module Mila
       def test_keeps_empty_arrays_empty
         assert_equal '""', run_ruby("print [].to_csv.inspect")
       end
+
+      def test_keeps_the_fields_of_a_csv_row
+        assert_equal "{x: 1},2\n", run_ruby("print CSV::Row.new(%w[a b], [{ x: 1 }, 2]).to_csv")
+      end
+
+      def test_keeps_the_fields_of_a_csv_row_as_a_string
+        assert_equal "{x: 1},2\n", run_ruby("print CSV::Row.new(%w[a b], [{ x: 1 }, 2]).to_s")
+      end
+
+      def test_keeps_the_fields_of_a_csv_table
+        script = "print CSV::Table.new([CSV::Row.new(%w[a b], [[1], 2])]).to_csv(write_headers: false)"
+
+        assert_equal "[1],2\n", run_ruby(script)
+      end
+
+      def test_keeps_the_fields_of_a_csv_table_as_a_string
+        assert_equal "a,b\n[1],2\n", run_ruby("print CSV::Table.new([CSV::Row.new(%w[a b], [[1], 2])]).to_s")
+      end
     end
   end
 end
