@@ -50,7 +50,7 @@ module Mila
       end
 
       # Returns the values of the fields called `names`, in that order, each field used once.
-      def values_at(*names)
+      def pick_values(*names)
         pairs = named_fields.dup
         names.map { |name| (index = pairs.index { it.first == name }) && pairs.delete_at(index).last }
       end
@@ -86,12 +86,12 @@ module Mila
       def flatten(value, under:, depth: 2)
         case value
         when ::Struct, ::Data then flatten(value.to_h, under:, depth:)
-        when ::Hash then value.empty? ? [[under, EMPTY]] : flatten_hash(value, under:, depth:)
+        when ::Hash then value.empty? ? [[under, EMPTY]] : flatten_fields(value, under:, depth:)
         else [[under, cell_for(value)]]
         end
       end
 
-      def flatten_hash(hash, under:, depth:)
+      def flatten_fields(hash, under:, depth:)
         raise Error, "item nests hashes or arrays more than #{MAX_DEPTH} deep" if depth > MAX_DEPTH
 
         verify_names(hash.keys)
@@ -107,9 +107,11 @@ module Mila
       end
 
       def generate_json(value)
-        ::JSON.generate(prepare_json(value, depth: 1))
-      rescue ::JSON::GeneratorError => e
-        raise Error, "item #{item.inspect} cannot be written as JSON: #{e.message}"
+        begin
+          ::JSON.generate(prepare_json(value, depth: 1))
+        rescue ::JSON::GeneratorError => e
+          raise Error, "item #{item.inspect} cannot be written as JSON: #{e.message}"
+        end
       end
 
       def prepare_json(value, depth:)

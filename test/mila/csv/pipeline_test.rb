@@ -40,12 +40,14 @@ module Mila
       end
 
       def test_closed_pipe_raises_epipe
-        reader, writer = IO.pipe
-        reader.close
+        begin
+          reader, writer = IO.pipe
+          reader.close
 
-        assert_raises(Errno::EPIPE) { [{ id: 1 }].write_csv(writer) }
-      ensure
-        writer&.close
+          assert_raises(Errno::EPIPE) { [{ id: 1 }].write_csv(writer) }
+        ensure
+          writer&.close
+        end
       end
     end
   end

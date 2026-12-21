@@ -23,7 +23,9 @@ module Mila
       end
 
       def test_structured_of_struct
-        assert_predicate Record.new(Point.new(1, 2)), :structured?
+        point = Point.new(1, 2)
+
+        assert_predicate Record.new(point), :structured?
       end
 
       def test_structured_of_unsupported_item
@@ -79,20 +81,20 @@ module Mila
         assert_equal [1, 2], Record.new(row).values
       end
 
-      def test_values_at_of_hash
-        assert_equal [2, 1], Record.new({ x: 1, y: 2 }).values_at(:y, :x)
+      def test_pick_values_of_hash
+        assert_equal [2, 1], Record.new({ x: 1, y: 2 }).pick_values(:y, :x)
       end
 
-      def test_values_at_of_hash_with_string_keys
-        assert_equal [2, 1], Record.new({ "x" => 1, "y" => 2 }).values_at(:y, :x)
+      def test_pick_values_of_hash_with_string_keys
+        assert_equal [2, 1], Record.new({ "x" => 1, "y" => 2 }).pick_values(:y, :x)
       end
 
-      def test_values_at_of_struct
-        assert_equal [2, 1], Record.new(Point.new(1, 2)).values_at(:y, :x)
+      def test_pick_values_of_struct
+        assert_equal [2, 1], Record.new(Point.new(1, 2)).pick_values(:y, :x)
       end
 
-      def test_values_at_of_a_missing_name
-        assert_equal [nil, 1], Record.new({ x: 1 }).values_at(:y, :x)
+      def test_pick_values_of_a_missing_name
+        assert_equal [nil, 1], Record.new({ x: 1 }).pick_values(:y, :x)
       end
 
       def test_values_names_an_unsupported_item

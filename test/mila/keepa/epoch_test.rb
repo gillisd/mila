@@ -28,7 +28,9 @@ module Mila
       end
 
       def test_self_to_kts_of_the_epoch
-        assert_equal 0, Epoch.to_keepa_minute(::Time.utc(2011, 1, 1))
+        epoch = ::Time.utc(2011, 1, 1)
+
+        assert_equal 0, Epoch.to_keepa_minute(epoch)
       end
 
       def test_self_at_kts

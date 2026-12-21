@@ -29,8 +29,8 @@ module Mila
         assert_equal [:id, :"buyer.name"], Record.new({ id: 1, buyer: { name: "a" } }).column_names
       end
 
-      def test_nested_values_at
-        assert_equal ["a", 1], Record.new({ id: 1, buyer: { name: "a" } }).values_at(:"buyer.name", :id)
+      def test_pick_values_of_nested_hash
+        assert_equal ["a", 1], Record.new({ id: 1, buyer: { name: "a" } }).pick_values(:"buyer.name", :id)
       end
 
       def test_nested_field_missing_from_the_first_item_raises

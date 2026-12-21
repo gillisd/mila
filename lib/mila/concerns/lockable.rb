@@ -338,7 +338,15 @@ module Mila
       end
 
       def latch(name)
-        @latching = true
+        begin
+          @latching = true
+          install_latch(name)
+        ensure
+          @latching = false
+        end
+      end
+
+      def install_latch(name)
         visibility = [:private, :protected].find { send(:"#{it}_method_defined?", name) } || :public
         record_latch(name)
         body = build_latch(name)
@@ -346,8 +354,6 @@ module Mila
         define_method(name, &body)
         alias_method name, name
         send(visibility, name)
-      ensure
-        @latching = false
       end
 
       def defines_method?(name)

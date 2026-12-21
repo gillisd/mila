@@ -10,6 +10,13 @@ module Mila
   module Benchmark
     extend self
 
+    IpsConfiguration = Data.define(:time, :warmup, :quiet) do
+      def initialize(time: 5, warmup: 2, quiet: false)
+        super
+      end
+    end
+    private_constant :IpsConfiguration
+
     # Times the block, prints the label with the measurement and returns the result of the block.
     #
     # ```
@@ -57,11 +64,12 @@ module Mila
     #   x.report("sum") { (1..1_000).sum }
     # end
     # ```
-    def compare_ips(name: "", time: 5, warmup: 2, quiet: false, &block)
+    def compare_ips(name: "", **options, &block)
+      configuration = IpsConfiguration.new(**options)
       puts build_header(block)
       puts "Benchmarking #{name}" unless name.empty?
       require "benchmark/ips"
-      ::Benchmark.ips(time:, warmup:, quiet:) do
+      ::Benchmark.ips(configuration.to_h) do
         yield Lineup.new(it)
         it.compare!
       end

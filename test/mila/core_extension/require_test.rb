@@ -64,14 +64,16 @@ module Mila
       end
 
       def test_loads_its_own_mila_over_another_on_the_load_path
-        decoy = Pathname(Dir.mktmpdir)
-        (decoy / "mila.rb").write("")
-        command = [RbConfig.ruby, "-I", decoy.to_s, "-I", Testing.configuration.lib_dir.to_s]
-        script = "print [{ a: 1 }].each.pluck(:a).inspect"
+        begin
+          decoy = Pathname(Dir.mktmpdir)
+          (decoy / "mila.rb").write("")
+          command = [RbConfig.ruby, "-I", decoy.to_s, "-I", Testing.configuration.lib_dir.to_s]
+          script = "print [{ a: 1 }].each.pluck(:a).inspect"
 
-        assert_equal "[1]", Shell.capture(*command, "-r", "mila/core_extension/enumerable", "-e", script)
-      ensure
-        FileUtils.rm_rf(decoy)
+          assert_equal "[1]", Shell.capture(*command, "-r", "mila/core_extension/enumerable", "-e", script)
+        ensure
+          FileUtils.rm_rf(decoy)
+        end
       end
     end
   end

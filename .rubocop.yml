@@ -217,5 +217,9 @@ Kaizo/PositionalArguments:
   AllowedMethods: [refute_mock]
   AllowedPatterns: []
 
+# pluck is Active Support's name for it.
+Kaizo/PluralCollectionName:
+  AllowedMethods: [pluck]
+
 Kaizo/TotalArguments:
   Enabled: false

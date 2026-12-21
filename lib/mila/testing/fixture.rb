@@ -32,23 +32,23 @@ module Mila
       # The private method that reads a fixture, for each file extension that is not read as text.
       #
       # ```
-      # Mila::Testing::Fixture::READERS[".jsonl"] # => :read_jsonl
+      # Mila::Testing::Fixture::READERS[".jsonl"] # => :read_json_lines
       # Mila::Testing::Fixture::READERS[".txt"]   # => nil
       # ```
       READERS = {
         ".json" => :read_json,
-        ".jsonl" => :read_jsonl,
+        ".jsonl" => :read_json_lines,
       }.freeze
 
       # The private method that reads a fixture, for each `format:` other than `:auto`.
       #
       # ```
-      # Mila::Testing::Fixture::FORMATS[:jsonl] # => :read_jsonl
+      # Mila::Testing::Fixture::FORMATS[:jsonl] # => :read_json_lines
       # ```
       FORMATS = {
         string: :read_text,
         json: :read_json,
-        jsonl: :read_jsonl,
+        jsonl: :read_json_lines,
       }.freeze
 
       def self.included(base) # :nodoc:
@@ -58,9 +58,11 @@ module Mila
       end
 
       def self.configured_fixtures_dir # :nodoc:
-        Testing.configuration.fixtures_dir
-      rescue Error
-        raise Error, "configure Mila::Testing with a test_dir before including #{name}"
+        begin
+          Testing.configuration.fixtures_dir
+        rescue Error
+          raise Error, "configure Mila::Testing with a test_dir before including #{name}"
+        end
       end
       private_class_method :configured_fixtures_dir
 
@@ -125,7 +127,7 @@ module Mila
         io.content
       end
 
-      def read_jsonl(io)
+      def read_json_lines(io)
         io
           .each_line
           .with_index(1)
@@ -137,9 +139,11 @@ module Mila
       end
 
       def inflate_gzip(io)
-        InflatedFile.new(pathname: io.pathname.sub_ext(""), content: Zlib::GzipReader.wrap(io, &:read))
-      rescue Zlib::Error => e
-        raise e.class, "#{io.basename}: #{e.message}"
+        begin
+          InflatedFile.new(pathname: io.pathname.sub_ext(""), content: Zlib::GzipReader.wrap(io, &:read))
+        rescue Zlib::Error => e
+          raise e.class, "#{io.basename}: #{e.message}"
+        end
       end
 
       def parse_json(text)
@@ -147,9 +151,11 @@ module Mila
       end
 
       def naming_json_failures(label)
-        yield
-      rescue ::JSON::ParserError => e
-        raise e.class, "#{label}: #{e.message}"
+        begin
+          yield
+        rescue ::JSON::ParserError => e
+          raise e.class, "#{label}: #{e.message}"
+        end
       end
     end
   end

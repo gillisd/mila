@@ -84,7 +84,9 @@ module Mila
         end
 
         def test_due
-          assert_predicate Retry.new(Flaky.new(passes_on: 2)), :due?
+          test = Flaky.new(passes_on: 2)
+
+          assert_predicate Retry.new(test), :due?
         end
 
         def test_due_for_passed_test
@@ -102,7 +104,9 @@ module Mila
         end
 
         def test_due_without_specification
-          refute_predicate Retry.new(Flaky.new(passes_on: 2, max_retry_count: nil)), :due?
+          test = Flaky.new(passes_on: 2, max_retry_count: nil)
+
+          refute_predicate Retry.new(test), :due?
         end
       end
     end

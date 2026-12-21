@@ -41,7 +41,7 @@ module Mila
       def first_row
         return [@first.value] if values?
 
-        @first.positional? ? @first.values : @first.values_at(*column_names)
+        @first.positional? ? @first.values : @first.pick_values(*column_names)
       end
 
       # Raises when the collection is a line of values, which has no columns to make a table from.
@@ -58,7 +58,7 @@ module Mila
         return record.values if record.column_names == column_names
 
         extra = find_extra_fields(record)
-        return record.values_at(*column_names) if extra.empty?
+        return record.pick_values(*column_names) if extra.empty?
 
         raise Error, "item #{record.item.inspect} has fields #{extra.inspect} that the first item has no column for"
       end

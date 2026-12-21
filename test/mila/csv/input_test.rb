@@ -59,13 +59,15 @@ module Mila
       end
 
       def test_pipe
-        reader, writer = IO.pipe
-        writer.write("a\n1\n")
-        writer.close
+        begin
+          reader, writer = IO.pipe
+          writer.write("a\n1\n")
+          writer.close
 
-        assert_equal [{ a: "1" }], reader.each_csv_record.to_a
-      ensure
-        reader&.close
+          assert_equal [{ a: "1" }], reader.each_csv_record.to_a
+        ensure
+          reader&.close
+        end
       end
 
       def test_string_records_read_again

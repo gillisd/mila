@@ -59,15 +59,19 @@ module Mila
       end
 
       def self.extract_payload(string)
-        answer = Flexor[string]
-      rescue ::JSON::ParserError
-        raise Error, "Keepa answered with invalid JSON: #{string[0, 100]}"
-      rescue ArgumentError
-        raise Error, "Keepa answered with JSON that is not an object: #{string[0, 100]}"
-      else
-        case answer
+        case parse_answer(string)
         in { payload: Flexor => payload } then payload
-        else answer
+        in answer then answer
+        end
+      end
+
+      def self.parse_answer(string)
+        begin
+          Flexor[string]
+        rescue ::JSON::ParserError
+          raise Error, "Keepa answered with invalid JSON: #{string[0, 100]}"
+        rescue ArgumentError
+          raise Error, "Keepa answered with JSON that is not an object: #{string[0, 100]}"
         end
       end
 
@@ -86,7 +90,7 @@ module Mila
         text.empty? ? "Keepa answered with an error: #{answer[0, 100]}" : text
       end
 
-      private_class_method :extract_payload, :build, :describe_error
+      private_class_method :extract_payload, :parse_answer, :build, :describe_error
 
       def initialize(products:, **)
         unless products.is_a?(Array) && products.all?(Flexor)

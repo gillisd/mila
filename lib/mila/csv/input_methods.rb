@@ -44,11 +44,13 @@ module Mila
 
       # Returns the next of `rows`, or nil after the last, raising bad CSV as Mila::CSV::Error.
       def self.next_row(rows) # :nodoc:
-        rows.next
-      rescue StopIteration
-        nil
-      rescue ::CSV::MalformedCSVError => e
-        raise Error, e.message
+        begin
+          rows.next
+        rescue StopIteration
+          nil
+        rescue ::CSV::MalformedCSVError => e
+          raise Error, e.message
+        end
       end
 
       # Raises ArgumentError unless the given `headers` name every column, each once.
@@ -70,9 +72,11 @@ module Mila
       def self.split_headers(headers, options:) # :nodoc:
         return headers unless headers.is_a?(::String)
 
-        ::CSV.parse_line(headers, **options.slice(:col_sep, :quote_char)).to_a
-      rescue ::CSV::MalformedCSVError => e
-        raise ArgumentError, "headers must be one CSV line, not #{headers.inspect}: #{e.message}"
+        begin
+          ::CSV.parse_line(headers, **options.slice(:col_sep, :quote_char)).to_a
+        rescue ::CSV::MalformedCSVError => e
+          raise ArgumentError, "headers must be one CSV line, not #{headers.inspect}: #{e.message}"
+        end
       end
 
       # Yields a `CSV` reading `source`, closing it afterwards when it opened a file.

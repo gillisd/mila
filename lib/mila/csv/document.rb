@@ -33,7 +33,7 @@ module Mila
         new(source:, headers:, options:)
       end
 
-      def initialize(source:, headers:, options:) # :nodoc:
+      def initialize(headers:, **members) # :nodoc:
         verify_headers(headers)
         super
       end

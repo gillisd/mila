@@ -83,11 +83,13 @@ module Mila
       end
 
       def without_experimental_warnings
-        enabled = Warning[:experimental]
-        Warning[:experimental] = false
-        yield
-      ensure
-        Warning[:experimental] = enabled
+        begin
+          enabled = Warning[:experimental]
+          Warning[:experimental] = false
+          yield
+        ensure
+          Warning[:experimental] = enabled
+        end
       end
 
       def test_fixtures_dir_is_the_configured_directory

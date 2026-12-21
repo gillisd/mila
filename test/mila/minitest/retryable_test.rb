@@ -7,6 +7,8 @@ module Mila
 
       include Support::Rescue
 
+      Run = Data.define(:result, :output, :attempts)
+
       class Flaky < ::Minitest::Test
         include Retryable
 
@@ -80,22 +82,22 @@ module Mila
       def run_test(name, klass: Flaky)
         fresh = klass.clone
         result = nil
-        out, = capture_io { result = fresh.new(name).run }
-        [result, out, fresh.attempts]
+        output, = capture_io { result = fresh.new(name).run }
+        Run.new(result:, output:, attempts: fresh.attempts)
       end
 
       def count_attempts(name, klass: Flaky)
-        run_test(name, klass:).last
+        run_test(name, klass:).attempts
       end
 
       def test_passing_retry_passes_the_test
-        result, = run_test("test_passes_on_second_attempt")
+        result = run_test("test_passes_on_second_attempt").result
 
         assert_predicate result, :passed?
       end
 
       def test_retry_starts_from_fresh_state
-        result, = run_test("test_passes_with_fresh_state")
+        result = run_test("test_passes_with_fresh_state").result
 
         assert_predicate result, :passed?
       end
@@ -105,19 +107,20 @@ module Mila
       end
 
       def test_passing_retry_keeps_its_assertions
-        result, = run_test("test_passes_on_second_attempt")
+        result = run_test("test_passes_on_second_attempt").result
 
         assert_equal 1, result.assertions
       end
 
       def test_retry_is_announced
-        _, out = run_test("test_passes_on_second_attempt")
+        output = run_test("test_passes_on_second_attempt").output
 
-        assert_includes out, "test_passes_on_second_attempt failed: Expected: 2\n  Actual: 1. Retrying. Attempt 1 of 3"
+        assert_includes output,
+                        "test_passes_on_second_attempt failed: Expected: 2\n  Actual: 1. Retrying. Attempt 1 of 3"
       end
 
       def test_failing_retries_fail_the_test
-        result, = run_test("test_never_passes")
+        result = run_test("test_never_passes").result
 
         refute_predicate result, :passed?
       end
@@ -127,7 +130,7 @@ module Mila
       end
 
       def test_failing_retries_keep_the_first_failure
-        result, = run_test("test_never_passes")
+        result = run_test("test_never_passes").result
 
         assert_equal ["attempt 1"], result.failures.map(&:message)
       end

@@ -7,7 +7,6 @@ module Mila
 
       attr_reader stderr: String?
 
-      def self.from_status: (Process::Status status, command: String, stderr: String, stdout: String) -> CommandError
       def self.from_spawn: (SystemCallError error, command: String) -> CommandError
 
       def initialize: (?String? message, ?command: String?, ?status: Process::Status?, ?stdout: String?, ?stderr: String?) -> void

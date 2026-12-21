@@ -40,11 +40,13 @@ module Mila
         private
 
         def start(target, with:, source:)
-          outer_trail = @trail
-          @trail = { [source.__id__, with.__id__] => nil }
-          merge_level(target, with:)
-        ensure
-          @trail = outer_trail
+          begin
+            outer_trail = @trail
+            @trail = { [source.__id__, with.__id__] => nil }
+            merge_level(target, with:)
+          ensure
+            @trail = outer_trail
+          end
         end
 
         def merge_level(target, with:)
