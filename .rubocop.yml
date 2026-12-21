@@ -15,6 +15,7 @@ plugins:
   - rubocop-rspec
   - rubocop-performance
   - rubocop-rake
+  - kaizo
 
 AllCops:
   NewCops: enable
@@ -201,4 +202,20 @@ Style/DisableCopsWithinSourceCodeDirective:
   Enabled: false
 
 Lint/EmptyInPattern:
+  Enabled: false
+
+Kaizo/KeywordArguments:
+  Description: Checks that a method does not declare too many keyword arguments.
+  Enabled: true
+  Max: 2
+  AllowedMethods: []
+  AllowedPatterns: ["to_csv.*"]
+
+Kaizo/PositionalArguments:
+  Enabled: true
+  Max: 1
+  AllowedMethods: [refute_mock]
+  AllowedPatterns: []
+
+Kaizo/TotalArguments:
   Enabled: false
