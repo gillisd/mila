@@ -1,11 +1,11 @@
 module Mila
   module CSV
-    # Conversion carries errors raised by the caller's converters out of a read as they are, apart from the errors
-    # `CSV` itself raises while reading.
-    module Conversion # :nodoc:
+    # Callback carries the errors that the caller's converters and block raise out of a read as they are, apart from
+    # the errors `CSV` itself raises while reading.
+    module Callback # :nodoc:
       OPTIONS = [:converters, :header_converters].freeze
 
-      # Failure carries the error a converter raised as its cause.
+      # Failure carries the error the caller's code raised as its cause.
       class Failure < StandardError
       end
 
@@ -16,6 +16,15 @@ module Mila
         def guard_options(options)
           guarded = options.slice(*OPTIONS).transform_values { guard_converters(it) }
           options.merge(guarded)
+        end
+
+        # Yields, raising a Failure in place of any StandardError.
+        def guard
+          begin
+            yield
+          rescue StandardError
+            raise Failure
+          end
         end
 
         private
@@ -33,16 +42,8 @@ module Mila
 
           ->(field, info) { guard { converter.call(field, info) } }
         end
-
-        def guard
-          begin
-            yield
-          rescue StandardError
-            raise Failure
-          end
-        end
       end
     end
-    private_constant :Conversion
+    private_constant :Callback
   end
 end

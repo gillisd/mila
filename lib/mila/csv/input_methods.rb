@@ -14,8 +14,9 @@ module Mila
       # Yields each record and returns the receiver, or returns the records as an `Enumerator::Lazy`, which
       # reads a String or Pathname anew each time and an IO from where it stands. With the default
       # `headers: true`, a record is a hash keyed by the header line's names as symbols; with `headers: false`,
-      # an array of fields. Takes any option of `CSV.new`. Records skip blank lines, and a row with more or fewer
-      # fields than the header raises.
+      # an array of fields. Takes any option of `CSV.new`. A row with more or fewer fields than the header
+      # raises. Blank lines are skipped; `skip_blanks: false` keeps them, as the empty fields of a file with one
+      # column.
       #
       # ```
       # "id,total\n1,20\n".each_csv_record.to_a                 # => [{id: "1", total: "20"}]

@@ -14,9 +14,9 @@ module Mila
     # ```
     #
     class Document < Data.define(:source, :headers, :options)
-      # Returns a document for `source`, taking any writing option of `CSV.new`. Columns follow the field order of
-      # the first item; given headers rename them, or pick them when they are the first item's own names; a first
-      # row of other names is data.
+      # Returns a document for `source`, a collection or one `CSV::Row`, taking any writing option of `CSV.new`.
+      # Columns follow the field order of the first item; given headers rename them, or pick them when they are the
+      # first item's own names; a first row of other names is data.
       #
       # ```
       # orders = [{ id: 1, total: 20 }, { total: 35, id: 2 }]
@@ -35,8 +35,20 @@ module Mila
       # # => raises ArgumentError, "headers must be true, false or an Array of Strings or Symbols, not nil"
       # ```
       def self.for(source, headers: true, **options)
-        new(source:, headers:, options:)
+        case source
+        in ::CSV::Row then new(source: [source], headers:, options:)
+        in ::CSV::Table then for_table(source, headers:, **options)
+        else new(source:, headers:, options:)
+        end
       end
+
+      # Returns the document for the rows of `table`, whose headers are written even when it has no rows.
+      def self.for_table(table, headers:, **options)
+        rows = table.by_row.lazy.reject(&:header_row?)
+        headers = table.headers if headers == true && rows.none? && table.headers.any?
+        new(source: rows, headers:, options:)
+      end
+      private_class_method :for_table
 
       def initialize(headers:, **members) # :nodoc:
         @heading = Heading.for(headers, **members.fetch(:options, {}).slice(:write_headers))
@@ -66,7 +78,7 @@ module Mila
       # # => raises ArgumentError, "write takes an IO; open a file to write to it, not #<Pathname:x>"
       # ```
       def write(io)
-        unless io.respond_to?(:write) && !io.is_a?(::Pathname)
+        unless io.respond_to?(:write) && io.respond_to?(:<<)
           raise ArgumentError, "write takes an IO; open a file to write to it, not #{io.inspect}"
         end
 

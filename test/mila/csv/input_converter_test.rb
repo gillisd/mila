@@ -51,6 +51,34 @@ module Mila
 
         assert_raises(Interrupt) { "a\n1\n".each_csv_record(converters: converter).to_a }
       end
+
+      def test_frozen_converter_error_passes_through
+        error = KeyError.new("mine").freeze
+        converter = ->(_field) { raise error }
+
+        assert_same(error, error_from { "a\n1\n".each_csv_record(converters: converter).to_a })
+      end
+
+      def test_converters_run_in_the_fiber_of_the_caller
+        fiber = Fiber.current
+        converter = ->(_field) { Fiber.current.equal?(fiber) }
+
+        assert_equal [{ a: true }], "a\n1\n".each_csv_record(converters: converter).to_a
+      end
+
+      def test_skip_lines_stop_iteration_passes_through
+        matcher = Object.new.tap { it.define_singleton_method(:match) { |_line| raise StopIteration } }
+
+        assert_raises(StopIteration) { "a\n1\n".each_csv_record(skip_lines: matcher).to_a }
+      end
+
+      def test_block_malformed_csv_error_passes_through
+        error = ::CSV::MalformedCSVError.new("mine", 7)
+
+        failing = ->(_record) { raise error }
+
+        assert_same(error, error_from { "a\n1\n".each_csv_record(&failing) })
+      end
     end
   end
 end

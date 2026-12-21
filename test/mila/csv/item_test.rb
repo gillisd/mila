@@ -10,7 +10,15 @@ module Mila
 
       Point = Struct.new(:x, :y)
       Pixel = Data.define(:x, :y)
-      Pairs = Data.define(:keys, :values)
+
+      class Pairs
+        attr_reader :keys, :values
+
+        def initialize(keys, values:)
+          @keys = keys
+          @values = values
+        end
+      end
 
       def row
         ::CSV::Row.new(["x", "y"], [1, 2])
@@ -121,15 +129,31 @@ module Mila
       end
 
       def test_more_values_than_names_raises
-        pairs = Pairs.new([:a], [1, 2])
+        pairs = Pairs.new([:a], values: [1, 2])
 
         assert_equal "item #{pairs.inspect} has 1 field name but 2 values", error_from { Item.new(pairs) }.message
       end
 
       def test_fewer_values_than_names_raises
-        pairs = Pairs.new([:a, :b], [1])
+        pairs = Pairs.new([:a, :b], values: [1])
 
         assert_equal "item #{pairs.inspect} has 2 field names but 1 value", error_from { Item.new(pairs) }.message
+      end
+
+      def test_data_with_a_member_called_values_keeps_every_member
+        series = Data.define(:id, :values).new(1, [7, 8])
+
+        assert_equal [1, "[7,8]"], Item.new(series).values
+      end
+
+      def test_struct_with_a_member_called_headers_keeps_its_names
+        response = Struct.new(:url, :headers).new("u", ["Accept", "Host"])
+
+        assert_equal [:url, :headers], Item.new(response).field_names
+      end
+
+      def test_data_with_a_nil_member_called_keys_is_written
+        assert_equal ["u", nil], Item.new(Data.define(:name, :keys).new("u", nil)).values
       end
     end
   end

@@ -93,5 +93,13 @@ module Mila
     def test_self_capture_keeps_the_stderr_of_a_failed_command
       assert_equal "boom\n", error_from { Shell.capture("sh", "-c", "echo boom >&2; exit 3") }.stderr
     end
+
+    def test_self_capture_names_a_command_whose_stderr_is_not_utf8
+      assert_kind_of(Shell::CommandError, error_from { Shell.capture("sh", "-c", "printf '\\377' >&2; exit 1") })
+    end
+
+    def test_including_shell_leaves_the_name_outcome_alone
+      assert_raises(NameError) { Terminal.class_eval("Outcome", __FILE__, __LINE__) }
+    end
   end
 end

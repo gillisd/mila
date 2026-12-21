@@ -38,6 +38,10 @@ module Mila
       def test_drops_the_dot_that_ends_an_abbreviation
         assert_equal [{ order_no: "1" }], "Order No.\n1\n".each_csv_record.to_a
       end
+
+      def test_rejects_string_headers_of_more_than_one_line
+        assert_raises(ArgumentError) { "1,2\n".each_csv_record(headers: "a,b\nc,d") }
+      end
     end
   end
 end

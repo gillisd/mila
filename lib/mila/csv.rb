@@ -1,6 +1,6 @@
 module Mila
-  # CSV writes any hash, struct, data object or collection as CSV, and reads CSV records from any IO, string or
-  # file.
+  # CSV writes any hash, struct, data object or collection as CSV, and reads CSV records from an IO, a
+  # StringIO, a String or a Pathname.
   #
   # ```
   # using Mila::Refinements::CSV

@@ -88,6 +88,28 @@ module Mila
       def test_empty_source_with_given_headers_and_write_headers_off_is_empty
         assert_empty Document.for([], headers: [:a], write_headers: false).to_s
       end
+
+      def test_csv_row_is_one_record
+        assert_equal "id,total\n1,2\n", Document.for(::CSV::Row.new(%w[id total], [1, 2])).to_s
+      end
+
+      def test_empty_csv_table_keeps_its_headers
+        assert_equal "id,total\n", Document.for(::CSV.parse("id,total\n", headers: true)).to_s
+      end
+
+      def test_header_row_of_a_csv_table_is_written_once
+        table = ::CSV.parse("id,total\n1,2\n", headers: true, return_headers: true)
+
+        assert_equal "id,total\n1,2\n", Document.for(table).to_s
+      end
+
+      def test_csv_table_in_column_mode_writes_its_rows
+        assert_equal "id,total\n1,2\n", Document.for(::CSV.parse("id,total\n1,2\n", headers: true).by_col).to_s
+      end
+
+      def test_write_rejects_a_class
+        assert_raises(ArgumentError) { Document.for([1]).write(::File) }
+      end
     end
   end
 end

@@ -79,6 +79,19 @@ module Mila
       def test_blank_lines_are_kept_without_headers
         assert_equal [["a"], [], ["1"]], "a\n\n1\n".each_csv_record(headers: false).to_a
       end
+
+      def test_trailing_empty_field_under_liberal_parsing_is_not_short
+        assert_equal [{ a: '1 "x"', b: nil }], %(a,b\n1 "x",\n).each_csv_record(liberal_parsing: true).to_a
+      end
+
+      def test_trailing_empty_field_under_strip_is_not_short
+        assert_equal [{ a: "1", b: nil }], %(a,b\n "1" ,\n).each_csv_record(strip: true).to_a
+      end
+
+      def test_short_row_with_a_given_row_sep_raises
+        assert_includes error_from { %("h","i"|"x"|).each_csv_record(row_sep: "|").to_a }.message,
+                        'row ["x"] has fewer fields'
+      end
     end
   end
 end

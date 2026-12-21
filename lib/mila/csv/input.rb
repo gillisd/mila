@@ -21,7 +21,7 @@ module Mila
         options = { headers: true, **options }
         options = { skip_blanks: true, **options } if options[:headers]
         options = { header_converters: SYMBOL_HEADER, **options } if options[:headers] == true
-        new(source:, options: Conversion.guard_options(options))
+        new(source:, options: Callback.guard_options(options))
       end
 
       def initialize(source:, options:)
@@ -30,14 +30,15 @@ module Mila
       end
 
       # Yields each record, or returns an Enumerator of them.
-      def each
+      def each(&)
         return enum_for(:each) unless block_given?
 
-        open_csv do
-          rows = it.each
-          while (row = read_next(rows))
-            yield options[:headers] ? build_record(row, csv: it) : row
-          end
+        begin
+          open_csv { read_records(it, &) }
+        rescue ::CSV::MalformedCSVError => e
+          raise Error, e.message
+        rescue Callback::Failure => e
+          raise e.cause, cause: e.cause.cause
         end
         self
       end
@@ -60,19 +61,24 @@ module Mila
 
       # Returns the given headers as names, splitting a String as one CSV line.
       def split_headers
-        headers = options[:headers]
-        return headers if headers.is_a?(::Array)
-
-        unless headers.is_a?(::String)
+        case options[:headers]
+        in ::Array => names then names
+        in ::String => line then parse_names(line)
+        in other
           raise ArgumentError, "headers must be true, false, a String or an Array of Strings or Symbols, " \
-                               "not #{headers.inspect}"
+                               "not #{other.inspect}"
         end
+      end
 
+      def parse_names(line)
         begin
-          ::CSV.parse_line(headers, **options.slice(:col_sep, :quote_char)).to_a
+          names, *others = ::CSV.parse(line, **options.slice(:col_sep, :quote_char))
         rescue ::CSV::MalformedCSVError => e
-          raise ArgumentError, "headers must be one CSV line, not #{headers.inspect}: #{e.message}"
+          raise ArgumentError, "headers must be one CSV line, not #{line.inspect}: #{e.message}"
         end
+        raise ArgumentError, "headers must be one CSV line, not #{line.inspect}" if others.any?
+
+        names.to_a
       end
 
       # Yields a `CSV` reading the source, closing it afterwards when it opened a file.
@@ -82,16 +88,11 @@ module Mila
         yield ::CSV.new(source, **options)
       end
 
-      # Returns the next of `rows`, or nil after the last, raising bad CSV as Mila::CSV::Error.
-      def read_next(rows)
-        begin
-          rows.next
-        rescue StopIteration
-          nil
-        rescue ::CSV::MalformedCSVError => e
-          raise Error, e.message
-        rescue Conversion::Failure => e
-          raise e.cause
+      # Yields each record of `csv`, guarding the block.
+      def read_records(csv)
+        csv.each do
+          record = options[:headers] ? build_record(it, csv:) : it
+          Callback.guard { yield record }
         end
       end
 

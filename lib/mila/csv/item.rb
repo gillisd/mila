@@ -14,8 +14,11 @@ module Mila
 
       attr_reader :object, :fields
 
+      # Reads the names and values of a struct or data object from its hash, since its own members may be called
+      # `keys` or `values`.
       def initialize(object)
         @object = object
+        @source = object.is_a?(::Struct) || object.is_a?(::Data) ? object.to_h : object
         @fields = named? ? read_fields : nil
         freeze
       end
@@ -73,7 +76,7 @@ module Mila
       end
 
       def named?
-        NAME_SOURCES.any? { object.respond_to?(it) } && VALUE_SOURCES.any? { object.respond_to?(it) }
+        NAME_SOURCES.any? { @source.respond_to?(it) } && VALUE_SOURCES.any? { @source.respond_to?(it) }
       end
 
       def named_fields
@@ -109,7 +112,7 @@ module Mila
       end
 
       def read(sources)
-        object.public_send(sources.find { object.respond_to?(it) })
+        @source.public_send(sources.find { @source.respond_to?(it) })
       end
 
       def verify_names(names)

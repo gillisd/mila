@@ -19,28 +19,6 @@ module Mila
   # ```
   #
   module Shell
-    # Outcome is what a command that ran, or failed to start, left behind.
-    Outcome = Data.define(:command, :status, :stdout, :stderr) do
-      def initialize(command: nil, status: nil, stdout: nil, stderr: nil)
-        super
-      end
-
-      def to_s
-        detail = stderr.strip
-        ending = "#{command} #{describe_status}"
-        detail.empty? ? ending : "#{ending}: #{detail}"
-      end
-
-      private
-
-      def describe_status
-        return "was killed by signal #{status.termsig}" if status.signaled?
-
-        "exited with status #{status.exitstatus}"
-      end
-    end
-    private_constant :Outcome
-
     # Raised when a command cannot be run or does not exit successfully.
     #
     # ```
@@ -71,12 +49,34 @@ module Mila
     # ```
     #
     class CommandError < Error
+      # Outcome is what a command that ran, or failed to start, left behind.
+      Outcome = Data.define(:command, :status, :stdout, :stderr) do
+        def initialize(command: nil, status: nil, stdout: nil, stderr: nil)
+          super
+        end
+
+        def to_s
+          detail = stderr.scrub.strip
+          ending = "#{command} #{describe_status}"
+          detail.empty? ? ending : "#{ending}: #{detail}"
+        end
+
+        private
+
+        def describe_status
+          return "was killed by signal #{status.termsig}" if status.signaled?
+
+          "exited with status #{status.exitstatus}"
+        end
+      end
+      private_constant :Outcome
+
       extend Forwardable
 
       delegate [:command, :status, :stdout, :stderr] => :@outcome
 
-      def self.from_outcome(outcome)
-        new(outcome.to_s, **outcome.to_h)
+      def self.from_exit(**outcome)
+        new(Outcome.new(**outcome).to_s, **outcome)
       end
 
       def self.from_spawn(error, command:)
@@ -113,8 +113,7 @@ module Mila
       end
       return stdout if status.success?
 
-      outcome = Outcome.new(command:, status:, stdout:, stderr:)
-      raise CommandError.from_outcome(outcome)
+      raise CommandError.from_exit(command:, status:, stdout:, stderr:)
     end
   end
 end
