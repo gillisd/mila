@@ -3,7 +3,8 @@ require "csv"
 module Mila
   module CSV
     # OutputMethods are the methods that `using Mila::Refinements::CSV` and `require "mila/core_extension/csv"` add
-    # to collections, hashes, structs and data objects.
+    # to collections, hashes, structs and data objects. They write the document that `to_csv_document` returns, which
+    # comes from CollectionMethods or RecordMethods.
     #
     # ```
     # using Mila::Refinements::CSV
@@ -80,20 +81,6 @@ module Mila
       # ```
       def to_csv_table(**)
         to_csv_document(**).to_table
-      end
-
-      # Returns the Document for the collection, which can be written more than one way. Each write reads the
-      # collection again.
-      #
-      # ```
-      # document = [{ id: 1, total: 20 }, { id: 2, total: 35 }].to_csv_document
-      #
-      # document.to_s             # => "id,total\n1,20\n2,35\n"
-      # document.column_names     # => [:id, :total]
-      # document.to_table[:total] # => [20, 35]
-      # ```
-      def to_csv_document(**)
-        Document.for(self, **)
       end
     end
   end

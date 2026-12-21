@@ -33,3 +33,5 @@ Zeitwerk::Loader.new.tap do
   it.ignore("**/*_test.rb")
   it.setup
 end
+
+Warning.extend Support::CsvGemWarning

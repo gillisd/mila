@@ -8,8 +8,6 @@ module Mila
       def to_tsv: (**untyped options) -> String
 
       def to_csv_table: (**untyped options) -> ::CSV::Table[::CSV::Row]
-
-      def to_csv_document: (**untyped options) -> Document
     end
   end
 end
