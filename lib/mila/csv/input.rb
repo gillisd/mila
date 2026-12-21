@@ -17,6 +17,7 @@ module Mila
       # Returns the input that reads `source`, by default as hashes keyed by the header line's names as symbols.
       def self.for(source, **options)
         options = { headers: true, **options }
+        options = { skip_blanks: true, **options } if options[:headers]
         options = { header_converters: SYMBOL_HEADER, **options } if options[:headers] == true
         new(source:, options: Conversion.guard_options(options))
       end
@@ -33,7 +34,7 @@ module Mila
         open_csv do
           rows = it.each
           while (row = read_next(rows))
-            yield options[:headers] ? build_record(row, names: it.headers) : row
+            yield options[:headers] ? build_record(row, csv: it) : row
           end
         end
         self
@@ -88,16 +89,35 @@ module Mila
         end
       end
 
-      # Returns the row as a hash keyed by the header line's `names`, raising when a field would be left out.
-      def build_record(row, names:)
-        raise Error, "row #{row.fields.inspect} has more fields than there are headers" if row.size > names.size
-
+      # Returns the `row` that `csv` just read as a hash keyed by its header, raising when a field would be left out.
+      def build_record(row, csv:)
+        verify_width(row, csv:)
         record = row.to_h
         return record if record.size == row.size
 
-        repeated = names.tally.find { |_, count| count > 1 }.first
+        repeated = csv.headers.tally.find { |_, count| count > 1 }.first
         named = repeated.nil? ? "line has more than one empty name" : "names #{repeated.inspect} more than once"
         raise Error, "the header #{named}; read with headers: false to keep every field"
+      end
+
+      # Raises unless the row has one field for each header. `CSV` fills a short row up with nils, so only the text
+      # of a row ending in nil tells whether that field was there.
+      def verify_width(row, csv:)
+        width = csv.headers.size
+        raise Error, "row #{row.fields.inspect} has more fields than there are headers" if row.size > width
+        return if row.header_row? || !row[-1].nil?
+
+        fields = split_fields(csv)
+        return if [fields.size, 1].max == width
+
+        raise Error, "row #{fields.inspect} has fewer fields than there are headers; " \
+                     "read with headers: false to keep ragged rows"
+      end
+
+      # Returns the fields of the line `csv` just read, as written.
+      def split_fields(csv)
+        dialect = options.slice(:col_sep, :quote_char, :liberal_parsing, :strip)
+        ::CSV.parse_line(csv.line, **dialect, row_sep: csv.row_sep).to_a
       end
     end
     private_constant :Input
