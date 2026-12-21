@@ -7,6 +7,7 @@ sources:
   repo_dir: gems
 path: ".gem_rbs_collection"
 gems:
+- name: date
 - name: erb
 - name: io-console
 - name: json
