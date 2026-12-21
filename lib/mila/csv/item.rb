@@ -83,8 +83,20 @@ module Mila
       def read_fields
         names = verify_names(read(NAME_SOURCES))
         values = read(VALUE_SOURCES)
+        reject_mismatch(names, values:)
         pairs = names.zip(values)
         verify_unique(pairs.flat_map { |name, value| flatten(value, under: name.to_sym) })
+      end
+
+      def reject_mismatch(names, values:)
+        return if names.size == values.size
+
+        counts = [count_out(names, noun: "field name"), count_out(values, noun: "value")]
+        raise Error, "item #{object.inspect} has #{counts.join(" but ")}"
+      end
+
+      def count_out(list, noun:)
+        "#{list.size} #{noun}#{"s" unless list.size == 1}"
       end
 
       def verify_unique(fields)

@@ -1,4 +1,5 @@
 require_relative "../../test_helper"
+require "csv"
 
 module Mila
   module CSV
@@ -9,6 +10,7 @@ module Mila
 
       Point = Struct.new(:x, :y)
       Pixel = Data.define(:x, :y)
+      Pairs = Data.define(:keys, :values)
 
       def row
         ::CSV::Row.new(["x", "y"], [1, 2])
@@ -116,6 +118,18 @@ module Mila
 
       def test_not_positional_for_csv_row
         refute_predicate Item.new(row), :positional?
+      end
+
+      def test_more_values_than_names_raises
+        pairs = Pairs.new([:a], [1, 2])
+
+        assert_equal "item #{pairs.inspect} has 1 field name but 2 values", error_from { Item.new(pairs) }.message
+      end
+
+      def test_fewer_values_than_names_raises
+        pairs = Pairs.new([:a, :b], [1])
+
+        assert_equal "item #{pairs.inspect} has 2 field names but 1 value", error_from { Item.new(pairs) }.message
       end
     end
   end
