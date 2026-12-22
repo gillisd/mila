@@ -29,8 +29,9 @@ module Mila
 
         def test_camelize_keys_with_lower
           expected = { firstName: "Rob", "lastName" => "X", 3 => { inner_key: [{ deep_key: 1 }] } }
+          camelized = @snake.camelize_keys(first_letter: :lower)
 
-          assert_equal expected, @snake.camelize_keys(first_letter: :lower)
+          assert_equal expected, camelized
         end
 
         def test_deep_underscore_keys
@@ -44,7 +45,9 @@ module Mila
         end
 
         def test_deep_camelize_keys_with_lower
-          assert_equal @camel, @snake.deep_camelize_keys(first_letter: :lower)
+          camelized = @snake.deep_camelize_keys(first_letter: :lower)
+
+          assert_equal @camel, camelized
         end
 
         def test_underscore_keys_does_not_mutate
@@ -55,8 +58,9 @@ module Mila
 
         def test_deep_underscore_keys_does_not_mutate
           @camel.deep_underscore_keys
+          nested = @camel[3]
 
-          assert_equal [:innerKey], @camel[3].keys
+          assert_equal [:innerKey], nested.keys
         end
 
         def test_camelize_keys_does_not_mutate
@@ -67,8 +71,9 @@ module Mila
 
         def test_deep_camelize_keys_does_not_mutate
           @snake.deep_camelize_keys
+          nested = @snake[3]
 
-          assert_equal [:inner_key], @snake[3].keys
+          assert_equal [:inner_key], nested.keys
         end
 
         def test_underscore_keys_bang_returns_the_receiver
@@ -83,8 +88,9 @@ module Mila
 
         def test_underscore_keys_bang_leaves_nested_keys_alone
           @camel.underscore_keys!
+          nested = @camel[3]
 
-          assert_equal [:innerKey], @camel[3].keys
+          assert_equal [:innerKey], nested.keys
         end
 
         def test_camelize_keys_bang_returns_the_receiver
@@ -99,8 +105,9 @@ module Mila
 
         def test_camelize_keys_bang_leaves_nested_keys_alone
           @snake.camelize_keys!
+          nested = @snake[3]
 
-          assert_equal [:inner_key], @snake[3].keys
+          assert_equal [:inner_key], nested.keys
         end
 
         def test_deep_underscore_keys_bang_returns_the_receiver
@@ -124,7 +131,9 @@ module Mila
         end
 
         def test_deep_camelize_keys_bang_with_lower_returns_the_receiver
-          assert_same @snake, @snake.deep_camelize_keys!(first_letter: :lower)
+          returned_hash = @snake.deep_camelize_keys!(first_letter: :lower)
+
+          assert_same @snake, returned_hash
         end
 
         def test_deep_camelize_keys_bang_converts_the_root
@@ -135,8 +144,9 @@ module Mila
 
         def test_deep_camelize_keys_bang_converts_nested_keys
           @snake.deep_camelize_keys!
+          nested = @snake[3]
 
-          assert_equal [:InnerKey], @snake[3].keys
+          assert_equal [:InnerKey], nested.keys
         end
 
         def test_camelize_keys_rejects_a_positional_option

@@ -32,23 +32,23 @@ module Mila
       # The private method that reads a fixture, for each file extension that is not read as text.
       #
       # ```
-      # Mila::Testing::Fixture::READERS[".jsonl"] # => :read_jsonl
+      # Mila::Testing::Fixture::READERS[".jsonl"] # => :read_json_lines
       # Mila::Testing::Fixture::READERS[".txt"]   # => nil
       # ```
       READERS = {
         ".json" => :read_json,
-        ".jsonl" => :read_jsonl,
+        ".jsonl" => :read_json_lines,
       }.freeze
 
       # The private method that reads a fixture, for each `format:` other than `:auto`.
       #
       # ```
-      # Mila::Testing::Fixture::FORMATS[:jsonl] # => :read_jsonl
+      # Mila::Testing::Fixture::FORMATS[:jsonl] # => :read_json_lines
       # ```
       FORMATS = {
         string: :read_text,
         json: :read_json,
-        jsonl: :read_jsonl,
+        jsonl: :read_json_lines,
       }.freeze
 
       def self.included(base) # :nodoc:
@@ -58,9 +58,11 @@ module Mila
       end
 
       def self.configured_fixtures_dir # :nodoc:
-        Testing.configuration.fixtures_dir
-      rescue Error
-        raise Error, "configure Mila::Testing with a test_dir before including #{name}"
+        begin
+          Testing.configuration.fixtures_dir
+        rescue Error
+          raise Error, "configure Mila::Testing with a test_dir before including #{name}"
+        end
       end
       private_class_method :configured_fixtures_dir
 
@@ -83,7 +85,10 @@ module Mila
       # load_fixture("broken.json")                    # => raises JSON::ParserError: "broken.json: .."
       # ```
       def load_fixture(name, format: :auto)
-        with_fixture(name) { read_fixture(inflate(it), format:) }
+        with_fixture(name) do
+          inflated = inflate(it)
+          read_fixture(inflated, format:)
+        end
       end
 
       # Opens a fixture, yields it as a FileProxy and returns what the block returns.
@@ -110,7 +115,8 @@ module Mila
       def read_fixture(io, format:)
         return read_auto(io) if format == :auto
 
-        send(FORMATS.fetch(format) { raise ArgumentError, "Unsupported output format: #{format.inspect}" }, io)
+        reader = FORMATS.fetch(format) { raise ArgumentError, "Unsupported output format: #{format.inspect}" }
+        send(reader, io)
       end
 
       def inflate(io)
@@ -118,14 +124,15 @@ module Mila
       end
 
       def read_auto(io)
-        send(READERS.fetch(io.extname.downcase, :read_text), io)
+        reader = READERS.fetch(io.extname.downcase, :read_text)
+        send(reader, io)
       end
 
       def read_text(io)
         io.content
       end
 
-      def read_jsonl(io)
+      def read_json_lines(io)
         io
           .each_line
           .with_index(1)
@@ -137,9 +144,13 @@ module Mila
       end
 
       def inflate_gzip(io)
-        InflatedFile.new(pathname: io.pathname.sub_ext(""), content: Zlib::GzipReader.wrap(io, &:read))
-      rescue Zlib::Error => e
-        raise e.class, "#{io.basename}: #{e.message}"
+        begin
+          pathname = io.pathname.sub_ext("")
+          content = Zlib::GzipReader.wrap(io, &:read)
+          InflatedFile.new(pathname:, content:)
+        rescue Zlib::Error => e
+          raise e.class, "#{io.basename}: #{e.message}"
+        end
       end
 
       def parse_json(text)
@@ -147,9 +158,11 @@ module Mila
       end
 
       def naming_json_failures(label)
-        yield
-      rescue ::JSON::ParserError => e
-        raise e.class, "#{label}: #{e.message}"
+        begin
+          yield
+        rescue ::JSON::ParserError => e
+          raise e.class, "#{label}: #{e.message}"
+        end
       end
     end
   end

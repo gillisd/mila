@@ -15,6 +15,7 @@ plugins:
   - rubocop-rspec
   - rubocop-performance
   - rubocop-rake
+  - kaizo
 
 AllCops:
   NewCops: enable
@@ -202,3 +203,27 @@ Style/DisableCopsWithinSourceCodeDirective:
 
 Lint/EmptyInPattern:
   Enabled: false
+
+Kaizo/KeywordArguments:
+  Enabled: true
+  Max: 2
+  AllowedMethods: []
+  AllowedPatterns: ["to_csv.*"]
+
+Kaizo/PositionalArguments:
+  Enabled: true
+  Max: 1
+  AllowedMethods: [refute_mock]
+  AllowedPatterns: []
+
+# pluck is Active Support's name for it.
+Kaizo/PluralCollectionName:
+  AllowedMethods: [pluck]
+
+Kaizo/TotalArguments:
+  Enabled: false
+
+Kaizo/NestedMethodCalls:
+  Enabled: true
+  Max: 0
+  AllowedMethods: []

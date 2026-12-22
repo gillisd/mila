@@ -10,6 +10,13 @@ module Mila
   module Benchmark
     extend self
 
+    IpsConfiguration = Data.define(:time, :warmup, :quiet) do
+      def initialize(time: 5, warmup: 2, quiet: false)
+        super
+      end
+    end
+    private_constant :IpsConfiguration
+
     # Times the block, prints the label with the measurement and returns the result of the block.
     #
     # ```
@@ -18,7 +25,9 @@ module Mila
     # ```
     def benchmark(label = "benchmark")
       result = nil
-      puts ::Benchmark.measure(label) { result = yield }.format("%n#{::Benchmark::FORMAT}")
+      measurement = ::Benchmark.measure(label) { result = yield }
+      formatted_measurement = measurement.format("%n#{::Benchmark::FORMAT}")
+      puts formatted_measurement
       result
     end
 
@@ -35,7 +44,8 @@ module Mila
     # # trial 2  0.000009   0.000000   0.000009 (  0.000010)
     # ```
     def compare(&block)
-      puts build_header(block)
+      header = build_header(block)
+      puts header
       report = ::Benchmark::Report.new(1, ::Benchmark::FORMAT)
       ledger = Ledger.new(report).tap { yield it }
       print_report(report)
@@ -57,11 +67,13 @@ module Mila
     #   x.report("sum") { (1..1_000).sum }
     # end
     # ```
-    def compare_ips(name: "", time: 5, warmup: 2, quiet: false, &block)
-      puts build_header(block)
+    def compare_ips(name: "", **options, &block)
+      configuration = IpsConfiguration.new(**options)
+      header = build_header(block)
+      puts header
       puts "Benchmarking #{name}" unless name.empty?
       require "benchmark/ips"
-      ::Benchmark.ips(time:, warmup:, quiet:) do
+      ::Benchmark.ips(configuration.to_h) do
         yield Lineup.new(it)
         it.compare!
       end
@@ -71,7 +83,11 @@ module Mila
 
     def print_report(report)
       print "#{" " * report.width}#{::Benchmark::CAPTION}"
-      report.list.each { print it.label.to_s.ljust(report.width), it.format(::Benchmark::FORMAT) }
+      report.list.each do
+        label = it.label.to_s.ljust(report.width)
+        measurement = it.format(::Benchmark::FORMAT)
+        print label, measurement
+      end
     end
 
     def build_header(block)

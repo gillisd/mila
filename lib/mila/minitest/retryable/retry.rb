@@ -98,13 +98,15 @@ module Mila
         private
 
         def rerun
-          @running = true
-          1.upto(max_retry_count) do
-            attempt(it)
-            break if @test.passed?
+          begin
+            @running = true
+            1.upto(max_retry_count) do
+              attempt(it)
+              break if @test.passed?
+            end
+          ensure
+            @running = false
           end
-        ensure
-          @running = false
         end
 
         def attempt(number)

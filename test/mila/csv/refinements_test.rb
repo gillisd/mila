@@ -5,7 +5,7 @@ module Mila
     class RefinementsTest < ::Minitest::Test
       parallelize_me!
 
-      using Refinements::Enumerable
+      using Mila::Refinements::CSV
 
       def records
         [{ name: "a", size: 1 }]
@@ -24,7 +24,9 @@ module Mila
       end
 
       def test_set_to_csv
-        assert_equal "name,size\na,1\n", Set.new(records).to_csv
+        unique_records = Set.new(records)
+
+        assert_equal "name,size\na,1\n", unique_records.to_csv
       end
 
       def test_to_csv_writes_a_flat_array_as_one_line

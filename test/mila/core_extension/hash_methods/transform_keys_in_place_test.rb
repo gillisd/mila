@@ -93,8 +93,9 @@ module Mila
         end
 
         def test_deep_transform_keys_bang_converts_equal_nested_hashes_separately
-          assert_equal({ "a" => { "b" => 1 }, "c" => { "b" => 1 } },
-                       { a: { b: 1 }, c: { b: 1 } }.deep_transform_keys!(&:to_s))
+          converted = { a: { b: 1 }, c: { b: 1 } }.deep_transform_keys!(&:to_s)
+
+          assert_equal({ "a" => { "b" => 1 }, "c" => { "b" => 1 } }, converted)
         end
 
         def test_deep_transform_keys_bang_passes_basic_objects_through
@@ -155,7 +156,10 @@ module Mila
 
           assert_raises(ArgumentError) do
             hash.deep_transform_keys! do
-              hash[:a] = hash.delete(:a) if it == :a
+              if it == :a
+                value = hash.delete(:a)
+                hash[:a] = value
+              end
               it.to_s
             end
           end

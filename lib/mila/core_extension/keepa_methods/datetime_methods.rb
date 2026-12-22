@@ -1,6 +1,6 @@
 module Mila
   module CoreExtension
-    module Keepa
+    module KeepaMethods
       # DateTimeMethods are the methods that `using Mila::Refinements::Keepa` adds to `DateTime`.
       #
       # ```

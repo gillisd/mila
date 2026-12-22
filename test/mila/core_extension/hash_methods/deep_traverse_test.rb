@@ -33,15 +33,19 @@ module Mila
         end
 
         def test_deep_traverse_path_digs_to_the_value
-          found = @hash.deep_traverse.map { |_key, value, path, _parent| value.equal?(@hash.dig(*path)) }
+          found = @hash.deep_traverse.map do |_key, value, path, _parent|
+            dug_value = @hash.dig(*path)
+            value.equal?(dug_value)
+          end
 
           assert_equal [true] * 7, found
         end
 
         def test_deep_traverse_yields_a_fresh_path_each_time
           paths = @hash.deep_traverse.map { |_key, _value, path, _parent| path }
+          unique_paths = paths.uniq(&:object_id)
 
-          assert_equal paths.size, paths.uniq(&:object_id).size
+          assert_equal paths.size, unique_paths.size
         end
 
         def test_deep_traverse_returns_self_with_a_block

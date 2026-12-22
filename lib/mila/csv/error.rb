@@ -1,13 +1,12 @@
 module Mila
   module CSV
-    # Raised when a collection cannot be written as CSV.
+    # Raised when data cannot be written as CSV, or CSV cannot be read into records.
     #
     # ```
-    # begin
-    #   Mila::CSV::Document.for([{}]).to_s
-    # rescue Mila::CSV::Error => e
-    #   e.message # => "first item {} has no fields to use as columns"
-    # end
+    # [{}].to_csv # => raises Mila::CSV::Error, "first item {} has no fields to use as columns"
+    #
+    # "a,a\n1,2\n".each_csv_record.to_a
+    # # => raises Mila::CSV::Error, "the header names :a more than once; read with headers: false to keep every field"
     #
     # Mila::CSV::Error.superclass # => Mila::Error
     # ```

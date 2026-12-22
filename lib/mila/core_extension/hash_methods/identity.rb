@@ -21,7 +21,8 @@ module Mila
         # ```
         def self.record(object)
           Branch.list_from(object).each_with_object({}.compare_by_identity) do |branch, recorded|
-            recorded[branch] = take_contents(branch)
+            contents = take_contents(branch)
+            recorded[branch] = contents
           end
         end
 
@@ -31,7 +32,10 @@ module Mila
         # Identity.verify_unchanged(Identity.record({ a: 1 })) # => nil
         # ```
         def self.verify_unchanged(recorded)
-          unchanged = recorded.all? { |branch, contents| matches_contents?(take_contents(branch), contents:) }
+          unchanged = recorded.all? do |branch, contents|
+            current = take_contents(branch)
+            matches_contents?(current, contents:)
+          end
           raise ArgumentError, "the block changed a hash or array it is transforming" unless unchanged
         end
 

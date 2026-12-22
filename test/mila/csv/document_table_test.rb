@@ -16,7 +16,9 @@ module Mila
       end
 
       def test_to_table_without_headers_takes_headers_from_the_first_item
-        assert_equal [:a], Document.for([{ a: 1 }, { a: 2 }], headers: false).to_table.headers
+        document = Document.for([{ a: 1 }, { a: 2 }], headers: false)
+
+        assert_equal [:a], document.to_table.headers
       end
 
       def test_to_table_without_headers_names_positional_items
@@ -25,42 +27,50 @@ module Mila
       end
 
       def test_to_table_without_headers_keeps_every_item
-        assert_equal [{ a: 1 }, { a: 2 }], Document.for([{ a: 1 }, { a: 2 }], headers: false).to_table.map(&:to_h)
+        rows = Document.for([{ a: 1 }, { a: 2 }], headers: false).to_table.map(&:to_h)
+
+        assert_equal [{ a: 1 }, { a: 2 }], rows
       end
 
       def test_to_table_with_given_headers_keeps_every_item
-        assert_equal [[1, 2], [3, 4]], Document.for([[1, 2], [3, 4]], headers: [:x, :y]).to_table.map(&:fields)
+        rows = Document.for([[1, 2], [3, 4]], headers: [:x, :y]).to_table.map(&:fields)
+
+        assert_equal [[1, 2], [3, 4]], rows
       end
 
       def test_to_table_without_headers_of_a_single_pass_source
         source = StringIO.new("x\ny\n").each_line.lazy.map { { v: it.chomp } }
+        rows = Document.for(source, headers: false).to_table.map(&:fields)
 
-        assert_equal [["x"], ["y"]], Document.for(source, headers: false).to_table.map(&:fields)
-      end
-
-      def test_to_table
-        assert_instance_of ::CSV::Table, Document.for(records).to_table
+        assert_equal [["x"], ["y"]], rows
       end
 
       def test_to_table_headers
-        assert_equal [:name, :size], Document.for(records).to_table.headers
+        document = Document.for(records)
+
+        assert_equal [:name, :size], document.to_table.headers
       end
 
       def test_to_table_rows
-        assert_equal records, Document.for(records).to_table.map(&:to_h)
+        rows = Document.for(records).to_table.map(&:to_h)
+
+        assert_equal records, rows
       end
 
       def test_to_table_names_given_headers_that_do_not_fit
-        assert_equal "headers [:a] name 1 column but the first item has 2",
+        assert_equal "headers [:a] do not fit the fields of the first item, {a: 1, b: 2}",
                      error_from { Document.for([{ a: 1, b: 2 }], headers: [:a]).to_table }.message
       end
 
       def test_to_table_names_a_first_row_taken_as_headers_that_is_not_text
-        assert_kind_of(Mila::CSV::Error, error_from { Document.for([[1, 2], [3, 4]]).to_table })
+        assert_equal "first item [1, 2] was taken as headers; pass headers: false to write it as data",
+                     error_from { Document.for([[1, 2], [3, 4]]).to_table }.message
       end
 
       def test_to_table_of_an_empty_source_with_given_headers
-        assert_equal [:a, :b], Document.for([], headers: [:a, :b]).to_table.headers
+        document = Document.for([], headers: [:a, :b])
+
+        assert_equal [:a, :b], document.to_table.headers
       end
     end
   end

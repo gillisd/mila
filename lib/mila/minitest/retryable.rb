@@ -117,7 +117,8 @@ module Mila
             raise ArgumentError, "retry_up_to must precede a test, not #{method_name}"
           end
 
-          retry_specifications << RetrySpecification.new(method_name:, max_retry_count:)
+          retry_specification = RetrySpecification.new(method_name:, max_retry_count:)
+          retry_specifications << retry_specification
         end
 
         # Returns the retry specification of a test, or `nil` when the test is not retried.

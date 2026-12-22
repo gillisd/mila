@@ -48,12 +48,19 @@ module Mila
 
         def rebuild_keys(object)
           case object
-          when ::Hash
-            @snapshots.fetch(object).each_with_object(build_empty(@snapshots.fetch(object))) do |(key, value), copy|
-              copy[@block.call(key)] = rebuild_keys(value)
-            end
+          when ::Hash then rebuild_hash_keys(object)
           when ::Array then @snapshots.fetch(object).map { rebuild_keys(it) }
           else object
+          end
+        end
+
+        def rebuild_hash_keys(hash)
+          snapshot = @snapshots.fetch(hash)
+          empty = build_empty(snapshot)
+          snapshot.each_with_object(empty) do |(key, value), copy|
+            converted_key = @block.call(key)
+            rebuilt_value = rebuild_keys(value)
+            copy[converted_key] = rebuilt_value
           end
         end
 
@@ -67,7 +74,10 @@ module Mila
 
         def build_empty(hash)
           hash.class.allocate.tap do |copy|
-            hash.instance_variables.each { copy.instance_variable_set(it, hash.instance_variable_get(it)) }
+            hash.instance_variables.each do
+              value = hash.instance_variable_get(it)
+              copy.instance_variable_set(it, value)
+            end
             copy.default = hash.default
             copy.default_proc = hash.default_proc if hash.default_proc
           end

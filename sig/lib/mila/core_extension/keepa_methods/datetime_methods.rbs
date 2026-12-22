@@ -1,6 +1,6 @@
 module Mila
   module CoreExtension
-    module Keepa
+    module KeepaMethods
       module DateTimeMethods
         module InstanceMethods
           def to_keepa_minute: () -> Integer
@@ -15,7 +15,7 @@ module Mila
 end
 
 class DateTime
-  include Mila::CoreExtension::Keepa::DateTimeMethods::InstanceMethods
+  include Mila::CoreExtension::KeepaMethods::DateTimeMethods::InstanceMethods
 
-  extend Mila::CoreExtension::Keepa::DateTimeMethods::ClassMethods
+  extend Mila::CoreExtension::KeepaMethods::DateTimeMethods::ClassMethods
 end

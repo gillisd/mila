@@ -12,17 +12,22 @@ module Mila
       end
 
       def test_self_from_keepa
-        assert_equal [Sample.new(1, 10), Sample.new(2, 20)], subject.samples
+        expected_samples = [Sample.new(1, 10), Sample.new(2, 20)]
+
+        assert_equal expected_samples, subject.samples
       end
 
       def test_self_from_keepa_with_type
         history = History.from_keepa([1, 10, 100, 2, 20, 200], sample_class: ShippedSample)
+        expected_samples = [ShippedSample.new(1, 10, 100), ShippedSample.new(2, 20, 200)]
 
-        assert_equal [ShippedSample.new(1, 10, 100), ShippedSample.new(2, 20, 200)], history.samples
+        assert_equal expected_samples, history.samples
       end
 
       def test_self_from_keepa_of_untracked_value
-        assert_empty History.from_keepa(nil).samples
+        untracked_history = History.from_keepa(nil)
+
+        assert_empty untracked_history.samples
       end
 
       def test_self_from_keepa_names_a_row_of_the_wrong_length
@@ -40,7 +45,9 @@ module Mila
       end
 
       def test_each
-        assert_equal [10, 20], subject.map(&:value)
+        values = subject.map(&:value)
+
+        assert_equal [10, 20], values
       end
 
       def test_each_without_block
@@ -48,7 +55,10 @@ module Mila
       end
 
       def test_is_enumerable
-        assert_equal Sample.new(2, 20), subject.max_by(&:value)
+        expected_sample = Sample.new(2, 20)
+        largest_sample = subject.max_by(&:value)
+
+        assert_equal expected_sample, largest_sample
       end
     end
   end

@@ -7,12 +7,13 @@ module Mila
 
       attr_reader stderr: String?
 
-      def self.from_status: (Process::Status status, command: String, stderr: String, stdout: String) -> CommandError
       def self.from_spawn: (SystemCallError error, command: String) -> CommandError
+
+      def self.wrap_spawn_failure: [T] (String command) { () -> T } -> T
 
       def initialize: (?String? message, ?command: String?, ?status: Process::Status?, ?stdout: String?, ?stderr: String?) -> void
     end
 
-    def self?.capture: (_ToS cmd, *_ToS args, ?stdin_data: _ToS) -> String
+    def self?.capture: (string cmd, *string args, ?stdin_data: string) -> String
   end
 end

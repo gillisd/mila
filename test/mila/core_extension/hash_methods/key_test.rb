@@ -9,55 +9,81 @@ module Mila
         include Support::Rescue
 
         def test_underscore_keeps_a_symbol_a_symbol
-          assert_equal :first_name, Key.underscore(:firstName)
+          underscored_key = Key.underscore(:firstName)
+
+          assert_equal :first_name, underscored_key
         end
 
         def test_underscore_keeps_a_string_a_string
-          assert_equal "last_name", Key.underscore("lastName")
+          underscored_key = Key.underscore("lastName")
+
+          assert_equal "last_name", underscored_key
         end
 
         def test_underscore_leaves_other_keys_alone
-          assert_equal 3, Key.underscore(3)
+          underscored_key = Key.underscore(3)
+
+          assert_equal 3, underscored_key
         end
 
         def test_underscore_leaves_array_keys_alone
-          assert_equal [], Key.underscore([])
+          underscored_key = Key.underscore([])
+
+          assert_equal [], underscored_key
         end
 
         def test_camelize_defaults_to_upper
-          assert_equal :FirstName, Key.camelize(:first_name)
+          camelized_key = Key.camelize(:first_name)
+
+          assert_equal :FirstName, camelized_key
         end
 
         def test_camelize_keeps_a_string_a_string
-          assert_equal "LastName", Key.camelize("last_name")
+          camelized_key = Key.camelize("last_name")
+
+          assert_equal "LastName", camelized_key
         end
 
         def test_camelize_with_lower_keeps_a_symbol_a_symbol
-          assert_equal :firstName, Key.camelize(:first_name, first_letter: :lower)
+          camelized_key = Key.camelize(:first_name, first_letter: :lower)
+
+          assert_equal :firstName, camelized_key
         end
 
         def test_camelize_with_lower_keeps_a_string_a_string
-          assert_equal "lastName", Key.camelize("last_name", first_letter: :lower)
+          camelized_key = Key.camelize("last_name", first_letter: :lower)
+
+          assert_equal "lastName", camelized_key
         end
 
         def test_camelize_leaves_other_keys_alone
-          assert_equal 3, Key.camelize(3)
+          camelized_key = Key.camelize(3)
+
+          assert_equal 3, camelized_key
         end
 
         def test_symbolize_a_string
-          assert_equal :first_name, Key.symbolize("first_name")
+          symbolized_key = Key.symbolize("first_name")
+
+          assert_equal :first_name, symbolized_key
         end
 
         def test_symbolize_a_symbol
-          assert_equal :first_name, Key.symbolize(:first_name)
+          symbolized_key = Key.symbolize(:first_name)
+
+          assert_equal :first_name, symbolized_key
         end
 
         def test_symbolize_leaves_an_integer_alone
-          assert_equal 3, Key.symbolize(3)
+          symbolized_key = Key.symbolize(3)
+
+          assert_equal 3, symbolized_key
         end
 
         def test_symbolize_leaves_an_array_alone
-          assert_equal [], Key.symbolize([])
+          symbolized_key = Key.symbolize([])
+
+          assert_equal [], symbolized_key
         end
 
         def test_camelize_rejects_a_bad_first_letter_for_any_key

@@ -97,7 +97,8 @@ module Mila
 
           lineage.enter(child, key:)
           listed[child] = true
-          stack.push([child, list_children(child)])
+          grandchildren = list_children(child)
+          stack.push([child, grandchildren])
         end
 
         def self.list_children(object)

@@ -14,11 +14,13 @@ module Mila
         @mock.expect(:call, true)
       end
 
-      def refutation(mock, msg = nil)
-        refute_mock mock, msg
-        nil
-      rescue ::Minitest::Assertion => e
-        e
+      def capture_refutation_of(mock, message: nil)
+        begin
+          refute_mock mock, message
+          nil
+        rescue ::Minitest::Assertion => e
+          e
+        end
       end
 
       alias tally assertions
@@ -48,29 +50,34 @@ module Mila
 
       def test_refute_mock_fails_when_all_expectations_met
         @mock.call
+        failure = capture_refutation_of(@mock)
 
-        assert_instance_of ::Minitest::Assertion, refutation(@mock)
+        assert_instance_of ::Minitest::Assertion, failure
       end
 
       def test_refute_mock_failure_message
         @mock.call
+        failure = capture_refutation_of(@mock)
 
-        assert_equal "Expected mock to have unmet expectations, but all were met.", refutation(@mock).message
+        assert_equal "Expected mock to have unmet expectations, but all were met.", failure.message
       end
 
       def test_refute_mock_prepends_custom_message
         @mock.call
+        failure = capture_refutation_of(@mock, message: "should skip call")
 
-        assert_match(/\Ashould skip call\.\n/, refutation(@mock, "should skip call").message)
+        assert_match(/\Ashould skip call\.\n/, failure.message)
       end
 
       def test_refute_mock_fails_on_empty_mock
-        assert_instance_of ::Minitest::Assertion, refutation(::Minitest::Mock.new)
+        failure = capture_refutation_of(::Minitest::Mock.new)
+
+        assert_instance_of ::Minitest::Assertion, failure
       end
 
       def test_refute_mock_counts_one_assertion
         before = tally
-        refutation(@mock)
+        capture_refutation_of(@mock)
 
         assert_equal before + 1, tally
       end

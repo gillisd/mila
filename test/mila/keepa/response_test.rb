@@ -26,7 +26,9 @@ module Mila
       end
 
       def test_self_parse_reads_the_timestamp_in_milliseconds
-        assert_equal 1_796_558_400_000, Response.parse('{"timestamp":1796558400000,"products":[]}').timestamp_ms
+        response = Response.parse('{"timestamp":1796558400000,"products":[]}')
+
+        assert_equal 1_796_558_400_000, response.timestamp_ms
       end
 
       def test_self_parse_underscores_the_keys
@@ -80,7 +82,9 @@ module Mila
       end
 
       def test_self_parse_ignores_a_null_error
-        assert_equal [], Response.parse('{"error":null,"products":[]}').products
+        response = Response.parse('{"error":null,"products":[]}')
+
+        assert_equal [], response.products
       end
 
       def test_self_parse_raises_the_error_keepa_sends
@@ -102,11 +106,15 @@ module Mila
       end
 
       def test_self_parse_ignores_unknown_keys
-        assert_equal 3, Response.parse('{"products": [], "tokensLeft": 3, "brandNewKey": 1}').tokens_left
+        response = Response.parse('{"products": [], "tokensLeft": 3, "brandNewKey": 1}')
+
+        assert_equal 3, response.tokens_left
       end
 
       def test_self_parse_leaves_missing_keys_nil
-        assert_nil Response.parse('{"products": []}').tokens_left
+        response = Response.parse('{"products": []}')
+
+        assert_nil response.tokens_left
       end
 
       def test_error_is_a_mila_error

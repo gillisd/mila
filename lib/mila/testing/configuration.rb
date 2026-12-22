@@ -211,9 +211,11 @@ module Mila
       end
 
       def tests
-        FRAMEWORKS.fetch(framework).call
-      rescue NameError
-        raise Error, "#{framework} is not loaded; require it before configuring Mila::Testing"
+        begin
+          FRAMEWORKS.fetch(framework).call
+        rescue NameError
+          raise Error, "#{framework} is not loaded; require it before configuring Mila::Testing"
+        end
       end
     end
   end

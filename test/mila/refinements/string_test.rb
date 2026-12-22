@@ -50,7 +50,9 @@ module Mila
       end
 
       def test_camelize_lower
-        assert_equal "camelCaseString", "camel_case_string".camelize(first_letter: :lower)
+        camelized = "camel_case_string".camelize(first_letter: :lower)
+
+        assert_equal "camelCaseString", camelized
       end
 
       def test_camelize_slash_to_module_separator
@@ -90,7 +92,9 @@ module Mila
       end
 
       def test_to_pathname
-        assert_equal ::Pathname.new("/tmp/file.txt"), "/tmp/file.txt".to_pathname
+        expected_path = ::Pathname.new("/tmp/file.txt")
+
+        assert_equal expected_path, "/tmp/file.txt".to_pathname
       end
 
       def test_parse_json

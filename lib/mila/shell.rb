@@ -1,3 +1,4 @@
+require "forwardable"
 require "open3"
 
 module Mila
@@ -48,32 +49,53 @@ module Mila
     # ```
     #
     class CommandError < Error
-      attr_reader :command, :status, :stdout, :stderr
+      # Outcome is what a command that ran, or failed to start, left behind.
+      Outcome = Data.define(:command, :status, :stdout, :stderr) do
+        def initialize(command: nil, status: nil, stdout: nil, stderr: nil)
+          super
+        end
 
-      def self.from_status(status, command:, stderr:, stdout:)
-        detail = stderr.strip
-        message = "#{command} #{describe(status)}"
-        message += ": #{detail}" unless detail.empty?
-        new(message, command:, status:, stdout:, stderr:)
+        def to_s
+          detail = stderr.scrub.strip
+          ending = "#{command} #{describe_status}"
+          detail.empty? ? ending : "#{ending}: #{detail}"
+        end
+
+        private
+
+        def describe_status
+          return "was killed by signal #{status.termsig}" if status.signaled?
+
+          "exited with status #{status.exitstatus}"
+        end
       end
+      private_constant :Outcome
 
-      def self.describe(status)
-        return "was killed by signal #{status.termsig}" if status.signaled?
+      extend Forwardable
 
-        "exited with status #{status.exitstatus}"
+      delegate [:command, :status, :stdout, :stderr] => :@outcome
+
+      def self.from_exit(**outcome)
+        message = Outcome.new(**outcome).to_s
+        new(message, **outcome)
       end
-      private_class_method :describe
 
       def self.from_spawn(error, command:)
         new("#{command} could not be run: #{error.message}", command:)
       end
 
-      def initialize(message = nil, command: nil, status: nil, stdout: nil, stderr: nil)
+      def self.wrap_spawn_failure(command)
+        begin
+          yield
+        rescue SystemCallError => e
+          spawn_error = from_spawn(e, command:)
+          raise spawn_error
+        end
+      end
+
+      def initialize(message = nil, **outcome)
         super(message)
-        @command = command
-        @status = status
-        @stdout = stdout
-        @stderr = stderr
+        @outcome = Outcome.new(**outcome)
       end
     end
 
@@ -94,13 +116,14 @@ module Mila
       raise ArgumentError, "capture needs a command" if cmd.to_s.empty?
 
       command = [cmd, *args].join(" ")
-      stdout, stderr, status = Open3.capture3(cmd.to_s, *args.map(&:to_s), stdin_data: stdin_data.to_s)
-
+      arguments = args.map(&:to_s)
+      stdout, stderr, status = CommandError.wrap_spawn_failure(command) do
+        Open3.capture3(cmd.to_s, *arguments, stdin_data: stdin_data.to_s)
+      end
       return stdout if status.success?
 
-      raise CommandError.from_status(status, command:, stderr:, stdout:)
-    rescue SystemCallError => e
-      raise CommandError.from_spawn(e, command:)
+      exit_error = CommandError.from_exit(command:, status:, stdout:, stderr:)
+      raise exit_error
     end
   end
 end

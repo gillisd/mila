@@ -22,7 +22,9 @@ module Mila
         end
 
         def test_deep_merge
-          assert_equal @merged, @hash1.deep_merge(@hash2)
+          merged = @hash1.deep_merge(@hash2)
+
+          assert_equal @merged, merged
         end
 
         def test_deep_merge_bang
@@ -32,11 +34,15 @@ module Mila
         end
 
         def test_deep_merge_bang_returns_the_receiver
-          assert_same @hash1, @hash1.deep_merge!(@hash2)
+          returned_hash = @hash1.deep_merge!(@hash2)
+
+          assert_same @hash1, returned_hash
         end
 
         def test_deep_merge_with_block
-          assert_equal @merged_with_block, @hash1.deep_merge(@hash2) { |key, old, new| [key, old, new] }
+          merged = @hash1.deep_merge(@hash2) { |key, old, new| [key, old, new] }
+
+          assert_equal @merged_with_block, merged
         end
 
         def test_deep_merge_bang_with_block
@@ -46,7 +52,9 @@ module Mila
         end
 
         def test_deep_merge_with_falsey_values
-          assert_equal({ e: [:e, false, "e"] }, { e: false }.deep_merge({ e: "e" }) { |key, old, new| [key, old, new] })
+          merged = { e: false }.deep_merge({ e: "e" }) { |key, old, new| [key, old, new] }
+
+          assert_equal({ e: [:e, false, "e"] }, merged)
         end
 
         def test_deep_merge_bang_with_falsey_values
@@ -78,19 +86,27 @@ module Mila
         end
 
         def test_deep_merge_bang_with_a_frozen_nested_hash
-          assert_equal({ a: { b: 1, c: 2 } }, { a: { b: 1 }.freeze }.deep_merge!(a: { c: 2 }))
+          merged = { a: { b: 1 }.freeze }.deep_merge!(a: { c: 2 })
+
+          assert_equal({ a: { b: 1, c: 2 } }, merged)
         end
 
         def test_deep_merge_scalar_replaces_hash
-          assert_equal({ a: 1 }, { a: { b: 1 } }.deep_merge(a: 1))
+          merged = { a: { b: 1 } }.deep_merge(a: 1)
+
+          assert_equal({ a: 1 }, merged)
         end
 
         def test_deep_merge_hash_replaces_scalar
-          assert_equal({ a: { b: 1 } }, { a: 1 }.deep_merge(a: { b: 1 }))
+          merged = { a: 1 }.deep_merge(a: { b: 1 })
+
+          assert_equal({ a: { b: 1 } }, merged)
         end
 
         def test_deep_merge_block_settles_hash_against_scalar
-          assert_equal({ a: :settled }, { a: { b: 1 } }.deep_merge(a: 1) { :settled })
+          merged = { a: { b: 1 } }.deep_merge(a: 1) { :settled }
+
+          assert_equal({ a: :settled }, merged)
         end
 
         def test_deep_merge_refuses_nil
@@ -106,8 +122,9 @@ module Mila
         end
 
         def test_deep_merge_keeps_a_subclass
-          assert_instance_of Support::HashFixtures::SubclassedHash,
-                             Support::HashFixtures::SubclassedHash[a: 1].deep_merge(b: 2)
+          merged = Support::HashFixtures::SubclassedHash[a: 1].deep_merge(b: 2)
+
+          assert_instance_of Support::HashFixtures::SubclassedHash, merged
         end
 
         def test_deep_merge_keeps_the_default_proc

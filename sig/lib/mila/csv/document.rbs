@@ -13,17 +13,11 @@ module Mila
 
       def initialize: (source: ::Enumerable[untyped], headers: headers, options: Hash[Symbol, untyped]) -> void
 
-      def self.for: (::Enumerable[untyped] enum, ?headers: headers, **untyped options) -> instance
+      def self.for: (::Enumerable[untyped] source, ?headers: headers, **untyped options) -> instance
 
-      def col_sep: () -> String
+      def column_names: () -> Array[Symbol]
 
-      def with_headers: () -> instance
-
-      def header_values: () -> Array[Symbol]
-
-      def with_col_sep: (String char) -> instance
-
-      def write: (io io) -> ::CSV
+      def write: [T < io] (T io) -> T
 
       def to_table: () -> ::CSV::Table[::CSV::Row]
 

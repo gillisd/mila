@@ -1,0 +1,13 @@
+module Mila
+  module CSV
+    type record = Hash[Symbol | String, untyped] | Array[untyped]
+
+    module InputMethods
+      def each_csv_record: (**untyped options) { (record) -> void } -> self
+                         | (**untyped options) -> Enumerator::Lazy[record, void]
+
+      def each_tsv_record: (**untyped options) { (record) -> void } -> self
+                         | (**untyped options) -> Enumerator::Lazy[record, void]
+    end
+  end
+end

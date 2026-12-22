@@ -14,24 +14,45 @@ If bundler is not being used to manage dependencies, install the gem by executin
 
 ## Usage
 
-Everything is autoloaded, so `require "mila"` is all that is needed. Core extensions are refinements and only
-apply where they are activated with `using`.
+Everything is autoloaded, so `require "mila"` is all that is needed. Core extensions apply only where they are
+activated with `using`, or everywhere once their file under `mila/core_extension` is required, as with Active
+Support's `core_ext`. `require "mila/core_extension/all"` adds them all.
 
 ### CSV
 
+CSV that works like `to_json`: any hash or collection writes itself, and records stream in and out of any IO.
+
 ```ruby
-using Mila::CSV::Refinements::Enumerable
+require "mila/core_extension/csv" # adds the methods everywhere
+using Mila::Refinements::CSV      # or adds them only in this file
+
+{ id: 1, total: 20 }.to_csv              # => "id,total\n1,20\n"
+{ id: 1, buyer: { name: "Ada" } }.to_csv # => "id,buyer.name\n1,Ada\n"
+[1, 20].to_csv                           # => "1,20\n"
 
 orders = [{ id: 1, total: 20 }, { id: 2, total: 35 }]
 
-orders.to_csv                    # => "id,total\n1,20\n2,35\n"
-orders.to_tsv(headers: false)    # => "1\t20\n2\t35\n"
-orders.to_csv_table.headers      # => [:id, :total]
-orders.write_csv($stdout, headers: [:order, :amount])
+orders.to_csv                             # => "id,total\n1,20\n2,35\n"
+orders.to_tsv(headers: false)             # => "1\t20\n2\t35\n"
+orders.to_csv(headers: [:order, :amount]) # => "order,amount\n1,20\n2,35\n"
+orders.to_csv_table.headers               # => [:id, :total]
+orders.write_csv($stdout)
+
+"id,total\n1,20\n".each_csv_record.to_a      # => [{id: "1", total: "20"}]
+Pathname("orders.csv").each_csv_record.first # => {id: "1", total: "20"}
 ```
 
-Hashes, arrays, structs, data objects and CSV rows can all be written. Call `Mila::CSV.extend_core!` to add the
-same methods to every enumerable without `using`.
+Records stream lazily, one at a time, so a pipeline handles CSV the way mlr or gawk do:
+
+```ruby
+$stdin.each_csv_record
+      .select { it[:total].to_i > 10 }
+      .map { it.merge(tax: it[:total].to_i / 10) }
+      .write_csv($stdout)
+```
+
+Hashes, arrays, structs, data objects and CSV rows can all be written. In a Gemfile, `gem "mila", require:
+"mila/core_extension/csv"` adds the methods everywhere.
 
 ### Lockable
 
@@ -191,14 +212,15 @@ raises `ArgumentError` under `:rspec`, which has its own `subject`.
 
 ### Refinements
 
-| Refinement | Adds |
-| --- | --- |
-| `Mila::Refinements::String` | `camelize`, `underscore`, `dasherize`, `titleize`, `to_pathname`, `parse_json`, `increment_version` |
-| `Mila::Refinements::Hash` | Active Support's `symbolize_keys`, `stringify_keys`, `deep_merge`, `deep_dup`, `reverse_merge`, `deep_transform_keys` and `deep_transform_values` families, plus `deep_traverse`, `underscore_keys` and `camelize_keys` |
-| `Mila::Refinements::Enumerable` | `pluck`, on arrays, hashes, sets, enumerators and anything else that is `Enumerable` |
-| `Mila::Refinements::Pathname` | `Pathname#to_pathname`, `Pathname.home` |
-| `Mila::Refinements::JSON` | `JSON.parse_symbolized`, which parses with symbolized names |
-| `Mila::Refinements::Keepa` | `to_keepa_minute` and `at_keepa_minute` on `Time` and `DateTime` |
+| Refinement | Everywhere | Adds |
+| --- | --- | --- |
+| `Mila::Refinements::String` | `mila/core_extension/string` | `camelize`, `underscore`, `dasherize`, `titleize`, `to_pathname`, `parse_json`, `increment_version` |
+| `Mila::Refinements::Hash` | `mila/core_extension/hash` | Active Support's `symbolize_keys`, `stringify_keys`, `deep_merge`, `deep_dup`, `reverse_merge`, `deep_transform_keys` and `deep_transform_values` families, plus `deep_traverse`, `underscore_keys` and `camelize_keys` |
+| `Mila::Refinements::Enumerable` | `mila/core_extension/enumerable` | `pluck`, on arrays, hashes, sets, enumerators and anything else that is `Enumerable` |
+| `Mila::Refinements::Pathname` | `mila/core_extension/pathname` | `Pathname#to_pathname`, `Pathname.home` |
+| `Mila::Refinements::JSON` | `mila/core_extension/json` | `JSON.parse_symbolized`, which parses with symbolized names |
+| `Mila::Refinements::Keepa` | `mila/core_extension/keepa` | `to_keepa_minute` and `at_keepa_minute` on `Time` and `DateTime` |
+| `Mila::Refinements::CSV` | `mila/core_extension/csv` | `to_csv`, `to_tsv`, `write_csv`, `to_csv_table`, `to_csv_document` on collections, hashes, structs and data objects; `each_csv_record`, `each_tsv_record` on strings, IOs and paths |
 
 ```ruby
 using Mila::Refinements::Hash
@@ -207,8 +229,8 @@ using Mila::Refinements::Enumerable
 payload = { "userInfo" => { "firstName" => "Rob" } }.deep_underscore_keys.deep_symbolize_keys
 # => {user_info: {first_name: "Rob"}}
 
-payload.deep_merge(user_info: { age: 28 })        # => {user_info: {first_name: "Rob", age: 28}}
-payload.deep_camelize_keys(first_letter: :lower)  # => {userInfo: {firstName: "Rob"}}
+payload.deep_merge(user_info: { age: 28 })         # => {user_info: {first_name: "Rob", age: 28}}
+payload.deep_camelize_keys(first_letter: :lower)   # => {userInfo: {firstName: "Rob"}}
 payload.deep_traverse.map { |_, _, path, _| path } # => [[:user_info], [:user_info, :first_name]]
 
 [{ id: 1, name: "Rob" }, { id: 2, name: "Ann" }].pluck(:id)        # => [1, 2]

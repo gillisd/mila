@@ -27,7 +27,9 @@ module Mila
       end
 
       def test_subject_runs_in_the_test
-        assert_equal "HELLO", Greeting.new("hello").subject
+        greeting = Greeting.new("hello")
+
+        assert_equal "HELLO", greeting.subject
       end
 
       def test_subject_memoizes_nil
@@ -46,7 +48,9 @@ module Mila
       end
 
       def test_subject_is_per_instance
-        refute_same subject, self.class.new(name).subject
+        other_test = self.class.new(name)
+
+        refute_same subject, other_test.subject
       end
 
       def test_subject_without_a_block_raises_where_it_is_declared
@@ -57,8 +61,9 @@ module Mila
             subject
           end
         end
+        error = error_from(&declaration)
 
-        assert_equal "subject needs a block", error_from(&declaration).message
+        assert_equal "subject needs a block", error.message
       end
     end
   end

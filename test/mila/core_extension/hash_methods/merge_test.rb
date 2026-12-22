@@ -33,8 +33,9 @@ module Mila
           calls = 0
           merge = Merge.new { |_, own, theirs| (calls += 1) == 1 ? raise("once") : own + theirs }
           error_from { merge.merge_copy_of(source, with: other) }
+          merged = merge.merge_copy_of(source, with: other)
 
-          assert_equal({ a: { k: 3 } }, merge.merge_copy_of(source, with: other))
+          assert_equal({ a: { k: 3 } }, merged)
         end
 
         def test_merge_copy_of_keeps_its_trail_when_the_block_merges_again

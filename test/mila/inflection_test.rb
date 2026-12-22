@@ -42,19 +42,27 @@ module Mila
     end
 
     def test_camelize_defaults_to_upper
-      assert_equal "Capital", Inflection.camelize("capital")
+      camelized = Inflection.camelize("capital")
+
+      assert_equal "Capital", camelized
     end
 
     def test_camelize_upcases_the_first_letter
-      assert_equal "Capital", Inflection.camelize("capital", first_letter: :upper)
+      camelized = Inflection.camelize("capital", first_letter: :upper)
+
+      assert_equal "Capital", camelized
     end
 
     def test_camelize_with_lower_downcases_the_first_letter
-      assert_equal "capital", Inflection.camelize("Capital", first_letter: :lower)
+      camelized = Inflection.camelize("Capital", first_letter: :lower)
+
+      assert_equal "capital", camelized
     end
 
     def test_camelize_with_underscores
-      assert_equal "CamelCase", Inflection.camelize("Camel_Case")
+      camelized = Inflection.camelize("Camel_Case")
+
+      assert_equal "CamelCase", camelized
     end
 
     def test_camelize_with_invalid_first_letter_raises
@@ -100,7 +108,9 @@ module Mila
     end
 
     def test_underscore_converts_dashes
-      assert_equal "first_name", Inflection.underscore("first-name")
+      underscored = Inflection.underscore("first-name")
+
+      assert_equal "first_name", underscored
     end
   end
 end

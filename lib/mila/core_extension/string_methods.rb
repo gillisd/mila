@@ -87,7 +87,7 @@ module Mila
       # "1.2.9".increment_version    # => "1.2.10"
       # "2".increment_version        # => "3"
       # "1.2.010".increment_version  # => "1.2.11"
-      # "1.2.beta".increment_version # raises ArgumentError
+      # "1.2.beta".increment_version # => raises ArgumentError, "invalid value for Integer(): \"beta\""
       # ```
       def increment_version
         components = split(".")

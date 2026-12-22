@@ -47,7 +47,9 @@ module Mila
         end
 
         def test_deep_transform_keys_keeps_the_subclass
-          assert_instance_of SubclassedHash, SubclassedHash[a: 1].deep_transform_keys(&:to_s)
+          converted = SubclassedHash[a: 1].deep_transform_keys(&:to_s)
+
+          assert_instance_of SubclassedHash, converted
         end
 
         def test_deep_transform_keys_keeps_the_default
@@ -79,8 +81,9 @@ module Mila
 
         def test_deep_transform_keys_keeps_the_instance_variables_of_a_subclass
           hash = TaggedHash.new(:tag).merge!(a: 1)
+          converted = hash.deep_transform_keys(&:to_s)
 
-          assert_equal :tag, hash.deep_transform_keys(&:to_s).tag
+          assert_equal :tag, converted.tag
         end
 
         def test_deep_transform_keys_keeps_the_default_proc
@@ -100,8 +103,9 @@ module Mila
             inner.default = 0 if it == :x
             it
           end
+          converted_inner = converted[:b]
 
-          assert_equal 0, converted[:b].default
+          assert_equal 0, converted_inner.default
         end
       end
     end

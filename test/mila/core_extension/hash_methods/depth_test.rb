@@ -13,19 +13,27 @@ module Mila
         end
 
         def test_deep_merge_follows_shared_keys_deep_down
-          assert_instance_of ::Hash, nest.deep_merge(nest)
+          merged = nest.deep_merge(nest)
+
+          assert_instance_of ::Hash, merged
         end
 
         def test_deep_transform_values_reaches_deep_down
-          assert_instance_of ::Hash, nest.deep_transform_values(&:itself)
+          converted = nest.deep_transform_values(&:itself)
+
+          assert_instance_of ::Hash, converted
         end
 
         def test_deep_transform_values_bang_reaches_deep_down
-          assert_instance_of ::Hash, nest.deep_transform_values!(&:itself)
+          converted = nest.deep_transform_values!(&:itself)
+
+          assert_instance_of ::Hash, converted
         end
 
         def test_deep_transform_keys_reaches_deep_down
-          assert_instance_of ::Hash, nest.deep_transform_keys(&:itself)
+          converted = nest.deep_transform_keys(&:itself)
+
+          assert_instance_of ::Hash, converted
         end
 
         def test_deep_traverse_reaches_deep_down

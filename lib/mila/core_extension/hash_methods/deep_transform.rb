@@ -75,7 +75,10 @@ module Mila
 
         def self.verify_unfrozen(branches)
           frozen = branches.find(&:frozen?)
-          raise FrozenError.new("can't modify frozen #{frozen.class}: #{frozen.inspect}", receiver: frozen) if frozen
+          return unless frozen
+
+          frozen_error = FrozenError.new("can't modify frozen #{frozen.class}: #{frozen.inspect}", receiver: frozen)
+          raise frozen_error
         end
 
         def self.rename_keys(hash, keys:)
