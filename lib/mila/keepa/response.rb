@@ -50,7 +50,9 @@ module Mila
         raise ArgumentError, "#{string.inspect} must be a string" unless string.is_a?(String)
 
         case extract_payload(string)
-        in { error: } if error then raise ReportedError, describe_error(error, answer: string)
+        in { error: } if error
+          description = describe_error(error, answer: string)
+          raise ReportedError, description
         in { products: Array => products } => payload if products.all?(Flexor) then build payload
         in { products: Array => products }
           raise Error, "Keepa answered with a product that is not an object: #{products.grep_v(Flexor).first.inspect}"
@@ -77,7 +79,8 @@ module Mila
 
       def self.build(payload)
         fields = payload.keys.to_h { [it.to_s.underscore.to_sym, payload.public_send(it)] }
-        fields[:timestamp_ms] = fields.delete(:timestamp)
+        timestamp = fields.delete(:timestamp)
+        fields[:timestamp_ms] = timestamp
         new(**members.to_h { [it, fields[it]] })
       end
 

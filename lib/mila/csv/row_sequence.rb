@@ -16,12 +16,16 @@ module Mila
         first = @source.first(1)
         return @heading.given_names.to_a if first.empty?
 
-        build_form(Item.new(first.first)).column_names
+        first_item = Item.new(first.first)
+        build_form(first_item).column_names
       end
 
       def each(&)
         @form = nil
-        @source.each { |*values| add(Item.new(values.size == 1 ? values.first : values), &) }
+        @source.each do |*values|
+          item = Item.new(values.size == 1 ? values.first : values)
+          add(item, &)
+        end
         finish(&)
         self
       end

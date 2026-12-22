@@ -20,7 +20,10 @@ module Mila
           def run
             @runs += 1
             @assertions = 1
-            @failures << ::Minitest::Assertion.new("failure #{@runs}") unless @runs >= @passes_on
+            return if @runs >= @passes_on
+
+            failure = ::Minitest::Assertion.new("failure #{@runs}")
+            @failures << failure
           end
 
           def passed?
@@ -42,42 +45,65 @@ module Mila
         end
 
         def test_run_reruns_until_the_test_passes
-          assert_equal 2, retry_test(Flaky.new(passes_on: 2)).runs
+          flaky = Flaky.new(passes_on: 2)
+          retried_test = retry_test(flaky)
+
+          assert_equal 2, retried_test.runs
         end
 
         def test_run_clears_the_failures_of_a_passing_test
-          assert_empty retry_test(Flaky.new(passes_on: 2)).failures
+          flaky = Flaky.new(passes_on: 2)
+          retried_test = retry_test(flaky)
+
+          assert_empty retried_test.failures
         end
 
         def test_run_keeps_the_assertions_of_the_passing_attempt
-          assert_equal 1, retry_test(Flaky.new(passes_on: 2)).assertions
+          flaky = Flaky.new(passes_on: 2)
+          retried_test = retry_test(flaky)
+
+          assert_equal 1, retried_test.assertions
         end
 
         def test_run_stops_at_the_maximum
-          assert_equal 3, retry_test(Flaky.new(passes_on: 9)).runs
+          flaky = Flaky.new(passes_on: 9)
+          retried_test = retry_test(flaky)
+
+          assert_equal 3, retried_test.runs
         end
 
         def test_run_restores_the_first_failures
-          assert_equal ["first failure"], retry_test(Flaky.new(passes_on: 9)).failures.map(&:message)
+          flaky = Flaky.new(passes_on: 9)
+          failure_messages = retry_test(flaky).failures.map(&:message)
+
+          assert_equal ["first failure"], failure_messages
         end
 
         def test_run_restores_the_first_assertions
-          assert_equal 4, retry_test(Flaky.new(passes_on: 9)).assertions
+          flaky = Flaky.new(passes_on: 9)
+          retried_test = retry_test(flaky)
+
+          assert_equal 4, retried_test.assertions
         end
 
         def test_run_without_specification
-          assert_equal 1, retry_test(Flaky.new(passes_on: 2, max_retry_count: nil)).runs
+          flaky = Flaky.new(passes_on: 2, max_retry_count: nil)
+          retried_test = retry_test(flaky)
+
+          assert_equal 1, retried_test.runs
         end
 
         def test_run_announces_every_attempt
-          out, = capture_io { Retry.new(Flaky.new(passes_on: 9)).run }
+          flaky = Flaky.new(passes_on: 9)
+          out, = capture_io { Retry.new(flaky).run }
 
           assert_includes out, "#test_flaky failed: failure 2. Retrying. Attempt 2 of 2"
         end
 
         def test_run_announces_a_message_ending_in_a_period_with_one_period
           test = Flaky.new(passes_on: 9)
-          test.failures = [::Minitest::Assertion.new("Expected 1 to be success?.")]
+          failure = ::Minitest::Assertion.new("Expected 1 to be success?.")
+          test.failures = [failure]
           out, = capture_io { Retry.new(test).run }
 
           assert_includes out, "failed: Expected 1 to be success?. Retrying. Attempt 1 of 2"
@@ -85,15 +111,17 @@ module Mila
 
         def test_due
           test = Flaky.new(passes_on: 2)
+          test_retry = Retry.new(test)
 
-          assert_predicate Retry.new(test), :due?
+          assert_predicate test_retry, :due?
         end
 
         def test_due_for_passed_test
           test = Flaky.new(passes_on: 2)
           test.failures = []
+          test_retry = Retry.new(test)
 
-          refute_predicate Retry.new(test), :due?
+          refute_predicate test_retry, :due?
         end
 
         def test_due_for_skipped_test
@@ -105,8 +133,9 @@ module Mila
 
         def test_due_without_specification
           test = Flaky.new(passes_on: 2, max_retry_count: nil)
+          test_retry = Retry.new(test)
 
-          refute_predicate Retry.new(test), :due?
+          refute_predicate test_retry, :due?
         end
       end
     end

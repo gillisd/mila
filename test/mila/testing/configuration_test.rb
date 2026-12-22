@@ -26,8 +26,9 @@ module Mila
 
       def test_dir_is_a_pathname
         subject.test_dir = "/project/test"
+        expected_dir = Pathname("/project/test")
 
-        assert_equal Pathname("/project/test"), subject.test_dir
+        assert_equal expected_dir, subject.test_dir
       end
 
       def test_dir_is_expanded
@@ -46,32 +47,37 @@ module Mila
 
       def test_support_dir
         subject.test_dir = "/project/test"
+        expected_dir = Pathname("/project/test/support")
 
-        assert_equal Pathname("/project/test/support"), subject.support_dir
+        assert_equal expected_dir, subject.support_dir
       end
 
       def test_project_dir
         subject.test_dir = "/project/test"
+        expected_dir = Pathname("/project")
 
-        assert_equal Pathname("/project"), subject.project_dir
+        assert_equal expected_dir, subject.project_dir
       end
 
       def test_lib_dir
         subject.test_dir = "/project/test"
+        expected_dir = Pathname("/project/lib")
 
-        assert_equal Pathname("/project/lib"), subject.lib_dir
+        assert_equal expected_dir, subject.lib_dir
       end
 
       def test_fixtures_dir_defaults_to_support_fixtures
         subject.test_dir = "/project/test"
+        expected_dir = Pathname("/project/test/support/fixtures")
 
-        assert_equal Pathname("/project/test/support/fixtures"), subject.fixtures_dir
+        assert_equal expected_dir, subject.fixtures_dir
       end
 
       def test_fixtures_dir_writer
         subject.fixtures_dir = "/project/data"
+        expected_dir = Pathname("/project/data")
 
-        assert_equal Pathname("/project/data"), subject.fixtures_dir
+        assert_equal expected_dir, subject.fixtures_dir
       end
 
       def test_fixtures_dir_raises_until_configured
@@ -92,8 +98,9 @@ module Mila
 
       def test_include_helper_takes_fixture_under_rspec
         subject.framework = :rspec
+        included_helpers = subject.include_helper(:fixture)
 
-        assert_equal [Fixture], subject.include_helper(:fixture)
+        assert_equal [Fixture], included_helpers
       end
 
       def test_include_helper_rejects_unknown_helpers
@@ -105,8 +112,9 @@ module Mila
         subject.fixtures_dir = "/project/data"
         subject.include_helper :fixture
         subject.stub(:tests, tests) { Testing.stub(:configuration, subject) { subject.apply } }
+        expected_dir = Pathname("/project/data")
 
-        assert_equal Pathname("/project/data"), tests.new.fixtures_dir
+        assert_equal expected_dir, tests.new.fixtures_dir
       end
 
       def test_apply_includes_the_subject_helper

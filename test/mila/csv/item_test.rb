@@ -25,25 +25,34 @@ module Mila
       end
 
       def test_structured_of_hash
-        assert_predicate Item.new({ x: 1 }), :structured?
+        item = Item.new({ x: 1 })
+
+        assert_predicate item, :structured?
       end
 
       def test_structured_of_array
-        assert_predicate Item.new([1, 2]), :structured?
+        item = Item.new([1, 2])
+
+        assert_predicate item, :structured?
       end
 
       def test_structured_of_struct
         point = Point.new(1, 2)
+        item = Item.new(point)
 
-        assert_predicate Item.new(point), :structured?
+        assert_predicate item, :structured?
       end
 
       def test_structured_of_unsupported_item
-        refute_predicate Item.new(1), :structured?
+        item = Item.new(1)
+
+        refute_predicate item, :structured?
       end
 
       def test_field_names_of_hash
-        assert_equal [:x, :y], Item.new({ "x" => 1, y: 2 }).field_names
+        item = Item.new({ "x" => 1, y: 2 })
+
+        assert_equal [:x, :y], item.field_names
       end
 
       def test_field_names_names_field_names_that_are_not_text
@@ -52,19 +61,29 @@ module Mila
       end
 
       def test_field_names_of_array
-        assert_equal [:x, :y], Item.new(["x", "y"]).field_names
+        item = Item.new(["x", "y"])
+
+        assert_equal [:x, :y], item.field_names
       end
 
       def test_field_names_of_struct
-        assert_equal [:x, :y], Item.new(Point.new(1, 2)).field_names
+        point = Point.new(1, 2)
+        item = Item.new(point)
+
+        assert_equal [:x, :y], item.field_names
       end
 
       def test_field_names_of_data
-        assert_equal [:x, :y], Item.new(Pixel.new(1, 2)).field_names
+        pixel = Pixel.new(1, 2)
+        item = Item.new(pixel)
+
+        assert_equal [:x, :y], item.field_names
       end
 
       def test_field_names_of_csv_row
-        assert_equal [:x, :y], Item.new(row).field_names
+        item = Item.new(row)
+
+        assert_equal [:x, :y], item.field_names
       end
 
       def test_field_names_of_unsupported_item
@@ -72,39 +91,60 @@ module Mila
       end
 
       def test_values_of_hash
-        assert_equal [1, 2], Item.new({ x: 1, y: 2 }).values
+        item = Item.new({ x: 1, y: 2 })
+
+        assert_equal [1, 2], item.values
       end
 
       def test_values_of_array
-        assert_equal [1, 2], Item.new([1, 2]).values
+        item = Item.new([1, 2])
+
+        assert_equal [1, 2], item.values
       end
 
       def test_values_of_struct
-        assert_equal [1, 2], Item.new(Point.new(1, 2)).values
+        point = Point.new(1, 2)
+        item = Item.new(point)
+
+        assert_equal [1, 2], item.values
       end
 
       def test_values_of_data
-        assert_equal [1, 2], Item.new(Pixel.new(1, 2)).values
+        pixel = Pixel.new(1, 2)
+        item = Item.new(pixel)
+
+        assert_equal [1, 2], item.values
       end
 
       def test_values_of_csv_row
-        assert_equal [1, 2], Item.new(row).values
+        item = Item.new(row)
+
+        assert_equal [1, 2], item.values
       end
 
       def test_pick_values_of_hash
-        assert_equal [2, 1], Item.new({ x: 1, y: 2 }).pick_values(:y, :x)
+        values = Item.new({ x: 1, y: 2 }).pick_values(:y, :x)
+
+        assert_equal [2, 1], values
       end
 
       def test_pick_values_of_hash_with_string_keys
-        assert_equal [2, 1], Item.new({ "x" => 1, "y" => 2 }).pick_values(:y, :x)
+        values = Item.new({ "x" => 1, "y" => 2 }).pick_values(:y, :x)
+
+        assert_equal [2, 1], values
       end
 
       def test_pick_values_of_struct
-        assert_equal [2, 1], Item.new(Point.new(1, 2)).pick_values(:y, :x)
+        point = Point.new(1, 2)
+        values = Item.new(point).pick_values(:y, :x)
+
+        assert_equal [2, 1], values
       end
 
       def test_pick_values_of_a_missing_name
-        assert_equal [nil, 1], Item.new({ x: 1 }).pick_values(:y, :x)
+        values = Item.new({ x: 1 }).pick_values(:y, :x)
+
+        assert_equal [nil, 1], values
       end
 
       def test_values_names_an_unsupported_item
@@ -117,15 +157,21 @@ module Mila
       end
 
       def test_positional_for_array
-        assert_predicate Item.new([1, 2]), :positional?
+        item = Item.new([1, 2])
+
+        assert_predicate item, :positional?
       end
 
       def test_not_positional_for_hash
-        refute_predicate Item.new({ x: 1 }), :positional?
+        item = Item.new({ x: 1 })
+
+        refute_predicate item, :positional?
       end
 
       def test_not_positional_for_csv_row
-        refute_predicate Item.new(row), :positional?
+        item = Item.new(row)
+
+        refute_predicate item, :positional?
       end
 
       def test_more_values_than_names_raises
@@ -142,18 +188,23 @@ module Mila
 
       def test_data_with_a_member_called_values_keeps_every_member
         series = Data.define(:id, :values).new(1, [7, 8])
+        item = Item.new(series)
 
-        assert_equal [1, "[7,8]"], Item.new(series).values
+        assert_equal [1, "[7,8]"], item.values
       end
 
       def test_struct_with_a_member_called_headers_keeps_its_names
         response = Struct.new(:url, :headers).new("u", ["Accept", "Host"])
+        item = Item.new(response)
 
-        assert_equal [:url, :headers], Item.new(response).field_names
+        assert_equal [:url, :headers], item.field_names
       end
 
       def test_data_with_a_nil_member_called_keys_is_written
-        assert_equal ["u", nil], Item.new(Data.define(:name, :keys).new("u", nil)).values
+        record = Data.define(:name, :keys).new("u", nil)
+        item = Item.new(record)
+
+        assert_equal ["u", nil], item.values
       end
     end
   end

@@ -50,7 +50,8 @@ module Mila
         rescue MockExpectationError
           false
         end
-        refute verified, message(msg) { "Expected mock to have unmet expectations, but all were met" }
+        failure_message = message(msg) { "Expected mock to have unmet expectations, but all were met" }
+        refute verified, failure_message
       end
     end
   end

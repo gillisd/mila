@@ -25,8 +25,9 @@ module Mila
 
       def test_reads_a_file_with_given_headers
         path.write("1,2\n")
+        records = path.each_csv_record(headers: [:a, :b])
 
-        assert_equal [{ a: "1", b: "2" }], path.each_csv_record(headers: [:a, :b]).to_a
+        assert_equal [{ a: "1", b: "2" }], records.to_a
       end
 
       def test_reads_a_file_again

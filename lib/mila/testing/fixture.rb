@@ -85,7 +85,10 @@ module Mila
       # load_fixture("broken.json")                    # => raises JSON::ParserError: "broken.json: .."
       # ```
       def load_fixture(name, format: :auto)
-        with_fixture(name) { read_fixture(inflate(it), format:) }
+        with_fixture(name) do
+          inflated = inflate(it)
+          read_fixture(inflated, format:)
+        end
       end
 
       # Opens a fixture, yields it as a FileProxy and returns what the block returns.
@@ -112,7 +115,8 @@ module Mila
       def read_fixture(io, format:)
         return read_auto(io) if format == :auto
 
-        send(FORMATS.fetch(format) { raise ArgumentError, "Unsupported output format: #{format.inspect}" }, io)
+        reader = FORMATS.fetch(format) { raise ArgumentError, "Unsupported output format: #{format.inspect}" }
+        send(reader, io)
       end
 
       def inflate(io)
@@ -120,7 +124,8 @@ module Mila
       end
 
       def read_auto(io)
-        send(READERS.fetch(io.extname.downcase, :read_text), io)
+        reader = READERS.fetch(io.extname.downcase, :read_text)
+        send(reader, io)
       end
 
       def read_text(io)
@@ -140,7 +145,9 @@ module Mila
 
       def inflate_gzip(io)
         begin
-          InflatedFile.new(pathname: io.pathname.sub_ext(""), content: Zlib::GzipReader.wrap(io, &:read))
+          pathname = io.pathname.sub_ext("")
+          content = Zlib::GzipReader.wrap(io, &:read)
+          InflatedFile.new(pathname:, content:)
         rescue Zlib::Error => e
           raise e.class, "#{io.basename}: #{e.message}"
         end

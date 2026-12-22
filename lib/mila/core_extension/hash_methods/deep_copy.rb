@@ -51,7 +51,8 @@ module Mila
             @key = key
             copied_key = copy_key(key, from: hash)
             @key = key
-            result[copied_key] = copy(value)
+            copied_value = copy(value)
+            result[copied_key] = copied_value
           end
           result
         end

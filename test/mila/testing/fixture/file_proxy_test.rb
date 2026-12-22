@@ -19,7 +19,11 @@ module Mila
         end
 
         def test_content_reads_the_whole_file_after_a_read
-          with_subject { assert_equal "plain text\n", it.tap(&:read).content }
+          with_subject do
+            it.read
+
+            assert_equal "plain text\n", it.content
+          end
         end
 
         def test_pathname
@@ -31,7 +35,11 @@ module Mila
         end
 
         def test_delegates_pathname_methods_with_arguments
-          with_subject { assert_equal "note", it.basename(".txt").to_s }
+          with_subject do
+            basename = it.basename(".txt")
+
+            assert_equal "note", basename.to_s
+          end
         end
 
         def test_delegates_pathname_methods_with_blocks
@@ -43,7 +51,11 @@ module Mila
         end
 
         def test_read_continues_through_the_open_file
-          with_subject { assert_equal ["pla", "in t"], [it.read(3), it.read(4)] }
+          with_subject do
+            chunks = [it.read(3), it.read(4)]
+
+            assert_equal ["pla", "in t"], chunks
+          end
         end
 
         def test_delegates_file_methods

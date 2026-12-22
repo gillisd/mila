@@ -128,7 +128,8 @@ module Mila
       def reverse_merge!(other)
         Argument.verify_hash(other, name: :reverse_merge!)
 
-        replace(reverse_merge(other))
+        merged = reverse_merge(other)
+        replace(merged)
       end
 
       # Returns a new hash with every key converted by the block, including those of nested hashes and of

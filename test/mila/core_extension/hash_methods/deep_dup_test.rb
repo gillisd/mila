@@ -60,15 +60,17 @@ module Mila
         def test_object_inside_hash_is_duped
           object = Object.new
           { o: object }.deep_dup[:o].instance_variable_set(:@a, 1)
+          object_changed = object.instance_variable_defined?(:@a)
 
-          refute object.instance_variable_defined?(:@a)
+          refute object_changed
         end
 
         def test_object_inside_hash_dup_is_changed
           copy = { o: Object.new }.deep_dup
           copy[:o].instance_variable_set(:@a, 1)
+          copy_changed = copy[:o].instance_variable_defined?(:@a)
 
-          assert copy[:o].instance_variable_defined?(:@a)
+          assert copy_changed
         end
 
         def test_deep_dup_with_hash_class_key
@@ -139,11 +141,15 @@ module Mila
         end
 
         def test_hash_deep_dup_keeps_a_subclass
-          assert_instance_of Support::HashFixtures::SubclassedHash, Support::HashFixtures::SubclassedHash[a: 1].deep_dup
+          hash = Support::HashFixtures::SubclassedHash[a: 1]
+
+          assert_instance_of Support::HashFixtures::SubclassedHash, hash.deep_dup
         end
 
         def test_hash_deep_dup_keeps_instance_variables
-          assert_equal :tag, Support::HashFixtures::TaggedHash.new(:tag).merge!(a: 1).deep_dup.tag
+          hash = Support::HashFixtures::TaggedHash.new(:tag).merge!(a: 1)
+
+          assert_equal :tag, hash.deep_dup.tag
         end
 
         def test_hash_deep_dup_keeps_the_default

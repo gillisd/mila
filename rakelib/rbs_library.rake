@@ -41,7 +41,8 @@ class DependentProject
   def write_collection
     collection = YAML.load_file(ROOT / "rbs_collection.yaml").slice("sources", "path")
     collection["gems"] = [{ "name" => "rbs", "ignore" => true }]
-    (@dir / "rbs_collection.yaml").write(YAML.dump(collection))
+    yaml = YAML.dump(collection)
+    (@dir / "rbs_collection.yaml").write(yaml)
   end
 
   def run(*command)

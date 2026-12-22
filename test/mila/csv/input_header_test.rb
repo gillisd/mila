@@ -23,8 +23,9 @@ module Mila
       end
 
       def test_splits_string_headers_with_quote_char
-        assert_equal [{ "x,y" => "1", "z" => "2" }],
-                     "1,2\n".each_csv_record(headers: "'x,y',z", quote_char: "'").to_a
+        records = "1,2\n".each_csv_record(headers: "'x,y',z", quote_char: "'")
+
+        assert_equal [{ "x,y" => "1", "z" => "2" }], records.to_a
       end
 
       def test_keeps_dots_in_header_names

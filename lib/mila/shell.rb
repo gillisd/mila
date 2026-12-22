@@ -76,11 +76,21 @@ module Mila
       delegate [:command, :status, :stdout, :stderr] => :@outcome
 
       def self.from_exit(**outcome)
-        new(Outcome.new(**outcome).to_s, **outcome)
+        message = Outcome.new(**outcome).to_s
+        new(message, **outcome)
       end
 
       def self.from_spawn(error, command:)
         new("#{command} could not be run: #{error.message}", command:)
+      end
+
+      def self.wrap_spawn_failure(command)
+        begin
+          yield
+        rescue SystemCallError => e
+          spawn_error = from_spawn(e, command:)
+          raise spawn_error
+        end
       end
 
       def initialize(message = nil, **outcome)
@@ -106,14 +116,14 @@ module Mila
       raise ArgumentError, "capture needs a command" if cmd.to_s.empty?
 
       command = [cmd, *args].join(" ")
-      begin
-        stdout, stderr, status = Open3.capture3(cmd.to_s, *args.map(&:to_s), stdin_data: stdin_data.to_s)
-      rescue SystemCallError => e
-        raise CommandError.from_spawn(e, command:)
+      arguments = args.map(&:to_s)
+      stdout, stderr, status = CommandError.wrap_spawn_failure(command) do
+        Open3.capture3(cmd.to_s, *arguments, stdin_data: stdin_data.to_s)
       end
       return stdout if status.success?
 
-      raise CommandError.from_exit(command:, status:, stdout:, stderr:)
+      exit_error = CommandError.from_exit(command:, status:, stdout:, stderr:)
+      raise exit_error
     end
   end
 end

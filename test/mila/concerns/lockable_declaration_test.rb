@@ -113,8 +113,9 @@ module Mila
     def test_new_checks_the_triggers_once
       klass.lock_writer :total
       klass.new
+      instance = klass.stub(:ancestors, -> { raise "checked again" }) { klass.new }
 
-      assert_instance_of klass, klass.stub(:ancestors, -> { raise "checked again" }) { klass.new }
+      assert_instance_of klass, instance
     end
 
     def test_lock_writers_rejects_a_declaration_without_attributes
@@ -133,12 +134,16 @@ module Mila
       klass.lock_writer :total, on: :finalize!
       klass.define_method(:finalize!) { raise "declined" }
       order = klass.new.tap { |o| error_from { o.finalize! } }
+      order.total = 5
 
-      assert_equal 5, (order.total = 5)
+      assert_equal 5, order.total
     end
 
     def test_dup_of_a_locked_object_is_unlocked
-      assert_equal 5, (locked_order.dup.total = 5)
+      copy = locked_order.dup
+      copy.total = 5
+
+      assert_equal 5, copy.total
     end
 
     def test_clone_of_a_locked_object_stays_locked

@@ -26,15 +26,21 @@ module Mila
       end
 
       def test_to_csv_without_headers
-        assert_equal "a,1\n", subject.to_csv(headers: false)
+        csv = subject.to_csv(headers: false)
+
+        assert_equal "a,1\n", csv
       end
 
       def test_to_csv_with_options
-        assert_equal "name;size\na;1\n", subject.to_csv(col_sep: ";")
+        csv = subject.to_csv(col_sep: ";")
+
+        assert_equal "name;size\na;1\n", csv
       end
 
       def test_to_csv_passes_csv_options_through
-        assert_equal "name,size\r\na,1\r\n", subject.to_csv(row_sep: "\r\n")
+        csv = subject.to_csv(row_sep: "\r\n")
+
+        assert_equal "name,size\r\na,1\r\n", csv
       end
 
       def test_to_tsv
@@ -42,19 +48,27 @@ module Mila
       end
 
       def test_to_tsv_without_headers
-        assert_equal "a\t1\n", subject.to_tsv(headers: false)
+        tsv = subject.to_tsv(headers: false)
+
+        assert_equal "a\t1\n", tsv
       end
 
       def test_to_csv_table
-        assert_equal [{ name: "a", size: 1 }], subject.to_csv_table.map(&:to_h)
+        rows = subject.to_csv_table.map(&:to_h)
+
+        assert_equal [{ name: "a", size: 1 }], rows
       end
 
       def test_to_csv_table_without_headers
-        assert_equal [{ name: "a", size: 1 }], subject.to_csv_table(headers: false).map(&:to_h)
+        rows = subject.to_csv_table(headers: false).map(&:to_h)
+
+        assert_equal [{ name: "a", size: 1 }], rows
       end
 
       def test_to_csv_table_with_given_headers
-        assert_equal [:label, :count], subject.to_csv_table(headers: [:label, :count]).headers
+        table = subject.to_csv_table(headers: [:label, :count])
+
+        assert_equal [:label, :count], table.headers
       end
 
       def test_write_csv
@@ -72,11 +86,15 @@ module Mila
       end
 
       def test_to_tsv_takes_options
-        assert_equal "'name'\t'size'\n'a'\t'1'\n", Shelf.new.to_tsv(quote_char: "'", force_quotes: true)
+        tsv = Shelf.new.to_tsv(quote_char: "'", force_quotes: true)
+
+        assert_equal "'name'\t'size'\n'a'\t'1'\n", tsv
       end
 
       def test_to_tsv_takes_a_given_col_sep
-        assert_equal "name;size\na;1\n", Shelf.new.to_tsv(col_sep: ";")
+        tsv = Shelf.new.to_tsv(col_sep: ";")
+
+        assert_equal "name;size\na;1\n", tsv
       end
 
       def test_write_csv_rejects_a_path
@@ -84,7 +102,9 @@ module Mila
       end
 
       def test_write_csv_rejects_a_pathname
-        assert_raises(ArgumentError) { Shelf.new.write_csv(Pathname("out.csv")) }
+        path = Pathname("out.csv")
+
+        assert_raises(ArgumentError) { Shelf.new.write_csv(path) }
       end
     end
   end

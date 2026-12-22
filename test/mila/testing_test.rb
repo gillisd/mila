@@ -20,8 +20,9 @@ module Mila
 
     def test_self_configure_yields_the_configuration
       configure { it.test_dir = "/project/test" }
+      expected_dir = Pathname("/project/test")
 
-      assert_equal Pathname("/project/test"), configuration.test_dir
+      assert_equal expected_dir, configuration.test_dir
     end
 
     def test_self_configure_returns_the_configuration
@@ -29,7 +30,9 @@ module Mila
     end
 
     def test_self_configure_gives_every_test_the_fixtures
-      assert_equal "plain text\n", load_fixture("note.txt")
+      text = load_fixture("note.txt")
+
+      assert_equal "plain text\n", text
     end
 
     def test_self_configure_for_rspec

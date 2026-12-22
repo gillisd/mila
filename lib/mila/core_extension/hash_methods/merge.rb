@@ -61,7 +61,7 @@ module Mila
 
         def enter_pair(own, other:, key:)
           pair = [own.__id__, other.__id__]
-          raise CycleError, describe_cycle(key) if @trail.key?(pair)
+          reject_cycle(key) if @trail.key?(pair)
 
           @trail[pair] = key
         end
@@ -74,8 +74,9 @@ module Mila
           @block ? @block.call(key, own, other) : other
         end
 
-        def describe_cycle(key)
-          "#{(@trail.values.drop(1) << key).inspect} refers back to a hash or array that contains it"
+        def reject_cycle(key)
+          path = @trail.values.drop(1) << key
+          raise CycleError, "#{path.inspect} refers back to a hash or array that contains it"
         end
       end
     end

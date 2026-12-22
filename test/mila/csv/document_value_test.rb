@@ -10,7 +10,9 @@ module Mila
       using Mila::Refinements::CSV
 
       def test_set_of_values_writes_one_line
-        assert_equal "1,2\n", Set[1, 2].to_csv
+        values = Set[1, 2]
+
+        assert_equal "1,2\n", values.to_csv
       end
 
       def test_range_writes_one_line
@@ -18,11 +20,15 @@ module Mila
       end
 
       def test_values_take_options
-        assert_equal "1;2\n", Set[1, 2].to_csv(col_sep: ";")
+        line = Set[1, 2].to_csv(col_sep: ";")
+
+        assert_equal "1;2\n", line
       end
 
       def test_values_write_tsv
-        assert_equal "1\t2\n", Set[1, 2].to_tsv
+        values = Set[1, 2]
+
+        assert_equal "1\t2\n", values.to_tsv
       end
 
       def test_lazy_values_write_one_line

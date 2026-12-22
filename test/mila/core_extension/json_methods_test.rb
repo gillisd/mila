@@ -15,12 +15,15 @@ module Mila
 
       def test_self_parse_symbolized
         control = JSON.parse(subject, symbolize_names: true)
+        parsed = JSON.parse_symbolized(subject)
 
-        assert_equal control, JSON.parse_symbolized(subject)
+        assert_equal control, parsed
       end
 
       def test_self_parse_symbolized_symbolizes_names
-        assert_equal({ id: 1 }, JSON.parse_symbolized('{"id": 1}'))
+        parsed = JSON.parse_symbolized('{"id": 1}')
+
+        assert_equal({ id: 1 }, parsed)
       end
 
       def test_self_parse_symbolized_passes_options_to_json

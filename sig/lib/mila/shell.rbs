@@ -9,6 +9,8 @@ module Mila
 
       def self.from_spawn: (SystemCallError error, command: String) -> CommandError
 
+      def self.wrap_spawn_failure: [T] (String command) { () -> T } -> T
+
       def initialize: (?String? message, ?command: String?, ?status: Process::Status?, ?stdout: String?, ?stderr: String?) -> void
     end
 

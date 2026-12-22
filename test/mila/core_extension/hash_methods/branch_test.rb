@@ -19,23 +19,33 @@ module Mila
         end
 
         def test_list_keys_of_a_hash
-          assert_equal [:a], Branch.list_keys({ a: 1 })
+          keys = Branch.list_keys({ a: 1 })
+
+          assert_equal [:a], keys
         end
 
         def test_list_keys_of_an_array
-          assert_equal [0, 1], Branch.list_keys([5, 6])
+          keys = Branch.list_keys([5, 6])
+
+          assert_equal [0, 1], keys
         end
 
         def test_list_keys_of_a_leaf
-          assert_equal [], Branch.list_keys(1)
+          keys = Branch.list_keys(1)
+
+          assert_equal [], keys
         end
 
         def test_holds_key_refuses_an_index_past_the_end
-          refute Branch.holds_key?([5], key: 1)
+          holds_key = Branch.holds_key?([5], key: 1)
+
+          refute holds_key
         end
 
         def test_holds_key_takes_a_key_with_a_nil_value
-          assert Branch.holds_key?({ a: nil }, key: :a)
+          holds_key = Branch.holds_key?({ a: nil }, key: :a)
+
+          assert holds_key
         end
 
         def test_holds_branch_refuses_a_missing_key_without_calling_the_default_proc
@@ -46,19 +56,23 @@ module Mila
         end
 
         def test_list_from_a_leaf
-          assert_equal [], Branch.list_from(1)
+          branches = Branch.list_from(1)
+
+          assert_equal [], branches
         end
 
         def test_list_from_ends_with_the_nested_branch
           inner = [1]
+          branches = Branch.list_from({ a: inner })
 
-          assert_same inner, Branch.list_from({ a: inner }).last
+          assert_same inner, branches.last
         end
 
         def test_list_from_lists_a_branch_reached_twice_once
           shared = { x: 1 }
+          branches = Branch.list_from({ a: shared, b: [shared] })
 
-          assert_equal 3, Branch.list_from({ a: shared, b: [shared] }).size
+          assert_equal 3, branches.size
         end
 
         def test_list_from_visits_a_shared_branch_once

@@ -35,7 +35,8 @@ module Mila
     it.inflector.inflect INFLECTIONS
     it.collapse "#{__dir__}/mila/concerns"
     # The core extension files patch as soon as they are required, so they are never autoloaded.
-    it.ignore(*Dir["#{__dir__}/mila/core_extension/*.rb"].grep_v(/_methods\.rb\z/))
+    patch_files = Dir["#{__dir__}/mila/core_extension/*.rb"].grep_v(/_methods\.rb\z/)
+    it.ignore(*patch_files)
     it.setup
   end
 

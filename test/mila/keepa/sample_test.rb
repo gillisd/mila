@@ -14,7 +14,9 @@ module Mila
       end
 
       def test_timestamp
-        assert_equal ::Time.utc(2020, 4, 20, 4, 20), subject.timestamp
+        expected_time = ::Time.utc(2020, 4, 20, 4, 20)
+
+        assert_equal expected_time, subject.timestamp
       end
     end
   end

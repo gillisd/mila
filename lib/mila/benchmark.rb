@@ -25,7 +25,9 @@ module Mila
     # ```
     def benchmark(label = "benchmark")
       result = nil
-      puts ::Benchmark.measure(label) { result = yield }.format("%n#{::Benchmark::FORMAT}")
+      measurement = ::Benchmark.measure(label) { result = yield }
+      formatted_measurement = measurement.format("%n#{::Benchmark::FORMAT}")
+      puts formatted_measurement
       result
     end
 
@@ -42,7 +44,8 @@ module Mila
     # # trial 2  0.000009   0.000000   0.000009 (  0.000010)
     # ```
     def compare(&block)
-      puts build_header(block)
+      header = build_header(block)
+      puts header
       report = ::Benchmark::Report.new(1, ::Benchmark::FORMAT)
       ledger = Ledger.new(report).tap { yield it }
       print_report(report)
@@ -66,7 +69,8 @@ module Mila
     # ```
     def compare_ips(name: "", **options, &block)
       configuration = IpsConfiguration.new(**options)
-      puts build_header(block)
+      header = build_header(block)
+      puts header
       puts "Benchmarking #{name}" unless name.empty?
       require "benchmark/ips"
       ::Benchmark.ips(configuration.to_h) do
@@ -79,7 +83,11 @@ module Mila
 
     def print_report(report)
       print "#{" " * report.width}#{::Benchmark::CAPTION}"
-      report.list.each { print it.label.to_s.ljust(report.width), it.format(::Benchmark::FORMAT) }
+      report.list.each do
+        label = it.label.to_s.ljust(report.width)
+        measurement = it.format(::Benchmark::FORMAT)
+        print label, measurement
+      end
     end
 
     def build_header(block)

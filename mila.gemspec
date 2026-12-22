@@ -19,7 +19,8 @@ Gem::Specification.new do
   files = Dir.glob("{lib,exe}/**/*").push("README.md", "LICENSE.txt", "Rakefile") if files.empty?
   it.files = files
   it.bindir = "exe"
-  it.executables = it.files.grep(%r{\Aexe/}) { File.basename(it) }
+  executables = files.grep(%r{\Aexe/}) { File.basename(it) }
+  it.executables = executables
   it.require_paths = ["lib"]
 
   it.add_dependency "benchmark", ">= 0.5"

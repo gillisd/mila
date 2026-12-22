@@ -11,23 +11,33 @@ module Mila
     end
 
     def test_self_capture
-      assert_equal "hello\n", Shell.capture("echo", "hello")
+      output = Shell.capture("echo", "hello")
+
+      assert_equal "hello\n", output
     end
 
     def test_self_capture_converts_arguments
-      assert_equal "1 two\n", Shell.capture(:echo, 1, :two)
+      output = Shell.capture(:echo, 1, :two)
+
+      assert_equal "1 two\n", output
     end
 
     def test_self_capture_passes_stdin_data
-      assert_equal "piped", Shell.capture("cat", stdin_data: "piped")
+      output = Shell.capture("cat", stdin_data: "piped")
+
+      assert_equal "piped", output
     end
 
     def test_self_capture_does_not_use_a_shell
-      assert_equal "$HOME\n", Shell.capture("echo", "$HOME")
+      output = Shell.capture("echo", "$HOME")
+
+      assert_equal "$HOME\n", output
     end
 
     def test_self_capture_leaves_out_stderr
-      assert_equal "ok\n", Shell.capture("sh", "-c", "echo warn >&2; echo ok")
+      output = Shell.capture("sh", "-c", "echo warn >&2; echo ok")
+
+      assert_equal "ok\n", output
     end
 
     def test_self_capture_names_the_command_and_its_stderr

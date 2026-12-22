@@ -99,6 +99,9 @@ module Mila
       end
     end
 
+    DEFAULT_BACKSTOP = Backstop.new(DEFAULT_TRIGGER)
+    private_constant :DEFAULT_BACKSTOP
+
     def self.included(base) # :nodoc:
       base.singleton_class.prepend ClassMethods
       base.singleton_class.prepend BracketForm if base.respond_to?(:[])
@@ -248,7 +251,7 @@ module Mila
       # ```
       def lock_writers(*attributes, on: DEFAULT_TRIGGER, message: DEFAULT_ERROR_MESSAGE)
         verify_declaration(attributes, message:)
-        include Backstop.new(on) if on == DEFAULT_TRIGGER && find_writer_locks(on).empty?
+        include DEFAULT_BACKSTOP if on == DEFAULT_TRIGGER && find_writer_locks(on).empty?
         latch on unless writer_locks.key?(on)
         locks = [*writer_locks.fetch(on, []), WriterLock.new(attributes, message:)].freeze
         @writer_locks = writer_locks.merge(on => locks).freeze
@@ -410,7 +413,7 @@ module Mila
         own = instance_method(name) if defines_method?(name)
         proc do |*args, **options, &block|
           result = own ? own.bind_call(self, *args, **options, &block) : super(*args, **options, &block)
-          singleton_class.prepend(*self.class.find_writer_locks(name)) unless frozen?
+          self.class.find_writer_locks(name).reverse_each { singleton_class.prepend it } unless frozen?
           result
         end
       end

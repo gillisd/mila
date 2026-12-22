@@ -85,7 +85,8 @@ module Mila
       end
 
       def read_fields
-        names = verify_names(read(NAME_SOURCES))
+        names = read(NAME_SOURCES)
+        verify_names(names)
         values = read(VALUE_SOURCES)
         reject_mismatch(names, values:)
         pairs = names.zip(values)
@@ -147,7 +148,8 @@ module Mila
 
       def generate_json(value)
         begin
-          ::JSON.generate(prepare_json(value, depth: 1))
+          prepared_value = prepare_json(value, depth: 1)
+          ::JSON.generate(prepared_value)
         rescue ::JSON::GeneratorError => e
           raise Error, "item #{object.inspect} cannot be written as JSON: #{e.message}"
         end

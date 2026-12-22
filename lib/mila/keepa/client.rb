@@ -22,7 +22,8 @@ module Mila
       # ```
       def fetch_product_response(asin)
         begin
-          Response.parse(Shell.capture("keepaclient", asin))
+          answer = Shell.capture("keepaclient", asin)
+          Response.parse(answer)
         rescue Shell::CommandError => e
           raise_reported_error(e.stdout)
           raise Error, e.message

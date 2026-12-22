@@ -71,8 +71,9 @@ module Mila
 
       def test_report_removes_itself_from_the_backtrace
         error = error_from { subject.report { 1 / 0 } }
+        mila_frames = error.backtrace.grep(%r{lib/mila})
 
-        assert_empty error.backtrace.grep(%r{lib/mila})
+        assert_empty mila_frames
       end
 
       def test_delegates_to_the_reporter

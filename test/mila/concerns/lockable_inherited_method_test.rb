@@ -108,7 +108,9 @@ module Mila
     end
 
     def test_private_lock_method_still_runs
-      assert_equal "hung", portrait.send(:hang!)
+      return_value = portrait.send(:hang!)
+
+      assert_equal "hung", return_value
     end
 
     def test_locked_writer_error_is_a_mila_error

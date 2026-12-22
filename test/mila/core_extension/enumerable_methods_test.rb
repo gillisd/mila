@@ -25,47 +25,65 @@ module Mila
       end
 
       def test_pluck
-        payments = GenericEnumerable.new([Payment.new(5), Payment.new(15), Payment.new(10)])
+        payments = [Payment.new(5), Payment.new(15), Payment.new(10)]
+        prices = GenericEnumerable.new(payments).pluck(:price)
 
-        assert_equal [5, 15, 10], payments.pluck(:price)
+        assert_equal [5, 15, 10], prices
       end
 
       def test_pluck_on_an_empty_array
-        assert_empty [].pluck(:price)
+        prices = [].pluck(:price)
+
+        assert_empty prices
       end
 
       def test_pluck_several_keys_on_an_empty_array
-        assert_empty [].pluck(:dollars, :cents)
+        amounts = [].pluck(:dollars, :cents)
+
+        assert_empty amounts
       end
 
       def test_pluck_with_multiple_keys
         rows = [ExpandedPayment.new(5, 99), ExpandedPayment.new(15, 0), ExpandedPayment.new(10, 50)]
+        amounts = GenericEnumerable.new(rows).pluck(:dollars, :cents)
 
-        assert_equal [[5, 99], [15, 0], [10, 50]], GenericEnumerable.new(rows).pluck(:dollars, :cents)
+        assert_equal [[5, 99], [15, 0], [10, 50]], amounts
       end
 
       def test_pluck_with_a_key_missing_from_some_elements
-        assert_equal ["David", nil], [{ name: "David" }, { age: 9 }].pluck(:name)
+        names = [{ name: "David" }, { age: 9 }].pluck(:name)
+
+        assert_equal ["David", nil], names
       end
 
       def test_pluck_with_multiple_keys_missing_from_some_elements
-        assert_equal [[5, 99], [10, nil]], [{ dollars: 5, cents: 99 }, { dollars: 10 }].pluck(:dollars, :cents)
+        amounts = [{ dollars: 5, cents: 99 }, { dollars: 10 }].pluck(:dollars, :cents)
+
+        assert_equal [[5, 99], [10, nil]], amounts
       end
 
       def test_pluck_on_a_set
-        assert_equal [1, 2], Set.new([{ id: 1 }, { id: 2 }]).pluck(:id)
+        ids = Set.new([{ id: 1 }, { id: 2 }]).pluck(:id)
+
+        assert_equal [1, 2], ids
       end
 
       def test_pluck_on_an_enumerator
-        assert_equal [1, 2], [{ id: 1 }, { id: 2 }].each.pluck(:id)
+        ids = [{ id: 1 }, { id: 2 }].each.pluck(:id)
+
+        assert_equal [1, 2], ids
       end
 
       def test_pluck_on_each_slice
-        assert_equal [1, 2], [{ id: 1 }, { id: 2 }].each_slice(1).pluck(0).pluck(:id)
+        ids = [{ id: 1 }, { id: 2 }].each_slice(1).pluck(0).pluck(:id)
+
+        assert_equal [1, 2], ids
       end
 
       def test_pluck_on_a_hash
-        assert_equal [[:a, 1], [:b, 2]], { a: 1, b: 2 }.pluck(0, 1)
+        pairs = { a: 1, b: 2 }.pluck(0, 1)
+
+        assert_equal [[:a, 1], [:b, 2]], pairs
       end
 
       def test_pluck_without_keys_raises

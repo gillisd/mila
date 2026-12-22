@@ -15,7 +15,8 @@ autoload :FileUtils, "fileutils"
 
 unless ENV["RM_INFO"]
   require "minitest/reporters"
-  Minitest::Reporters.use! [Minitest::Reporters::DefaultReporter.new(color: true)]
+  reporter = Minitest::Reporters::DefaultReporter.new(color: true)
+  Minitest::Reporters.use! [reporter]
 end
 
 require_relative "../lib/mila"

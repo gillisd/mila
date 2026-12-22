@@ -46,19 +46,27 @@ module Mila
       end
 
       def test_call
-        assert_equal 3, subject.call(:add, 1, 2)
+        result = subject.call(:add, 1, 2)
+
+        assert_equal 3, result
       end
 
       def test_call_with_string_name
-        assert_equal 3, subject.call("add", 1, 2)
+        result = subject.call("add", 1, 2)
+
+        assert_equal 3, result
       end
 
       def test_call_with_hash
-        assert_equal 7, subject.call(:getId, { id: 7 })
+        result = subject.call(:getId, { id: 7 })
+
+        assert_equal 7, result
       end
 
       def test_call_with_json
-        assert_equal 7, subject.call(:parseId, '{"id": 7}')
+        result = subject.call(:parseId, '{"id": 7}')
+
+        assert_equal 7, result
       end
 
       def test_call_unknown_function

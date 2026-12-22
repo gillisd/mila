@@ -27,7 +27,9 @@ module Mila
       end
 
       def test_blank_line_is_an_empty_field_of_one_column_without_skip_blanks
-        assert_equal [{ a: nil }, { a: "1" }], "a\n\n1\n".each_csv_record(skip_blanks: false).to_a
+        records = "a\n\n1\n".each_csv_record(skip_blanks: false)
+
+        assert_equal [{ a: nil }, { a: "1" }], records.to_a
       end
 
       def test_trailing_empty_field_is_not_short
@@ -39,7 +41,9 @@ module Mila
       end
 
       def test_trailing_empty_field_after_a_skipped_line_is_not_short
-        assert_equal [{ a: "1", b: nil }], "a,b\n#,\n1,\n".each_csv_record(skip_lines: /\A#/).to_a
+        records = "a,b\n#,\n1,\n".each_csv_record(skip_lines: /\A#/)
+
+        assert_equal [{ a: "1", b: nil }], records.to_a
       end
 
       def test_short_row_after_a_skipped_line_raises
@@ -52,8 +56,9 @@ module Mila
 
       def test_converted_trailing_nil_is_not_short
         converter = -> { it == "-" ? nil : it }
+        records = "a,b\n1,-\n".each_csv_record(converters: converter)
 
-        assert_equal [{ a: "1", b: nil }], "a,b\n1,-\n".each_csv_record(converters: converter).to_a
+        assert_equal [{ a: "1", b: nil }], records.to_a
       end
 
       def test_short_tsv_row_raises
@@ -69,23 +74,33 @@ module Mila
       end
 
       def test_trailing_empty_field_from_an_io_is_not_short
-        assert_equal [{ a: "1", b: nil }], StringIO.new("a,b\n1,\n").each_csv_record.to_a
+        io = StringIO.new("a,b\n1,\n")
+
+        assert_equal [{ a: "1", b: nil }], io.each_csv_record.to_a
       end
 
       def test_short_rows_are_kept_without_headers
-        assert_equal [["a", "b"], ["1"]], "a,b\n1\n".each_csv_record(headers: false).to_a
+        records = "a,b\n1\n".each_csv_record(headers: false)
+
+        assert_equal [["a", "b"], ["1"]], records.to_a
       end
 
       def test_blank_lines_are_kept_without_headers
-        assert_equal [["a"], [], ["1"]], "a\n\n1\n".each_csv_record(headers: false).to_a
+        records = "a\n\n1\n".each_csv_record(headers: false)
+
+        assert_equal [["a"], [], ["1"]], records.to_a
       end
 
       def test_trailing_empty_field_under_liberal_parsing_is_not_short
-        assert_equal [{ a: '1 "x"', b: nil }], %(a,b\n1 "x",\n).each_csv_record(liberal_parsing: true).to_a
+        records = %(a,b\n1 "x",\n).each_csv_record(liberal_parsing: true)
+
+        assert_equal [{ a: '1 "x"', b: nil }], records.to_a
       end
 
       def test_trailing_empty_field_under_strip_is_not_short
-        assert_equal [{ a: "1", b: nil }], %(a,b\n "1" ,\n).each_csv_record(strip: true).to_a
+        records = %(a,b\n "1" ,\n).each_csv_record(strip: true)
+
+        assert_equal [{ a: "1", b: nil }], records.to_a
       end
 
       def test_short_row_with_a_given_row_sep_raises

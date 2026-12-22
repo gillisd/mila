@@ -30,8 +30,9 @@ module Mila
 
       def test_converter_of_two_parameters_receives_the_field_info
         converter = ->(field, info) { "#{info.header}#{field}" }
+        records = "a\n1\n".each_csv_record(converters: converter)
 
-        assert_equal [{ a: "a1" }], "a\n1\n".each_csv_record(converters: converter).to_a
+        assert_equal [{ a: "a1" }], records.to_a
       end
 
       def test_header_converter_error_passes_through
@@ -62,8 +63,9 @@ module Mila
       def test_converters_run_in_the_fiber_of_the_caller
         fiber = Fiber.current
         converter = ->(_field) { Fiber.current.equal?(fiber) }
+        records = "a\n1\n".each_csv_record(converters: converter)
 
-        assert_equal [{ a: true }], "a\n1\n".each_csv_record(converters: converter).to_a
+        assert_equal [{ a: true }], records.to_a
       end
 
       def test_skip_lines_stop_iteration_passes_through

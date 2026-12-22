@@ -9,7 +9,9 @@ class ZeitwerkTest < Minitest::Test
   end
 
   def test_eager_loading
-    assert_equal "loaded", run_ruby('Mila::LOADER.eager_load(force: true); print "loaded"')
+    output = run_ruby('Mila::LOADER.eager_load(force: true); print "loaded"')
+
+    assert_equal "loaded", output
   end
 
   def test_eager_loading_prints_no_ruby_warnings
@@ -21,6 +23,8 @@ class ZeitwerkTest < Minitest::Test
   end
 
   def test_loads_concerns_from_another_directory
-    assert_equal "Mila::Lockable", run_ruby("print Mila::Lockable", from: Dir.tmpdir)
+    output = run_ruby("print Mila::Lockable", from: Dir.tmpdir)
+
+    assert_equal "Mila::Lockable", output
   end
 end

@@ -51,7 +51,8 @@ module Mila
       private_class_method :for_table
 
       def initialize(headers:, **members) # :nodoc:
-        @heading = Heading.for(headers, **members.fetch(:options, {}).slice(:write_headers))
+        heading_options = members.fetch(:options, {}).slice(:write_headers)
+        @heading = Heading.for(headers, **heading_options)
         super
       end
 

@@ -26,11 +26,15 @@ module Mila
       end
 
       def test_nested_field_names
-        assert_equal [:id, :"buyer.name"], Item.new({ id: 1, buyer: { name: "a" } }).field_names
+        item = Item.new({ id: 1, buyer: { name: "a" } })
+
+        assert_equal [:id, :"buyer.name"], item.field_names
       end
 
       def test_pick_values_of_nested_hash
-        assert_equal ["a", 1], Item.new({ id: 1, buyer: { name: "a" } }).pick_values(:"buyer.name", :id)
+        values = Item.new({ id: 1, buyer: { name: "a" } }).pick_values(:"buyer.name", :id)
+
+        assert_equal ["a", 1], values
       end
 
       def test_nested_field_missing_from_the_first_item_raises

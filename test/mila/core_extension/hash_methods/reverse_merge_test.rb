@@ -15,7 +15,9 @@ module Mila
         end
 
         def test_reverse_merge
-          assert_equal @expected, @options.reverse_merge(@defaults)
+          merged = @options.reverse_merge(@defaults)
+
+          assert_equal @expected, merged
         end
 
         def test_reverse_merge_does_not_mutate
@@ -25,7 +27,9 @@ module Mila
         end
 
         def test_reverse_merge_bang_returns_the_receiver
-          assert_same @options, @options.reverse_merge!(@defaults)
+          returned_hash = @options.reverse_merge!(@defaults)
+
+          assert_same @options, returned_hash
         end
 
         def test_reverse_merge_bang_replaces_options
@@ -41,7 +45,9 @@ module Mila
         end
 
         def test_reverse_merge_takes_default_from_other_hash
-          assert_equal 0, { a: 1 }.reverse_merge(Hash.new(0))[:missing]
+          defaults = Hash.new(0)
+
+          assert_equal 0, { a: 1 }.reverse_merge(defaults)[:missing]
         end
 
         def test_reverse_merge_takes_default_proc_from_other_hash
@@ -50,7 +56,8 @@ module Mila
 
         def test_reverse_merge_bang_takes_default_from_other_hash
           hash = { a: 1 }
-          hash.reverse_merge!(Hash.new(0))
+          defaults = Hash.new(0)
+          hash.reverse_merge!(defaults)
 
           assert_equal 0, hash[:missing]
         end

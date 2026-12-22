@@ -18,14 +18,16 @@ module Mila
 
         def test_applies_to_its_test
           refund = Named.new("test_refund")
+          applies = subject.applies_to?(refund)
 
-          assert subject.applies_to?(refund)
+          assert applies
         end
 
         def test_does_not_apply_to_another_test
           other = Named.new("test_other")
+          applies = subject.applies_to?(other)
 
-          refute subject.applies_to?(other)
+          refute applies
         end
       end
     end

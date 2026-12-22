@@ -15,7 +15,9 @@ module Mila
 
       def test_fetch_product_response
         Shell.stub :capture, fake do
-          assert_instance_of Response, subject.fetch_product_response("B0GSJ5HZCR")
+          response = subject.fetch_product_response("B0GSJ5HZCR")
+
+          assert_instance_of Response, response
         end
       end
 

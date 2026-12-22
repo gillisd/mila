@@ -10,7 +10,7 @@ module Mila
     # ```
     #
     class Ledger < Lineup
-      OWN_FRAMES = %r{\A#{Regexp.escape(Pathname(__dir__).parent.to_s)}/benchmark(/lineup|/ledger)?\.rb:}
+      OWN_FRAMES = %r{\A#{Regexp.escape(__dir__.to_s)}(/lineup|/ledger)?\.rb:}
       private_constant :OWN_FRAMES
 
       # Returns what the trials returned, in the order they ran.
@@ -51,7 +51,8 @@ module Mila
         begin
           yield.tap { @results.push(it) }
         rescue StandardError => e
-          e.set_backtrace(e.backtrace.grep_v(OWN_FRAMES))
+          trial_frames = e.backtrace.grep_v(OWN_FRAMES)
+          e.set_backtrace(trial_frames)
           raise
         end
       end

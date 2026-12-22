@@ -21,7 +21,8 @@ module Mila
         options = { headers: true, **options }
         options = { skip_blanks: true, **options } if options[:headers]
         options = { header_converters: SYMBOL_HEADER, **options } if options[:headers] == true
-        new(source:, options: Callback.guard_options(options))
+        guarded_options = Callback.guard_options(options)
+        new(source:, options: guarded_options)
       end
 
       def initialize(source:, options:)
@@ -71,8 +72,9 @@ module Mila
       end
 
       def parse_names(line)
+        dialect = options.slice(:col_sep, :quote_char)
         begin
-          names, *others = ::CSV.parse(line, **options.slice(:col_sep, :quote_char))
+          names, *others = ::CSV.parse(line, **dialect)
         rescue ::CSV::MalformedCSVError => e
           raise ArgumentError, "headers must be one CSV line, not #{line.inspect}: #{e.message}"
         end

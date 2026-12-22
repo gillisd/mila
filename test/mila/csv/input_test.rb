@@ -39,19 +39,27 @@ module Mila
       end
 
       def test_without_headers
-        assert_equal [["id"], ["1"]], "id\n1\n".each_csv_record(headers: false).to_a
+        records = "id\n1\n".each_csv_record(headers: false)
+
+        assert_equal [["id"], ["1"]], records.to_a
       end
 
       def test_given_headers
-        assert_equal [{ a: "1" }], "1\n".each_csv_record(headers: [:a]).to_a
+        records = "1\n".each_csv_record(headers: [:a])
+
+        assert_equal [{ a: "1" }], records.to_a
       end
 
       def test_header_converters
-        assert_equal [{ "id" => "1" }], "ID\n1\n".each_csv_record(header_converters: :downcase).to_a
+        records = "ID\n1\n".each_csv_record(header_converters: :downcase)
+
+        assert_equal [{ "id" => "1" }], records.to_a
       end
 
       def test_converters
-        assert_equal [{ a: 1 }], "a\n1\n".each_csv_record(converters: :numeric).to_a
+        records = "a\n1\n".each_csv_record(converters: :numeric)
+
+        assert_equal [{ a: 1 }], records.to_a
       end
 
       def test_tsv
@@ -59,7 +67,9 @@ module Mila
       end
 
       def test_stringio
-        assert_equal [{ a: "1" }], StringIO.new("a\n1\n").each_csv_record.to_a
+        io = StringIO.new("a\n1\n")
+
+        assert_equal [{ a: "1" }], io.each_csv_record.to_a
       end
 
       def test_pipe
@@ -82,7 +92,9 @@ module Mila
       end
 
       def test_each_tsv_record_takes_a_given_col_sep
-        assert_equal [{ a: "1", b: "2" }], "a;b\n1;2\n".each_tsv_record(col_sep: ";").to_a
+        records = "a;b\n1;2\n".each_tsv_record(col_sep: ";")
+
+        assert_equal [{ a: "1", b: "2" }], records.to_a
       end
 
       def test_repeated_header_names_raise
@@ -140,7 +152,9 @@ module Mila
       end
 
       def test_given_headers_keep_other_separators
-        assert_equal [{ "x,x" => "1" }], "1\n".each_tsv_record(headers: "x,x").to_a
+        records = "1\n".each_tsv_record(headers: "x,x")
+
+        assert_equal [{ "x,x" => "1" }], records.to_a
       end
 
       def test_rows_wider_than_given_headers_raise
