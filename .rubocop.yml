@@ -205,7 +205,6 @@ Lint/EmptyInPattern:
   Enabled: false
 
 Kaizo/KeywordArguments:
-  Description: Checks that a method does not declare too many keyword arguments.
   Enabled: true
   Max: 2
   AllowedMethods: []
@@ -223,3 +222,8 @@ Kaizo/PluralCollectionName:
 
 Kaizo/TotalArguments:
   Enabled: false
+
+Kaizo/NestedMethodCalls:
+  Enabled: true
+  Max: 0
+  AllowedMethods: []
