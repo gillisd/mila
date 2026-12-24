@@ -6,7 +6,7 @@
 # require "mila/core_extension/csv"
 #
 # [{ id: 1, total: 20 }].to_csv   # => "id,total\n1,20\n"
-# [[:id, :total], [1, 20]].to_csv # => "id,total\n1,20\n"
+# [[1, 20], [2, 35]].to_csv       # => "1,20\n2,35\n"
 # "id\n1\n".each_csv_record.to_a  # => [{id: "1"}]
 # ```
 #
@@ -17,7 +17,6 @@ require "csv"
 require "stringio"
 require_relative "../../mila"
 
-[Enumerable, Array].each { it.prepend Mila::CSV::CollectionMethods, Mila::CSV::OutputMethods }
-[Hash, Struct, Data].each { it.prepend Mila::CSV::RecordMethods, Mila::CSV::OutputMethods }
+[Enumerable, Array, Data].each { it.prepend Mila::CSV::OutputMethods }
 [String, IO, StringIO, Pathname].each { it.prepend Mila::CSV::InputMethods }
 CSV::Row.prepend Mila::CSV::RowMethods
