@@ -36,6 +36,10 @@ module Mila
         assert_equal "a\n1\n\"[2,3]\"\n", Document.for([{ a: 1 }, { a: [2, 3] }]).to_s
       end
 
+      def test_a_range_in_place_of_a_value_is_written_as_it_is
+        assert_equal "a\n1\n2..3\n", Document.for([{ a: 1 }, { a: 2..3 }]).to_s
+      end
+
       def test_structs_are_written_in_member_order
         first = Point.new(1, 2)
         second = Point.new(3, 4)

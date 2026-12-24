@@ -58,6 +58,20 @@ module Mila
         assert_nil values_after({ a: 1 }, object:)
       end
 
+      def test_hash_with_a_data_object
+        object = { a: Pixel.new(1, 2) }
+
+        assert_nil values_after({ a: 1 }, object:)
+      end
+
+      def test_hash_with_a_range
+        assert_nil values_after({ a: 1 }, object: { a: 1..2 })
+      end
+
+      def test_hash_with_a_string
+        assert_equal ["x"], values_after({ a: 1 }, object: { a: "x" })
+      end
+
       def test_hash_with_a_struct
         object = { a: Point.new(1, 2) }
 
