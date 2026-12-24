@@ -31,10 +31,10 @@ module Mila
         assert_equal [:id, :"buyer.name"], item.field_names
       end
 
-      def test_pick_values_of_nested_hash
-        values = Item.new({ id: 1, buyer: { name: "a" } }).pick_values(:"buyer.name", :id)
+      def test_pick_cells_of_nested_hash
+        cells = Item.new({ id: 1, buyer: { name: "a" } }).pick_cells([:"buyer.name", :id])
 
-        assert_equal ["a", 1], values
+        assert_equal ["a", 1], cells
       end
 
       def test_nested_field_missing_from_the_first_item_raises
@@ -123,9 +123,8 @@ module Mila
         assert_equal "a\n\"{\"\"x\"\":1}\"\n", [["a"], [Struct.new(:x).new(1)]].to_csv
       end
 
-      def test_nested_field_names_that_are_not_text_raise
-        assert_equal "item {a: {1 => 2}} has field names that are not text: [1]",
-                     error_from { { a: { 1 => 2 } }.to_csv }.message
+      def test_nested_field_names_that_are_not_text_are_named_as_written
+        assert_equal "a.1\n2\n", { a: { 1 => 2 } }.to_csv
       end
 
       def test_nested_name_repeating_a_dotted_key_raises

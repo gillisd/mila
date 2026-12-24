@@ -21,21 +21,22 @@ module Mila
         assert_equal "a,b\n1,2\n4,3\n", document.to_s
       end
 
-      def test_column_names_names_an_empty_positional_first_item
-        assert_equal "first item [] has no fields to use as columns",
-                     error_from { Document.for([[]]).column_names }.message
-      end
-
       def test_to_s_leaves_a_missing_key_empty
         document = Document.for([{ a: 1, b: 2 }, { b: 3 }])
 
         assert_equal "a,b\n1,2\n,3\n", document.to_s
       end
 
-      def test_to_s_keeps_given_headers_positional
-        document = Document.for([{ a: 1, b: 2 }], headers: [:x, :y])
+      def test_to_s_picks_the_columns_of_given_headers
+        document = Document.for([{ a: 1, b: 2 }, { b: 3, a: 4 }], headers: [:b, :a])
 
-        assert_equal "x,y\n1,2\n", document.to_s
+        assert_equal "b,a\n2,1\n3,4\n", document.to_s
+      end
+
+      def test_to_s_leaves_out_the_fields_that_given_headers_do_not_name
+        document = Document.for([{ a: 1, b: 2 }, { a: 3, c: 4 }], headers: [:a])
+
+        assert_equal "a\n1\n3\n", document.to_s
       end
 
       def test_to_s_of_a_lazy_enumerator
@@ -48,12 +49,6 @@ module Mila
         source = Enumerator.new { raise StopIteration, "source ran out" }
 
         assert_raises(StopIteration) { Document.for(source).to_s }
-      end
-
-      def test_to_s_orders_values_by_the_first_item_under_given_headers
-        document = Document.for([{ a: 1, b: 2 }, { b: 3, a: 4 }], headers: [:x, :y])
-
-        assert_equal "x,y\n1,2\n4,3\n", document.to_s
       end
 
       def test_to_s_orders_values_by_the_first_item_without_headers
@@ -69,27 +64,23 @@ module Mila
         assert_equal "v\nx\ny\n", document.to_s
       end
 
-      def test_to_s_names_a_first_row_that_cannot_be_headers
-        assert_equal "first item [1, 2] was taken as headers; pass headers: false to write it as data",
-                     error_from { Document.for([[1, 2], [3, 4]]).to_s }.message
+      def test_to_s_writes_rows_as_they_are
+        document = Document.for([[1, 2], [3, 4]])
+
+        assert_equal "1,2\n3,4\n", document.to_s
       end
 
       def test_to_s_names_a_first_item_without_fields
         assert_equal "first item {} has no fields to use as columns", error_from { Document.for([{}]).to_s }.message
       end
 
-      def test_to_s_names_an_empty_first_row
-        assert_equal "first item [] has no fields to use as columns",
+      def test_to_s_names_a_record_after_a_row
+        assert_equal "item {a: 1} is a record, but the first item, [], is a row",
                      error_from { Document.for([[], { a: 1 }]).to_s }.message
       end
 
-      def test_to_s_without_headers_names_an_empty_first_row
-        assert_equal "first item [] has no fields to use as columns",
-                     error_from { Document.for([[]], headers: false).to_s }.message
-      end
-
-      def test_column_names_without_headers_of_positional_rows
-        document = Document.for([[1, 2]], headers: false)
+      def test_column_names_of_rows
+        document = Document.for([[1, 2]])
 
         assert_equal [], document.column_names
       end
@@ -100,20 +91,16 @@ module Mila
         assert_equal [:x, :y], document.column_names
       end
 
-      def test_column_names_returns_given_headers_over_a_first_row_that_is_not_text
+      def test_column_names_of_rows_under_given_headers
         document = Document.for([[1, 2]], headers: [:a, :b])
 
         assert_equal [:a, :b], document.column_names
       end
 
-      def test_to_s_names_given_headers_of_the_wrong_length
-        assert_equal "headers [:x] do not fit the fields of the first item, {a: 1, b: 2}",
-                     error_from { Document.for([{ a: 1, b: 2 }], headers: [:x]).to_s }.message
-      end
+      def test_to_s_leaves_the_column_of_a_given_header_that_names_no_field_blank
+        document = Document.for([{ a: 1, b: 2 }], headers: [:a, :x])
 
-      def test_write_names_given_headers_of_the_wrong_length
-        assert_equal "headers [:x, :y, :z] do not fit the fields of the first item, [1, 2]",
-                     error_from { Document.for([[1, 2]], headers: [:x, :y, :z]).write(StringIO.new) }.message
+        assert_equal "a,x\n1,\n", document.to_s
       end
 
       def test_column_names_names_a_first_item_without_fields
@@ -138,7 +125,7 @@ module Mila
       end
 
       def test_self_for_rejects_other_headers
-        assert_equal "headers must be true, false or an Array of Strings or Symbols, not nil",
+        assert_equal "headers must be true, false or an Array of names, not nil",
                      error_from { Document.for([], headers: nil) }.message
       end
 
@@ -147,9 +134,9 @@ module Mila
       end
 
       def test_to_s_with_given_headers
-        document = Document.for(records, headers: [:label, :count])
+        document = Document.for([{ "a" => 1, b: 2 }], headers: ["b", :a])
 
-        assert_equal "label,count\na,1\nb,2\n", document.to_s
+        assert_equal "b,a\n2,1\n", document.to_s
       end
 
       def test_to_s_without_headers
@@ -162,12 +149,6 @@ module Mila
         document = Document.for(records, col_sep: ";")
 
         assert_equal "name;size\na;1\nb;2\n", document.to_s
-      end
-
-      def test_to_s_of_arrays_writes_the_header_row_once
-        document = Document.for([["name", "size"], ["a", 1]])
-
-        assert_equal "name,size\na,1\n", document.to_s
       end
 
       def test_to_s_of_arrays_without_headers
@@ -195,15 +176,10 @@ module Mila
         assert_equal "name,size\na,1\nb,2\n", io.string
       end
 
-      def test_column_names_rejects_given_headers_that_do_not_fit
-        assert_equal "headers [:x, :y, :z] do not fit the fields of the first item, {a: 1, b: 2}",
-                     error_from { Document.for([{ a: 1, b: 2 }], headers: [:x, :y, :z]).column_names }.message
-      end
-
       def test_column_names_of_empty_source_with_given_headers
         document = Document.for([], headers: ["a"])
 
-        assert_equal [:a], document.column_names
+        assert_equal ["a"], document.column_names
       end
     end
   end

@@ -21,9 +21,10 @@ module Mila
         assert_equal [:a], document.to_table.headers
       end
 
-      def test_to_table_without_headers_names_positional_items
-        assert_equal 'first item ["a", "b"] has no names to use as table headers; pass headers: true or an Array',
-                     error_from { Document.for([%w[a b], %w[c d]], headers: false).to_table }.message
+      def test_to_table_without_headers_takes_the_first_row_as_headers
+        table = Document.for([%w[a b], %w[c d]], headers: false).to_table
+
+        assert_equal %w[a b], table.headers
       end
 
       def test_to_table_without_headers_keeps_every_item
@@ -57,14 +58,16 @@ module Mila
         assert_equal records, rows
       end
 
-      def test_to_table_names_given_headers_that_do_not_fit
-        assert_equal "headers [:a] do not fit the fields of the first item, {a: 1, b: 2}",
-                     error_from { Document.for([{ a: 1, b: 2 }], headers: [:a]).to_table }.message
+      def test_to_table_picks_the_columns_of_given_headers
+        table = Document.for([{ a: 1, b: 2 }], headers: [:b]).to_table
+
+        assert_equal [[:b], [2]], table.to_a
       end
 
-      def test_to_table_names_a_first_row_taken_as_headers_that_is_not_text
-        assert_equal "first item [1, 2] was taken as headers; pass headers: false to write it as data",
-                     error_from { Document.for([[1, 2], [3, 4]]).to_table }.message
+      def test_to_table_takes_the_first_row_as_headers
+        table = Document.for([[1, 2], [3, 4]]).to_table
+
+        assert_equal [[1, 2], [3, 4]], table.to_a
       end
 
       def test_to_table_of_an_empty_source_with_given_headers

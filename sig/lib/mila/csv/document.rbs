@@ -1,6 +1,6 @@
 module Mila
   module CSV
-    type headers = bool | Array[interned]
+    type headers = bool | Array[untyped]
 
     type io = IO | StringIO
 
@@ -13,9 +13,9 @@ module Mila
 
       def initialize: (source: ::Enumerable[untyped], headers: headers, options: Hash[Symbol, untyped]) -> void
 
-      def self.for: (::Enumerable[untyped] source, ?headers: headers, **untyped options) -> instance
+      def self.for: (untyped source, ?headers: headers, **untyped options) -> instance
 
-      def column_names: () -> Array[Symbol]
+      def column_names: () -> Array[untyped]
 
       def write: [T < io] (T io) -> T
 
