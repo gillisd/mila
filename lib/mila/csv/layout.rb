@@ -2,6 +2,7 @@ module Mila
   module CSV
     # Layout is what the first item of a collection decides about how the whole collection is written: records by
     # the names of their fields, rows as they are, or values as one line. Every later item has to be the same.
+    # A record that has the first record's fields is written as its values, without being read field by field.
     class Layout # :nodoc:
       # The header row: the given names, or else the field names of the first record.
       attr_reader :names
@@ -13,18 +14,17 @@ module Mila
         @picked = !names.nil?
         @names = names || first.field_names
         @keys = @names&.map { :"#{it}" }
+        @schema = Schema.new(first) if @keys == first.field_names
         @line = []
       end
 
-      # Yields the row that `item` is written as, or keeps a value for the line.
-      def add(item)
-        verify_shape(item)
-        verify_columns(item)
-        case item.shape
-        in :record then yield item.pick_cells(@keys)
-        in :row then yield item.cells
-        in :value then @line << item.cell
-        end
+      # Yields the row that `object` is written as, or keeps a value for the line.
+      def add(object, &)
+        values = @schema&.values_of(object)
+        return yield values if values
+
+        item = Item.new(object)
+        add_item(item, &)
       end
 
       # Yields the line of values, if that is what the items were.
@@ -33,6 +33,16 @@ module Mila
       end
 
       private
+
+      def add_item(item)
+        verify_shape(item)
+        verify_columns(item)
+        case item.shape
+        in :record then yield item.pick_cells(@keys)
+        in :row then yield item.cells
+        in :value then @line << item.cell
+        end
+      end
 
       def verify_shape(item)
         return if item.shape == @first.shape
