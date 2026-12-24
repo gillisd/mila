@@ -14,14 +14,14 @@ module Mila
       # Yields each record and returns the receiver, or returns the records as an `Enumerator::Lazy`, which
       # reads a String or Pathname anew each time and an IO from where it stands. With the default
       # `headers: true`, a record is a hash keyed by the header line's names as symbols; with `headers: false`,
-      # an array of fields. Takes any option of `CSV.new`. A row with more or fewer fields than the header
-      # raises. Blank lines are skipped; `skip_blanks: false` keeps them, as the empty fields of a file with one
-      # column.
+      # an array of fields. Takes any option of `CSV.new`. A row with fewer fields than the header has nil for the
+      # rest; one with more raises. Blank lines are skipped; `skip_blanks: false` keeps them.
       #
       # ```
       # "id,total\n1,20\n".each_csv_record.to_a                 # => [{id: "1", total: "20"}]
       # "Order ID\n1\n".each_csv_record.to_a                    # => [{order_id: "1"}]
       # "id,total\n1,20\n".each_csv_record(headers: false).to_a # => [["id", "total"], ["1", "20"]]
+      # "id,total\n1\n".each_csv_record.to_a                    # => [{id: "1", total: nil}]
       # "a\n1\n".each_csv_record(converters: :numeric).first    # => {a: 1}
       # Pathname("orders.csv").each_csv_record.first            # => {id: "1", total: "20"}
       #
@@ -29,7 +29,7 @@ module Mila
       # # => raises Mila::CSV::Error, "row [\"1\", \"2\"] has more fields than there are headers"
       # ```
       def each_csv_record(**options, &block)
-        records = Input.for(self, **options).each.lazy
+        records = Input.new(self, **options).lazy
         return records unless block
 
         records.each(&block)

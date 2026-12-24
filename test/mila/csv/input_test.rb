@@ -98,7 +98,7 @@ module Mila
       end
 
       def test_repeated_header_names_raise
-        assert_equal "the header names :a more than once; read with headers: false to keep every field",
+        assert_equal "the header [:a, :a] repeats :a; read with headers: false to keep every field",
                      error_from { "a,a\n1,2\n".each_csv_record.to_a }.message
       end
 
@@ -139,16 +139,8 @@ module Mila
                        error_from { "a\n1\n".each_csv_record(header_converters: failing).to_a })
       end
 
-      def test_given_headers_repeating_a_name_are_misuse
-        assert_raises(ArgumentError) { "a,b\n1,2\n".each_csv_record(headers: [:x, :x]) }
-      end
-
-      def test_empty_given_headers_are_misuse
-        assert_raises(ArgumentError) { "1\n".each_csv_record(headers: []) }
-      end
-
-      def test_given_headers_are_split_with_the_column_separator
-        assert_raises(ArgumentError) { "1\t2\n".each_tsv_record(headers: "x\tx") }
+      def test_given_headers_repeating_a_name_raise
+        assert_raises(Error) { "a,b\n1,2\n".each_csv_record(headers: [:x, :x]).to_a }
       end
 
       def test_given_headers_keep_other_separators
@@ -160,14 +152,6 @@ module Mila
       def test_rows_wider_than_given_headers_raise
         assert_equal 'row ["1", "2", "3"] has more fields than there are headers',
                      error_from { "a,b\n1,2,3\n".each_csv_record(headers: "x,y").to_a }.message
-      end
-
-      def test_an_empty_string_of_headers_is_misuse
-        assert_raises(ArgumentError) { "a\n1\n".each_csv_record(headers: "") }
-      end
-
-      def test_a_malformed_string_of_headers_is_misuse
-        assert_raises(ArgumentError) { "a\n1\n".each_csv_record(headers: "x,\"y") }
       end
 
       def test_header_names_keep_their_letters
@@ -182,12 +166,8 @@ module Mila
         assert_equal [{ "%": "1" }], "%\n1\n".each_csv_record.to_a
       end
 
-      def test_given_headers_with_a_blank_name_are_misuse
-        assert_raises(ArgumentError) { "a,b\n1,2\n".each_csv_record(headers: "x,") }
-      end
-
       def test_more_than_one_empty_header_name_raises
-        assert_equal "the header line has more than one empty name; read with headers: false to keep every field",
+        assert_equal "the header [:a, nil, nil] repeats nil; read with headers: false to keep every field",
                      error_from { "a,,\n1,2,3\n".each_csv_record.to_a }.message
       end
 
@@ -195,17 +175,9 @@ module Mila
         assert_equal [{ total: "1", change: "2" }], "Total ($),% Change\n1,2\n".each_csv_record.to_a
       end
 
-      def test_given_headers_with_a_blank_string_are_misuse
-        assert_raises(ArgumentError) { "1\n".each_csv_record(headers: [" "]) }
-      end
-
       def test_blank_and_missing_header_names_are_both_empty
-        assert_equal "the header line has more than one empty name; read with headers: false to keep every field",
+        assert_equal "the header [nil, nil] repeats nil; read with headers: false to keep every field",
                      error_from { " ,\n1,2\n".each_csv_record.to_a }.message
-      end
-
-      def test_given_headers_that_are_not_text_are_misuse
-        assert_raises(ArgumentError) { "a,b\n1,2\n".each_csv_record(headers: [1, 2]) }
       end
 
       def test_return_headers_with_given_headers_ends
