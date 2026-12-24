@@ -16,11 +16,9 @@ module Mila
     #
     # See Mila::CSV.
     module CSV
-      refine(::Enumerable) { import_methods Mila::CSV::OutputMethods, Mila::CSV::CollectionMethods }
-      refine(::Array) { import_methods Mila::CSV::OutputMethods, Mila::CSV::CollectionMethods }
-      refine(::Hash) { import_methods Mila::CSV::OutputMethods, Mila::CSV::RecordMethods }
-      refine(::Struct) { import_methods Mila::CSV::OutputMethods, Mila::CSV::RecordMethods }
-      refine(::Data) { import_methods Mila::CSV::OutputMethods, Mila::CSV::RecordMethods }
+      refine(::Enumerable) { import_methods Mila::CSV::OutputMethods }
+      refine(::Array) { import_methods Mila::CSV::OutputMethods }
+      refine(::Data) { import_methods Mila::CSV::OutputMethods }
       refine(::String) { import_methods Mila::CSV::InputMethods }
       refine(::IO) { import_methods Mila::CSV::InputMethods }
       refine(::StringIO) { import_methods Mila::CSV::InputMethods }

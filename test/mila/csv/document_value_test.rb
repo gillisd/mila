@@ -56,14 +56,14 @@ module Mila
                      error_from { [{ a: 1 }, nil].to_csv }.message
       end
 
-      def test_values_reject_given_headers
-        assert_equal "headers name columns, but the first item, 1, is a value",
-                     error_from { [1, 2].to_csv(headers: [:a, :b]) }.message
+      def test_given_headers_are_written_above_the_values
+        assert_equal "a,b\n1,2\n", [1, 2].to_csv(headers: [:a, :b])
       end
 
-      def test_values_have_no_table
-        assert_equal "the first item, 1, is a value, so there are no columns to make a table from",
-                     error_from { [1, 2].to_csv_table }.message
+      def test_values_are_the_headers_of_a_table
+        table = [1, 2].to_csv_table
+
+        assert_equal [1, 2], table.headers
       end
 
       def test_values_have_no_column_names

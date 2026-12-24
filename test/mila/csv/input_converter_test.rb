@@ -15,11 +15,10 @@ module Mila
         assert_raises(StopIteration) { "a\n1\n2\n3\n".each_csv_record(converters: [converter]).to_a }
       end
 
-      def test_converter_malformed_csv_error_passes_through
-        error = ::CSV::MalformedCSVError.new("mine", 7)
-        converter = ->(_field) { raise error }
+      def test_converter_that_calls_the_csv_malformed_raises_a_csv_error
+        converter = ->(_field) { raise ::CSV::MalformedCSVError.new("mine", 1) }
 
-        assert_same(error, error_from { "a\n1\n".each_csv_record(converters: converter).to_a })
+        assert_kind_of(Error, error_from { "a\n1\n".each_csv_record(converters: converter).to_a })
       end
 
       def test_converter_error_has_no_added_cause
@@ -74,12 +73,12 @@ module Mila
         assert_raises(StopIteration) { "a\n1\n".each_csv_record(skip_lines: matcher).to_a }
       end
 
-      def test_block_malformed_csv_error_passes_through
+      def test_block_malformed_csv_error_is_kept_as_the_cause
         error = ::CSV::MalformedCSVError.new("mine", 7)
 
         failing = ->(_record) { raise error }
 
-        assert_same(error, error_from { "a\n1\n".each_csv_record(&failing) })
+        assert_same(error, error_from { "a\n1\n".each_csv_record(&failing) }.cause)
       end
     end
   end

@@ -3,16 +3,31 @@ require "csv"
 module Mila
   module CSV
     # OutputMethods are the methods that `using Mila::Refinements::CSV` and `require "mila/core_extension/csv"` add
-    # to collections, hashes, structs and data objects. They write the document that `to_csv_document` returns, which
-    # comes from CollectionMethods or RecordMethods.
+    # to collections, hashes, structs and data objects. A collection writes each item as a row; a hash, a struct
+    # or a data object writes itself as one.
     #
     # ```
     # using Mila::Refinements::CSV
     #
     # [{ id: 1, total: 20 }, { id: 2, total: 35 }].to_csv # => "id,total\n1,20\n2,35\n"
+    # { id: 1, total: 20 }.to_csv                         # => "id,total\n1,20\n"
     # ```
     #
     module OutputMethods
+      # Returns the Document for the collection or record, which can be written more than one way. Each write
+      # reads the collection again.
+      #
+      # ```
+      # document = [{ id: 1, total: 20 }, { id: 2, total: 35 }].to_csv_document
+      #
+      # document.to_s             # => "id,total\n1,20\n2,35\n"
+      # document.column_names     # => [:id, :total]
+      # document.to_table[:total] # => [20, 35]
+      # ```
+      def to_csv_document(**)
+        Document.for(self, **)
+      end
+
       # Writes the collection to `io` as CSV and returns `io`, taking the same options as #to_csv.
       #
       # ```
@@ -22,29 +37,33 @@ module Mila
       # orders.write_csv(io)
       # io.string # => "id,total\n1,20\n2,35\n"
       #
-      # File.open("orders.csv", "w") { orders.write_csv(it, headers: [:order, :amount]) }
+      # File.open("orders.csv", "w") { orders.write_csv(it, headers: [:total]) }
       # ```
       def write_csv(io, **)
         to_csv_document(**).write(io)
       end
 
-      # Returns the collection as a CSV string.
+      # Returns the collection as a CSV string. The first item decides the columns, and `headers` picks them.
       #
       # ```
       # orders = [{ id: 1, total: 20 }, { total: 35, id: 2 }]
       #
-      # orders.to_csv                             # => "id,total\n1,20\n2,35\n"
-      # orders.to_csv(headers: false)             # => "1,20\n2,35\n"
-      # orders.to_csv(headers: [:order, :amount]) # => "order,amount\n1,20\n2,35\n"
-      # orders.to_csv(col_sep: ";")               # => "id;total\n1;20\n2;35\n"
+      # orders.to_csv                        # => "id,total\n1,20\n2,35\n"
+      # orders.to_csv(headers: false)        # => "1,20\n2,35\n"
+      # orders.to_csv(headers: [:total])     # => "total\n20\n35\n"
+      # orders.to_csv(headers: [:total, :id]) # => "total,id\n20,1\n35,2\n"
+      # orders.to_csv(col_sep: ";")          # => "id;total\n1;20\n2;35\n"
       #
-      # [[:id, :total], [1, 20], [2, 35]].to_csv  # => "id,total\n1,20\n2,35\n"
-      # [[1, 20], [2, 35]].to_csv(headers: false) # => "1,20\n2,35\n"
-      # Set[1, 20].to_csv                         # => "1,20\n"
-      # [nil, { id: 1 }].to_csv
-      # # => raises Mila::CSV::Error, "item {id: 1} is a record, but the first item, nil, is a value"
-      # [[1, 20], [2, 35]].to_csv
-      # # => raises Mila::CSV::Error, "first item [1, 20] was taken as headers; pass headers: false to write it as data"
+      # { id: 1, buyer: { name: "Ada" } }.to_csv # => "id,buyer.name\n1,Ada\n"
+      # { id: 1, tags: ["new", "paid"] }.to_csv  # => "id,tags\n1,\"[\"\"new\"\",\"\"paid\"\"]\"\n"
+      #
+      # [[1, 20], [2, 35]].to_csv                        # => "1,20\n2,35\n"
+      # [[1, 20], [2, 35]].to_csv(headers: [:id, :total]) # => "id,total\n1,20\n2,35\n"
+      # [1, 20].to_csv                                   # => "1,20\n"
+      #
+      # [{ id: 1 }, { id: 2, total: 35 }].to_csv
+      # # => raises Mila::CSV::Error,
+      # #    "item {id: 2, total: 35} has fields [:total] that the first item has no column for"
       #
       # Point = Struct.new(:x, :y)
       #

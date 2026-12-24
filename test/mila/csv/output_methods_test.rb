@@ -10,7 +10,6 @@ module Mila
       class Shelf
         include ::Enumerable
         include OutputMethods
-        include CollectionMethods
 
         def each(&)
           [{ name: "a", size: 1 }].each(&)

@@ -1,7 +1,0 @@
-module Mila
-  module CSV
-    module CollectionMethods
-      def to_csv_document: (**untyped options) -> Document
-    end
-  end
-end

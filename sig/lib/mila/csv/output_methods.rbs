@@ -1,6 +1,8 @@
 module Mila
   module CSV
     module OutputMethods
+      def to_csv_document: (**untyped options) -> Document
+
       def write_csv: [T < io] (T io, **untyped options) -> T
 
       def to_csv: (**untyped options) -> String
