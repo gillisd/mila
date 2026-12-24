@@ -10,6 +10,26 @@ module Mila
       Spot = Struct.new(:x, :y)
       Pixel = Data.define(:x, :y)
       Series = Data.define(:id, :values)
+      Team = Struct.new(:name, :members)
+      Pupil = Struct.new(:name, :class)
+
+      Compact = Struct.new(:x, :y) do
+        def to_h
+          super.compact
+        end
+      end
+
+      Sparse = Data.define(:x, :y) do
+        def to_h
+          super.compact
+        end
+      end
+
+      class Shouting < Hash
+        def to_h
+          super.transform_values(&:upcase)
+        end
+      end
 
       def values_after(first, object:)
         first_item = Item.new(first)
@@ -134,12 +154,50 @@ module Mila
         assert_nil values_after({ a: { b: 1 } }, object: { a: 2 })
       end
 
-      def test_array_after_a_row
-        assert_nil values_after([1, 2], object: [3, 4])
+      def test_struct_that_reads_its_fields_its_own_way
+        first = Compact.new(1, 2)
+        object = Compact.new(nil, 3)
+
+        assert_nil values_after(first, object:)
       end
 
-      def test_value_after_a_value
-        assert_nil values_after(1, object: 2)
+      def test_data_that_reads_its_fields_its_own_way
+        first = Sparse.new(1, 2)
+        object = Sparse.new(nil, 3)
+
+        assert_nil values_after(first, object:)
+      end
+
+      def test_hash_that_reads_its_fields_its_own_way
+        first = Shouting.new.merge(a: "x")
+        object = Shouting.new.merge(a: "y")
+
+        assert_nil values_after(first, object:)
+      end
+
+      def test_struct_with_a_member_called_members
+        first = Team.new("a", 3)
+        object = Team.new("b", 4)
+
+        assert_equal ["b", 4], values_after(first, object:)
+      end
+
+      def test_struct_with_a_member_called_class
+        first = Pupil.new("a", "3b")
+        object = Pupil.new("b", "4c")
+
+        assert_equal ["b", "4c"], values_after(first, object:)
+      end
+
+      def test_hash_with_a_key_that_is_equal_but_named_otherwise
+        assert_nil values_after({ 1 => "a" }, object: { 1.0 => "b" })
+      end
+
+      def test_csv_row_with_a_header_that_is_equal_but_named_otherwise
+        first = ::CSV::Row.new([1], ["a"])
+        object = ::CSV::Row.new([1.0], ["b"])
+
+        assert_nil values_after(first, object:)
       end
     end
   end

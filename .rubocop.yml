@@ -116,6 +116,11 @@ Claude/NoCommentedCode:
   Exclude:
     - "lib/**/*"
 
+# The CSV tests need structs whose members are called what Struct's own methods are.
+Lint/StructNewOverride:
+  Exclude:
+    - "test/mila/csv/**/*"
+
 # Gemspec uses patterns that trigger Claude cops legitimately.
 Claude/NoFancyUnicode:
   Exclude:

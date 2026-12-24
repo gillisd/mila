@@ -8,6 +8,13 @@ module Mila
       include Support::Rescue
 
       Point = Struct.new(:x, :y)
+      Pupil = Struct.new(:name, :class)
+
+      Compact = Struct.new(:x, :y) do
+        def to_h
+          super.compact
+        end
+      end
 
       def unreadable
         { a: 2 }.tap { it.define_singleton_method(:to_h) { raise "read field by field" } }
@@ -38,6 +45,23 @@ module Mila
 
       def test_a_range_in_place_of_a_value_is_written_as_it_is
         assert_equal "a\n1\n2..3\n", Document.for([{ a: 1 }, { a: 2..3 }]).to_s
+      end
+
+      def test_structs_that_leave_fields_out_keep_their_columns
+        first = Compact.new(1, 2)
+        second = Compact.new(nil, 3)
+
+        assert_equal "x,y\n1,2\n,3\n", Document.for([first, second]).to_s
+      end
+
+      def test_struct_with_a_member_called_class_is_written
+        pupil = Pupil.new("a", "3b")
+
+        assert_equal "name,class\na,3b\n", Document.for(pupil).to_s
+      end
+
+      def test_a_key_that_is_equal_but_named_otherwise_has_no_column
+        assert_kind_of(Error, error_from { Document.for([{ 1 => "a" }, { 1.0 => "b" }]).to_s })
       end
 
       def test_structs_are_written_in_member_order

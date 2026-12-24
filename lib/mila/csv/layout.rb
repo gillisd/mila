@@ -14,7 +14,7 @@ module Mila
         @picked = !names.nil?
         @names = names || first.field_names
         @keys = @names&.map { :"#{it}" }
-        @schema = Schema.new(first) if @keys == first.field_names
+        @schema = Schema.new(first) if first.shape == :record && @keys == first.field_names
         @line = []
       end
 
