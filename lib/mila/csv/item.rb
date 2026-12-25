@@ -14,15 +14,29 @@ module Mila
       # cell.
       attr_reader :object, :shape
 
+      # The names of the record's own fields as it gives them, before any nested in them are flattened.
+      attr_reader :own_names
+
       # Returns whether `object` has named fields: a hash, a struct, a data object or a CSV row.
       def self.record?(object)
         object in ::Hash | ::Struct | ::Data | ::CSV::Row
       end
 
-      def initialize(object)
+      # Returns the names and values of a record as it gives them, or nil for anything else. Every reading of a
+      # record goes through here, so that it is read one way.
+      def self.pairs_of(value)
+        case value
+        in ::CSV::Row then value.headers.zip(value.fields)
+        in ::Hash | ::Struct | ::Data then value.to_h.to_a
+        else nil
+        end
+      end
+
+      # Takes the `pairs` of the object when they were read already, so that it is read once.
+      def initialize(object, pairs: nil)
         @object = object
         @shape = find_shape
-        @fields = read_fields if shape == :record
+        @fields = flatten_fields(pairs || Item.pairs_of(object)) if shape == :record
         freeze
       end
 
@@ -65,8 +79,8 @@ module Mila
         @fields[name].nil? || @fields[name] == {}
       end
 
-      def read_fields
-        own_pairs = pairs_of(object)
+      def flatten_fields(own_pairs)
+        @own_names = own_pairs.map(&:first)
         pairs = flatten_pairs(own_pairs)
         fields = pairs.to_h
         return fields if fields.size == pairs.size
@@ -75,20 +89,11 @@ module Mila
         raise Error, "item #{object.inspect} has the field name #{repeated.inspect} more than once"
       end
 
-      # Returns the names and values of a record, or nil for anything else.
-      def pairs_of(value)
-        case value
-        in ::CSV::Row then value.headers.zip(value.fields)
-        in ::Hash | ::Struct | ::Data then value.to_h.to_a
-        else nil
-        end
-      end
-
       def flatten_pairs(pairs, under: nil, depth: 1)
         verify_depth(depth)
         pairs.flat_map do |name, value|
           name = under ? :"#{under}.#{name}" : :"#{name}"
-          nested = pairs_of(value).to_a
+          nested = Item.pairs_of(value).to_a
           nested.empty? ? [[name, value]] : flatten_pairs(nested, under: name, depth: depth + 1)
         end
       end
