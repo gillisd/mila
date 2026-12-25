@@ -14,7 +14,9 @@ module Support
     end
 
     RECORD_CLASSES = [Point, Spot, Compact, Pixel].freeze
-    KEYS = [:a, :b, :c, "a", "b", :d, nil, 1, 1.0, "a.b"].freeze
+    KEYS = [:a, :b, :c, "a", "b", :d, nil, 1, 1.0, 0.0, "a.b"].freeze
+    # Keys that are equal to another, or the same key to a hash, and written differently.
+    TWINS = { 1 => 1.0, 1.0 => 1, 0.0 => -0.0, :a => "a", "b" => :b }.freeze
     HEADERS = [["a", 1], ["a", 1.0]].freeze
     NESTED_VALUES = [{}, [], [1], { b: 1 }, Set[1], Point.new(1, 2, 3), 1..2, Pixel.new(1, 2, 3)].freeze
     ODD_VALUES = [nil, "s", "", :sym, 1.5, true, *NESTED_VALUES].freeze
@@ -52,7 +54,7 @@ module Support
 
     def draw_record_like(first)
       case first
-      in ::Hash then fill_hash(first.keys)
+      in ::Hash then fill_hash_like(first)
       in ::CSV::Row then fill_row(first.headers)
       else fill_record(first.class)
       end
@@ -73,6 +75,12 @@ module Support
 
       count = @random.rand(1..3)
       keys = KEYS.sample(count, random: @random).uniq(&:to_s)
+      fill_hash(keys)
+    end
+
+    def fill_hash_like(first)
+      keys = first.keys
+      keys = keys.map { TWINS.fetch(it, it) } if @random.rand(5).zero?
       fill_hash(keys)
     end
 

@@ -9,6 +9,7 @@ module Mila
 
       Point = Struct.new(:x, :y)
       Pupil = Struct.new(:name, :class)
+      Probe = Struct.new(:instance_of?, :y)
 
       Compact = Struct.new(:x, :y) do
         def to_h
@@ -16,12 +17,11 @@ module Mila
         end
       end
 
-      def unreadable
-        { a: 2 }.tap { it.define_singleton_method(:to_h) { raise "read field by field" } }
-      end
+      def test_structs_of_two_classes_with_the_same_members_share_their_columns
+        first = Point.new(1, 2)
+        second = Struct.new(:x, :y).new(3, 4)
 
-      def test_a_record_with_the_first_records_keys_is_not_read_field_by_field
-        assert_equal "a\n1\n2\n", Document.for([{ a: 1 }, unreadable]).to_s
+        assert_equal "x,y\n1,2\n3,4\n", Document.for([first, second]).to_s
       end
 
       def test_a_record_in_another_order_after_a_matching_one_is_written_by_name
@@ -58,6 +58,32 @@ module Mila
         pupil = Pupil.new("a", "3b")
 
         assert_equal "name,class\na,3b\n", Document.for(pupil).to_s
+      end
+
+      def test_struct_with_a_member_called_instance_of_is_written
+        probe = Probe.new(1, 2)
+
+        assert_equal "instance_of?,y\n1,2\n", Document.for(probe).to_s
+      end
+
+      def counted(record, reads:)
+        record.tap { it.define_singleton_method(:to_h) { (reads << :read) && self } }
+      end
+
+      def test_a_first_record_is_read_once
+        reads = []
+        first = counted({ a: 1 }, reads:)
+        Document.for([first]).to_s
+
+        assert_equal 1, reads.size
+      end
+
+      def test_a_record_read_field_by_field_is_read_once
+        reads = []
+        second = counted({ b: 4, a: 3 }, reads:)
+        Document.for([{ a: 1, b: 2 }, second]).to_s
+
+        assert_equal 1, reads.size
       end
 
       def test_a_key_that_is_equal_but_named_otherwise_has_no_column

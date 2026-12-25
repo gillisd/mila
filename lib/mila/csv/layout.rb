@@ -18,12 +18,18 @@ module Mila
         @line = []
       end
 
+      # Yields the row that the first item is written as, or keeps its value for the line.
+      def add_first(&)
+        add_item(@first, &)
+      end
+
       # Yields the row that `object` is written as, or keeps a value for the line.
       def add(object, &)
-        values = @schema&.values_of(object)
+        pairs = Item.pairs_of(object) if @schema
+        values = @schema&.values_from(pairs)
         return yield values if values
 
-        item = Item.new(object)
+        item = Item.new(object, pairs:)
         add_item(item, &)
       end
 

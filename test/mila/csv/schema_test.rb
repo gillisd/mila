@@ -33,7 +33,8 @@ module Mila
 
       def values_after(first, object:)
         first_item = Item.new(first)
-        Schema.new(first_item).values_of(object)
+        pairs = Item.pairs_of(object)
+        Schema.new(first_item).values_from(pairs)
       end
 
       def test_hash_with_the_same_keys
@@ -109,7 +110,7 @@ module Mila
         first = Point.new(1, 2)
         object = Spot.new(3, 4)
 
-        assert_nil values_after(first, object:)
+        assert_equal [3, 4], values_after(first, object:)
       end
 
       def test_data_of_the_same_class
@@ -140,10 +141,10 @@ module Mila
         assert_nil values_after(first, object:)
       end
 
-      def test_hash_after_a_struct
+      def test_hash_with_the_names_of_a_first_struct
         first = Point.new(1, 2)
 
-        assert_nil values_after(first, object: { x: 3, y: 4 })
+        assert_equal [3, 4], values_after(first, object: { x: 3, y: 4 })
       end
 
       def test_record_after_a_nested_first_record
@@ -168,11 +169,11 @@ module Mila
         assert_nil values_after(first, object:)
       end
 
-      def test_hash_that_reads_its_fields_its_own_way
+      def test_hash_that_reads_its_fields_its_own_way_is_read_that_way
         first = Shouting.new.merge(a: "x")
         object = Shouting.new.merge(a: "y")
 
-        assert_nil values_after(first, object:)
+        assert_equal ["Y"], values_after(first, object:)
       end
 
       def test_struct_with_a_member_called_members

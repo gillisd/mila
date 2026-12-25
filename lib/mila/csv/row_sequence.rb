@@ -23,8 +23,9 @@ module Mila
       def each(&)
         layout = nil
         @source.each_entry do
-          layout ||= begin_layout(it, &)
-          layout.add(it, &)
+          next layout.add(it, &) if layout
+
+          layout = begin_layout(it, &)
         end
         layout ? layout.finish(&) : write_header(@names, &)
         self
@@ -36,6 +37,7 @@ module Mila
         first = Item.new(object)
         layout = Layout.new(first, names: @names)
         write_header(layout.names, &)
+        layout.add_first(&)
         layout
       end
 
